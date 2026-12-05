@@ -1,77 +1,624 @@
 {
-  "label": "Pravidla",
-  "folders": {
-    "Appendices": "Přílohy"
-  },
-  "entries": {
-    "Rules Glossary": {
-      "name": "Slovníček pravidel",
-      "pages": {
-        "Condition": {
-          "name": "Stav",
-          "text": "<p>Stav je dočasný herní stav. Definice stavu říká, jak působí na toho, kdo ho má, a různá pravidla určují, jak stav ukončit. Tento slovníček definuje tyto stavy:</p><ul><li>@UUID[.uDogReMO6QtH6NDw]{Slepý}</li><li>@UUID[.vLAsIUa0FhZNsyLk]{Zmámený}</li><li>@UUID[.qlRw66tJhk0zLnwq]{Hluchý}</li><li>@UUID[.jSQtPgNm0i4f3Qi3]{Únava}</li><li>@UUID[.93uaingTESo8N1qL]{Vystrašený}</li><li>@UUID[.KbQ1k0OIowtZeQgp]{Uchvácený}</li><li>@UUID[.4i3G895hy99piand]{Neschopný}</li><li>@UUID[.MQIZ1zRLWRcNOtPN]{Neviditelný}</li><li>@UUID[.RnxZoTglPnLc6UPb]{Paralyzovaný}</li><li>@UUID[.6vtLuQT9lwZ9N299]{Zkamenělý}</li><li>@UUID[.HWs8kEojffqwTSJz]{Otrávený}</li><li>@UUID[.QxCrRcgMdUd3gfzz]{Ležící}</li><li>@UUID[.dqLeGdpHtb8FfcxX]{Zadržený}</li><li>@UUID[.EjbXjvyQAMlDyANI]{Ochromený}</li><li>@UUID[.fZCRaKEJd4KoQCqH]{V bezvědomí}</li></ul><p>Stav se nesčítá sám se sebou; buď ho máš, nebo ne. Výjimkou z tohoto pravidla je stav &amp;Reference[Exhaustion]{Únava}. <em>Viz také</em> kapitolu 1 @UUID[Compendium.dnd5e.content24.JournalEntry.phbConditions000.JournalEntryPage.BuIBCfux6QYAah3q]{Stavy}.</p>"
-        },
-        "Blinded": {
-          "name": "Slepý",
-          "text": "<p><em><strong>Nevidíš.</strong></em> Nic nevidíš a automaticky neuspěješ v každém ověření vlastnosti, které vyžaduje zrak.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají výhodu a tvé hody na útok mají &amp;Reference[Disadvantage]{nevýhodu}.</p>"
-        },
-        "Charmed": {
-          "name": "Zmámený",
-          "text": "<p>Dokud jsi zmámený, platí pro tebe následující.</p><p><em><strong>Nemůžeš ublížit tomu, kdo tě zmámil.</strong></em> Nemůžeš na něj zaútočit ani ho učinit cílem schopností nebo magických efektů, které způsobují zranění.</p><p><em><strong>Společenská výhoda.</strong></em> Ten, kdo tě zmámil, má výhodu na každé ověření vlastnosti, kterým s tebou společensky jedná.</p>"
-        },
-        "Deafened": {
-          "name": "Hluchý",
-          "text": "<p><strong>Neslyšíš.</strong> Nic neslyšíš a automaticky neuspěješ v každém ověření vlastnosti, které vyžaduje sluch.</p>"
-        },
-        "Exhaustion": {
-          "name": "Únava",
-          "text": "<p>Dokud trpíš únavou, platí pro tebe následující.</p><p><em><strong>Stupně únavy.</strong></em> Tento stav se sčítá. Pokaždé, když ho získáš, získáš 1 stupeň únavy. Pokud dosáhneš 6. stupně únavy, zemřeš.</p><p><em><strong>Ovlivněné testy k20.</strong></em> Když si házíš na &amp;Reference[D20 Test]{test k20}, výsledek se sníží o dvojnásobek tvého stupně únavy.</p><p><em><strong>Snížená rychlost.</strong></em> Tvá &amp;Reference[Speed]{rychlost} se sníží o 1,5 m za každý stupeň únavy.</p><p><em><strong>Odstranění stupňů únavy.</strong></em> Dokončení &amp;Reference[Long Rest]{dlouhého odpočinku} odstraní 1 stupeň únavy. Když tvůj stupeň únavy klesne na 0, stav skončí.</p>"
-        },
-        "Frightened": {
-          "name": "Vystrašený",
-          "text": "<p>Dokud jsi vystrašený, platí pro tebe následující.</p><p><em><strong>Ovlivněná ověření a útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na ověření vlastností a hody na útok, dokud je zdroj tvého strachu v přímé viditelnosti.</p><p><em><strong>Nemůžeš se přiblížit.</strong></em> Nemůžeš se dobrovolně přiblížit ke zdroji strachu.</p>"
-        },
-        "Grappled": {
-          "name": "Uchvácený",
-          "text": "<p>Dokud jsi uchvácený, platí pro tebe následující.</p><p><em><strong>Rychlost 0.</strong></em> Tvá rychlost je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na hody na útok proti jakémukoli cíli kromě toho, kdo tě uchvátil.</p><p><em><strong>Lze tě přemístit.</strong></em> Ten, kdo tě uchvátil, tě může při svém pohybu táhnout nebo nést, ale každý metr pohybu ho stojí metr navíc, pokud nejsi drobný nebo o dvě a více velikostí menší než on.</p>"
-        },
-        "Incapacitated": {
-          "name": "Neschopný",
-          "text": "<p>Dokud jsi &amp;Reference[incapacitated]{neschopný}, platí pro tebe následující.</p><p><em><strong>Nečinnost.</strong></em> Nemůžeš provádět žádnou @UUID[.SsIXfzS2ZttwAaKj]{akci}, @UUID[.EjR3KL7KLTwjWBS0]{bonusovou akci} ani @UUID[.OhSIWaQ61dOp7S8M]{reakci}.</p><p><em><strong>Žádné soustředění.</strong></em> Tvé @UUID[.0a2umg2mJMAzM9Q3]{soustředění} se přeruší.</p><p><em><strong>Beze slov.</strong></em> Nemůžeš mluvit.</p><p><em><strong>Zaskočení.</strong></em> Pokud jsi neschopný, když si házíš na iniciativu, máš na tento hod &amp;Reference[Disadvantage]{nevýhodu}.</p>"
-        },
-        "Invisible": {
-          "name": "Neviditelný",
-          "text": "<p>Dokud jsi neviditelný, platí pro tebe následující.</p><p><em><strong>Překvapení.</strong></em> Pokud jsi neviditelný, když si házíš na iniciativu, máš na tento hod &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Skrytý.</strong></em> Nepůsobí na tebe žádný efekt, který vyžaduje, aby byl cíl vidět, pokud tě jeho původce nějak nevidí. Skryté je i veškeré vybavení, které máš na sobě nebo neseš.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Disadvantage]{nevýhodu} a tvé hody na útok mají výhodu. Pokud tě nějaká bytost nějak vidí, proti ní tuto výhodu nemáš.</p>"
-        },
-        "Paralyzed": {
-          "name": "Paralyzovaný",
-          "text": "<p>Dokud jsi paralyzovaný, platí pro tebe následující.</p><p><em><strong>Neschopný.</strong></em> Jsi ve stavu &amp;Reference[Incapacitated]{neschopný}.</p><p><em><strong>Rychlost 0.</strong></em> Tvá rychlost je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Automatické kritické zásahy.</strong></em> Každý hod na útok, který tě zasáhne, je kritický zásah, pokud je útočník do 1,5 m od tebe.</p>"
-        },
-        "Petrified": {
-          "name": "Zkamenělý",
-          "text": "<p>Dokud jsi zkamenělý, platí pro tebe následující.</p><p><em><strong>Proměna v neživou hmotu.</strong></em> Spolu se všemi nemagickými předměty, které máš na sobě a neseš, se proměníš v pevnou neživou hmotu (obvykle kámen). Tvá váha se zdesetinásobí a přestaneš stárnout.</p><p><em><strong>Neschopný.</strong></em> Jsi ve stavu &amp;Reference[Incapacitated]{neschopný}.</p><p><em><strong>Rychlost 0.</strong></em> Tvá rychlost je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Odolnost vůči zranění.</strong></em> Máš &amp;Reference[Resistance]{odolnost} vůči všem zraněním.</p><p><em><strong>Imunita vůči jedu.</strong></em> Máš imunitu vůči stavu &amp;Reference[Poisoned]{otrávený}.</p>"
-        },
-        "Poisoned": {
-          "name": "Otrávený",
-          "text": "<p>Dokud jsi otrávený, platí pro tebe následující.</p><p><em><strong>Ovlivněná ověření a útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na hody na útok a ověření vlastností.</p>"
-        },
-        "Prone": {
-          "name": "Ležící",
-          "text": "<p>Dokud ležíš, platí pro tebe následující.</p><p><em><strong>Omezený pohyb.</strong></em> Můžeš se pohybovat jen plazením, nebo můžeš utratit pohyb rovný polovině své &amp;Reference[Speed]{rychlosti} (zaokrouhleno dolů), abys vstal a tím stav ukončil. Pokud je tvá rychlost 0, vstát nemůžeš.</p><p><em><strong>Ovlivněné útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na hody na útok. Hod na útok proti tobě má &amp;Reference[Advantage]{výhodu}, pokud je útočník do 1,5 m od tebe. Jinak má tento hod na útok nevýhodu.</p>"
-        },
-        "Restrained": {
-          "name": "Zadržený",
-          "text": "<p>Dokud jsi zadržený, platí pro tebe následující.</p><p><em><strong>Rychlost 0.</strong></em> Tvá &amp;Reference[Speed]{rychlost} je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají výhodu a tvé hody na útok mají &amp;Reference[Disadvantage]{nevýhodu}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Máš nevýhodu na záchranné hody na Obratnost.</p>"
-        },
-        "Stunned": {
-          "name": "Ochromený",
-          "text": "<p>Dokud jsi ochromený, platí pro tebe následující.</p><p><em><strong>Neschopný.</strong></em> Jsi ve stavu @UUID[.4i3G895hy99piand]{neschopný}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p>"
-        },
-        "Unconscious": {
-          "name": "V bezvědomí",
-          "text": "<p>Dokud jsi v bezvědomí, platí pro tebe následující.</p><p><em><strong>Bez hnutí.</strong></em> Jsi ve stavech &amp;Reference[Incapacitated]{neschopný} a &amp;Reference[Prone]{ležící} a upustíš vše, co držíš. Když tento stav skončí, zůstaneš ležet.</p><p><em><strong>Rychlost 0.</strong></em> Tvá &amp;Reference[Speed]{rychlost} je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Automatické kritické zásahy.</strong></em> Každý hod na útok, který tě zasáhne, je kritický zásah, pokud je útočník do 1,5 m od tebe.</p>"
-        }
-      }
+ "label": "Pravidla",
+ "folders": {
+  "Appendices": "Přílohy"
+ },
+ "entries": {
+  "Rules Glossary": {
+   "name": "Slovníček pravidel",
+   "pages": {
+    "Condition": {
+     "name": "Stav",
+     "text": "<p>Stav je dočasný herní stav. Definice stavu říká, jak působí na toho, kdo ho má, a různá pravidla určují, jak stav ukončit. Tento slovníček definuje tyto stavy:</p><ul><li>@UUID[.uDogReMO6QtH6NDw]{Slepý}</li><li>@UUID[.vLAsIUa0FhZNsyLk]{Zmámený}</li><li>@UUID[.qlRw66tJhk0zLnwq]{Hluchý}</li><li>@UUID[.jSQtPgNm0i4f3Qi3]{Únava}</li><li>@UUID[.93uaingTESo8N1qL]{Vystrašený}</li><li>@UUID[.KbQ1k0OIowtZeQgp]{Uchvácený}</li><li>@UUID[.4i3G895hy99piand]{Neschopný}</li><li>@UUID[.MQIZ1zRLWRcNOtPN]{Neviditelný}</li><li>@UUID[.RnxZoTglPnLc6UPb]{Paralyzovaný}</li><li>@UUID[.6vtLuQT9lwZ9N299]{Zkamenělý}</li><li>@UUID[.HWs8kEojffqwTSJz]{Otrávený}</li><li>@UUID[.QxCrRcgMdUd3gfzz]{Ležící}</li><li>@UUID[.dqLeGdpHtb8FfcxX]{Zadržený}</li><li>@UUID[.EjbXjvyQAMlDyANI]{Ochromený}</li><li>@UUID[.fZCRaKEJd4KoQCqH]{V bezvědomí}</li></ul><p>Stav se nesčítá sám se sebou; buď ho máš, nebo ne. Výjimkou z tohoto pravidla je stav &amp;Reference[Exhaustion]{Únava}. <em>Viz také</em> kapitolu 1 @UUID[Compendium.dnd5e.content24.JournalEntry.phbConditions000.JournalEntryPage.BuIBCfux6QYAah3q]{Stavy}.</p>"
+    },
+    "Blinded": {
+     "name": "Slepý",
+     "text": "<p><em><strong>Nevidíš.</strong></em> Nic nevidíš a automaticky neuspěješ v každém ověření vlastnosti, které vyžaduje zrak.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají výhodu a tvé hody na útok mají &amp;Reference[Disadvantage]{nevýhodu}.</p>"
+    },
+    "Charmed": {
+     "name": "Zmámený",
+     "text": "<p>Dokud jsi zmámený, platí pro tebe následující.</p><p><em><strong>Nemůžeš ublížit tomu, kdo tě zmámil.</strong></em> Nemůžeš na něj zaútočit ani ho učinit cílem schopností nebo magických efektů, které způsobují zranění.</p><p><em><strong>Společenská výhoda.</strong></em> Ten, kdo tě zmámil, má výhodu na každé ověření vlastnosti, kterým s tebou společensky jedná.</p>"
+    },
+    "Deafened": {
+     "name": "Hluchý",
+     "text": "<p><strong>Neslyšíš.</strong> Nic neslyšíš a automaticky neuspěješ v každém ověření vlastnosti, které vyžaduje sluch.</p>"
+    },
+    "Exhaustion": {
+     "name": "Únava",
+     "text": "<p>Dokud trpíš únavou, platí pro tebe následující.</p><p><em><strong>Stupně únavy.</strong></em> Tento stav se sčítá. Pokaždé, když ho získáš, získáš 1 stupeň únavy. Pokud dosáhneš 6. stupně únavy, zemřeš.</p><p><em><strong>Ovlivněné testy k20.</strong></em> Když si házíš na &amp;Reference[D20 Test]{test k20}, výsledek se sníží o dvojnásobek tvého stupně únavy.</p><p><em><strong>Snížená rychlost.</strong></em> Tvá &amp;Reference[Speed]{rychlost} se sníží o 1,5 m za každý stupeň únavy.</p><p><em><strong>Odstranění stupňů únavy.</strong></em> Dokončení &amp;Reference[Long Rest]{dlouhého odpočinku} odstraní 1 stupeň únavy. Když tvůj stupeň únavy klesne na 0, stav skončí.</p>"
+    },
+    "Frightened": {
+     "name": "Vystrašený",
+     "text": "<p>Dokud jsi vystrašený, platí pro tebe následující.</p><p><em><strong>Ovlivněná ověření a útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na ověření vlastností a hody na útok, dokud je zdroj tvého strachu v přímé viditelnosti.</p><p><em><strong>Nemůžeš se přiblížit.</strong></em> Nemůžeš se dobrovolně přiblížit ke zdroji strachu.</p>"
+    },
+    "Grappled": {
+     "name": "Uchvácený",
+     "text": "<p>Dokud jsi uchvácený, platí pro tebe následující.</p><p><em><strong>Rychlost 0.</strong></em> Tvá rychlost je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na hody na útok proti jakémukoli cíli kromě toho, kdo tě uchvátil.</p><p><em><strong>Lze tě přemístit.</strong></em> Ten, kdo tě uchvátil, tě může při svém pohybu táhnout nebo nést, ale každý metr pohybu ho stojí metr navíc, pokud nejsi drobný nebo o dvě a více velikostí menší než on.</p>"
+    },
+    "Incapacitated": {
+     "name": "Neschopný",
+     "text": "<p>Dokud jsi &amp;Reference[incapacitated]{neschopný}, platí pro tebe následující.</p><p><em><strong>Nečinnost.</strong></em> Nemůžeš provádět žádnou @UUID[.SsIXfzS2ZttwAaKj]{akci}, @UUID[.EjR3KL7KLTwjWBS0]{bonusovou akci} ani @UUID[.OhSIWaQ61dOp7S8M]{reakci}.</p><p><em><strong>Žádné soustředění.</strong></em> Tvé @UUID[.0a2umg2mJMAzM9Q3]{soustředění} se přeruší.</p><p><em><strong>Beze slov.</strong></em> Nemůžeš mluvit.</p><p><em><strong>Zaskočení.</strong></em> Pokud jsi neschopný, když si házíš na iniciativu, máš na tento hod &amp;Reference[Disadvantage]{nevýhodu}.</p>"
+    },
+    "Invisible": {
+     "name": "Neviditelný",
+     "text": "<p>Dokud jsi neviditelný, platí pro tebe následující.</p><p><em><strong>Překvapení.</strong></em> Pokud jsi neviditelný, když si házíš na iniciativu, máš na tento hod &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Skrytý.</strong></em> Nepůsobí na tebe žádný efekt, který vyžaduje, aby byl cíl vidět, pokud tě jeho původce nějak nevidí. Skryté je i veškeré vybavení, které máš na sobě nebo neseš.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Disadvantage]{nevýhodu} a tvé hody na útok mají výhodu. Pokud tě nějaká bytost nějak vidí, proti ní tuto výhodu nemáš.</p>"
+    },
+    "Paralyzed": {
+     "name": "Paralyzovaný",
+     "text": "<p>Dokud jsi paralyzovaný, platí pro tebe následující.</p><p><em><strong>Neschopný.</strong></em> Jsi ve stavu &amp;Reference[Incapacitated]{neschopný}.</p><p><em><strong>Rychlost 0.</strong></em> Tvá rychlost je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Automatické kritické zásahy.</strong></em> Každý hod na útok, který tě zasáhne, je kritický zásah, pokud je útočník do 1,5 m od tebe.</p>"
+    },
+    "Petrified": {
+     "name": "Zkamenělý",
+     "text": "<p>Dokud jsi zkamenělý, platí pro tebe následující.</p><p><em><strong>Proměna v neživou hmotu.</strong></em> Spolu se všemi nemagickými předměty, které máš na sobě a neseš, se proměníš v pevnou neživou hmotu (obvykle kámen). Tvá váha se zdesetinásobí a přestaneš stárnout.</p><p><em><strong>Neschopný.</strong></em> Jsi ve stavu &amp;Reference[Incapacitated]{neschopný}.</p><p><em><strong>Rychlost 0.</strong></em> Tvá rychlost je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Odolnost vůči zranění.</strong></em> Máš &amp;Reference[Resistance]{odolnost} vůči všem zraněním.</p><p><em><strong>Imunita vůči jedu.</strong></em> Máš imunitu vůči stavu &amp;Reference[Poisoned]{otrávený}.</p>"
+    },
+    "Poisoned": {
+     "name": "Otrávený",
+     "text": "<p>Dokud jsi otrávený, platí pro tebe následující.</p><p><em><strong>Ovlivněná ověření a útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na hody na útok a ověření vlastností.</p>"
+    },
+    "Prone": {
+     "name": "Ležící",
+     "text": "<p>Dokud ležíš, platí pro tebe následující.</p><p><em><strong>Omezený pohyb.</strong></em> Můžeš se pohybovat jen plazením, nebo můžeš utratit pohyb rovný polovině své &amp;Reference[Speed]{rychlosti} (zaokrouhleno dolů), abys vstal a tím stav ukončil. Pokud je tvá rychlost 0, vstát nemůžeš.</p><p><em><strong>Ovlivněné útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na hody na útok. Hod na útok proti tobě má &amp;Reference[Advantage]{výhodu}, pokud je útočník do 1,5 m od tebe. Jinak má tento hod na útok nevýhodu.</p>"
+    },
+    "Restrained": {
+     "name": "Zadržený",
+     "text": "<p>Dokud jsi zadržený, platí pro tebe následující.</p><p><em><strong>Rychlost 0.</strong></em> Tvá &amp;Reference[Speed]{rychlost} je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají výhodu a tvé hody na útok mají &amp;Reference[Disadvantage]{nevýhodu}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Máš nevýhodu na záchranné hody na Obratnost.</p>"
+    },
+    "Stunned": {
+     "name": "Ochromený",
+     "text": "<p>Dokud jsi ochromený, platí pro tebe následující.</p><p><em><strong>Neschopný.</strong></em> Jsi ve stavu @UUID[.4i3G895hy99piand]{neschopný}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p>"
+    },
+    "Unconscious": {
+     "name": "V bezvědomí",
+     "text": "<p>Dokud jsi v bezvědomí, platí pro tebe následující.</p><p><em><strong>Bez hnutí.</strong></em> Jsi ve stavech &amp;Reference[Incapacitated]{neschopný} a &amp;Reference[Prone]{ležící} a upustíš vše, co držíš. Když tento stav skončí, zůstaneš ležet.</p><p><em><strong>Rychlost 0.</strong></em> Tvá &amp;Reference[Speed]{rychlost} je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Automatické kritické zásahy.</strong></em> Každý hod na útok, který tě zasáhne, je kritický zásah, pokud je útočník do 1,5 m od tebe.</p>"
+    },
+    "Ability Check": {
+     "name": "Ověření vlastnosti",
+     "text": "<p>Ověření vlastnosti je test k20, který představuje použití jedné ze šesti vlastností – nebo konkrétní dovednosti spojené s vlastností – k překonání výzvy.</p>"
+    },
+    "Ability Score and Modifier": {
+     "name": "Hodnota vlastnosti a oprava",
+     "text": "<p>Bytost má šest hodnot vlastností – Sílu, Obratnost, Odolnost, Inteligenci, Moudrost a Charisma – a každá má odpovídající opravu. Opravu přičítáš, když provádíš &amp;Reference[D20 Test]{test k20} s danou vlastností nebo když to pravidlo vyžaduje.</p>"
+    },
+    "Action": {
+     "name": "Akce",
+     "text": "<p>Ve svém tahu můžeš provést jednu akci. Vyber, kterou akci provedeš, z níže uvedených nebo ze zvláštních akcí, které ti dávají tvé rysy.</p><ul><li><p>@UUID[.f4fZHwBvpbpzRyn4]{Útok}</p></li><li><p>@UUID[.6l6nBKip4LqB1sCU]{Sprint}</p></li><li><p>@UUID[.w1AGsemFERfjqWNx]{Odpoutání}</p></li><li><p>@UUID[.3YJIuyCMmuUrfmuX]{Úhyb}</p></li><li><p>@UUID[.5S8i59qskkd9GGcJ]{Pomoc}</p></li><li><p>@UUID[.rqhOsUY4wWa1oHTy]{Skrývání}</p></li><li><p>@UUID[.4V59Q1dlWjNhpJGo]{Ovlivnění}</p></li><li><p>@UUID[.iIIDUsmSOkL0xNzF]{Magie}</p></li><li><p>@UUID[.nI9tN6Oq7fCV7hcA]{Příprava}</p></li><li><p>@UUID[.ySj4gYZ4ADZoia7R]{Hledání}</p></li><li><p>@UUID[.Nuz0Wx4a4aAPcC34]{Studium}</p></li><li><p>@UUID[.UDlogfdiT2uYEZz4]{Použití}</p></li></ul>"
+    },
+    "Attack": {
+     "name": "Útok",
+     "text": "<p>Když provedeš akci Útok, můžeš si hodit jednou na útok zbraní nebo úderem beze zbraně.</p><p><em><strong>Tasení a odkládání zbraní.</strong></em> Při útoku v rámci této akce můžeš jednu zbraň vzít do ruky, nebo ji odložit, a to buď před útokem, nebo po něm. Pokud zbraň vezmeš do ruky před útokem, nemusíš s ní útočit. Vzít zbraň do ruky znamená tasit ji z pochvy nebo ji zvednout. Odložit zbraň znamená zasunout ji do pochvy, uklidit ji nebo ji upustit.</p><p><em><strong>Pohyb mezi útoky.</strong></em> Pokud se ve svém tahu pohybuješ a máš rys, například Útok navíc, který ti v rámci akce Útok dává více útoků, můžeš část nebo celý svůj pohyb využít k přesunu mezi těmito útoky.</p>"
+    },
+    "Dash": {
+     "name": "Sprint",
+     "text": "<p>Když provedeš akci Sprint, získáš pro aktuální tah pohyb navíc. Navýšení se rovná tvé &amp;Reference[Speed]{rychlosti} po započtení všech úprav. Například s rychlostí 9 m se můžeš při Sprintu v tahu pohnout až o 18 m. Pokud se tvá rychlost 9 m sníží na 4,5 m, můžeš se při Sprintu v tomto tahu pohnout až o 9 m.</p><p>Pokud máš zvláštní rychlost, například rychlost létání nebo plavání, můžeš při této akci místo své rychlosti použít ji. Kterou rychlost použiješ, si volíš pokaždé, když akci provedeš.</p>"
+    },
+    "Disengage": {
+     "name": "Odpoutání",
+     "text": "<p>Když provedeš akci Odpoutání, tvůj pohyb až do konce aktuálního tahu nevyvolává &amp;Reference[Opportunity Attacks]{příležitostné útoky}.</p>"
+    },
+    "Dodge": {
+     "name": "Úhyb",
+     "text": "<p>Když provedeš akci Úhyb, získáš tyto výhody: až do začátku tvého příštího tahu má každý hod na útok proti tobě &amp;Reference[Disadvantage]{nevýhodu}, pokud útočníka vidíš, a záchranné hody na Obratnost si házíš s &amp;Reference[Advantage]{výhodou}.</p><p>O tyto výhody přijdeš, pokud jsi ve stavu neschopný nebo pokud je tvá rychlost 0.</p>"
+    },
+    "Help": {
+     "name": "Pomoc",
+     "text": "<p>Když provedeš akci Pomoc, uděláš jedno z následujícího.</p><p><em><strong>Pomoc s ověřením vlastnosti.</strong></em> Vyber jednu svou zdatnost v dovednosti nebo s pomůckou a jednoho spojence, který je dost blízko na to, abys mu slovně nebo fyzicky pomohl, když provádí ověření vlastnosti. Tento spojenec má &amp;Reference[Advantage]{výhodu} na své příští ověření vlastnosti se zvolenou dovedností nebo pomůckou. Výhoda propadne, pokud ji spojenec nevyužije před začátkem tvého příštího tahu. O tom, zda je tvá pomoc možná, rozhoduje GM.</p><p><em><strong>Pomoc s hodem na útok.</strong></em> Na okamžik rozptýlíš nepřítele do 1,5 m od sebe, čímž dáš výhodu příštímu hodu na útok jednoho ze svých spojenců proti tomuto nepříteli. Výhoda propadne na začátku tvého příštího tahu.</p>"
+    },
+    "Hide": {
+     "name": "Skrývání",
+     "text": "<p>Akcí Skrývání se snažíš ukrýt. Musíš přitom uspět v ověření [[/check stealth dc=15]], zatímco jsi v @UUID[.YkuKTIH2YaYW8lTS]{silně zastřeném} prostoru nebo za &amp;Reference[Three-Quarters Cover]{tříčtvrtečním krytem} či &amp;Reference[Total Cover]{úplným krytem}, a musíš být mimo zorné pole všech nepřátel; pokud nějakou bytost vidíš, poznáš, zda ona vidí tebe.</p><p>Při úspěšném ověření jsi, dokud zůstáváš ukrytý, ve stavu &amp;Reference[Invisible]{neviditelný}. Poznamenej si celkový výsledek ověření – to je SO, které musí bytost překonat ověřením [[/check prc]], aby tě našla.</p><p>Stav pro tebe okamžitě skončí, jakmile nastane cokoli z následujícího: vydáš zvuk hlasitější než šepot, najde tě nepřítel, hodíš si na útok nebo sešleš kouzlo se slovní složkou.</p>"
+    },
+    "Influence": {
+     "name": "Ovlivnění",
+     "text": "<p>Akcí Ovlivnění se snažíš přimět nestvůru, aby něco udělala. Popiš nebo zahraj, jak s nestvůrou komunikuješ. Snažíš se ji oklamat, zastrašit, pobavit, nebo jemně přesvědčit? GM pak určí, zda je nestvůra díky tvému jednání ochotná, neochotná, nebo váhavá; podle toho se rozhodne, zda je potřeba ověření vlastnosti, jak je popsáno níže.</p><p><em><strong>Ochotná.</strong></em> Pokud tvé naléhání odpovídá přáním nestvůry, ověření vlastnosti není potřeba; nestvůra tvou žádost splní tak, jak se jí to hodí.</p><p><em><strong>Neochotná.</strong></em> Pokud je tvé naléhání nestvůře odporné nebo je v rozporu s jejím přesvědčením, ověření vlastnosti není potřeba; nevyhoví.</p><p><em><strong>Váhavá.</strong></em> Pokud nestvůru nutíš do něčeho, k čemu se zdráhá, musíš provést ověření vlastnosti, které ovlivňuje její postoj: lhostejný, přátelský, nebo nepřátelský (každý je definován v tomto slovníčku). Tabulka Ověření při ovlivňování navrhuje, jaké ověření provést podle toho, jak s nestvůrou jednáš. Ověření vybírá GM; výchozí SO je 15 nebo hodnota Inteligence nestvůry, podle toho, co je vyšší. Při úspěchu nestvůra udělá, oč ji žádáš. Při neúspěchu musíš počkat 24 hodin (nebo dobu, kterou určí GM), než ji stejným způsobem požádáš znovu.</p><table><caption>Ověření při ovlivňování</caption><thead><tr><th><p>Ověření vlastnosti</p></th><th><p>Jednání</p></th></tr></thead><tbody><tr><td><p>[[/check dec]]</p></td><td><p>Oklamání nestvůry, která ti rozumí</p></td></tr><tr><td><p>[[/check itm]]</p></td><td><p>Zastrašení nestvůry</p></td></tr><tr><td><p>[[/check prf]]</p></td><td><p>Pobavení nestvůry</p></td></tr><tr><td><p>[[/check per]]</p></td><td><p>Přesvědčení nestvůry, která ti rozumí</p></td></tr><tr><td><p>[[/check ani]]</p></td><td><p>Jemné přemlouvání zvířete nebo obludy</p></td></tr></tbody></table>"
+    },
+    "Magic": {
+     "name": "Magie",
+     "text": "<p>Když provedeš akci Magie, sešleš kouzlo s dobou sesílání jedna akce, nebo použiješ rys či kouzelný předmět, jehož aktivace vyžaduje akci Magie.</p><p>Pokud sesíláš kouzlo s dobou sesílání 1 minuta nebo delší, musíš akci Magie provést v každém tahu sesílání a po celou dobu se musíš &amp;Reference[Concentration]{soustředit}. Pokud se tvé soustředění přeruší, kouzlo selže, ale pozici kouzla neutratíš.</p>"
+    },
+    "Ready": {
+     "name": "Příprava",
+     "text": "<p>Akcí Příprava čekáš, než nastane určitá situace, a teprve pak jednáš. Tuto akci provedeš ve svém tahu a díky ní můžeš před začátkem svého příštího tahu jednat @UUID[.OhSIWaQ61dOp7S8M]{reakcí}.</p><p>Nejprve se rozhodni, jaká postřehnutelná situace tvou reakci spustí. Potom zvol akci, kterou na tento spouštěč odpovíš, nebo se rozhodni, že se v reakci na něj pohneš až o svou rychlost. Například: „Když kultista šlápne na padací dveře, zatáhnu za páku, která je otevře,“ nebo „Když zombie vkročí vedle mě, odejdu.“</p><p>Když spouštěč nastane, můžeš buď provést reakci hned poté, co spouštěč skončí, nebo spouštěč ignorovat.</p><p>Když si připravíš kouzlo, sešleš ho normálně (a utratíš potřebné zdroje), ale jeho energii podržíš a uvolníš ji reakcí, až spouštěč nastane. Aby šlo kouzlo připravit, musí mít dobu sesílání jedna akce a udržení jeho magie vyžaduje @UUID[.0a2umg2mJMAzM9Q3]{soustředění}, které můžeš udržet až do začátku svého příštího tahu. Pokud se tvé soustředění přeruší, kouzlo se rozplyne bez účinku.</p>"
+    },
+    "Search": {
+     "name": "Hledání",
+     "text": "<p>Když provedeš akci Hledání, provedeš ověření Moudrosti, abys rozpoznal něco, co není na první pohled zřejmé. Tabulka Hledání navrhuje, které dovednosti se pro tuto akci hodí podle toho, co se snažíš odhalit.</p><table><caption>Hledání</caption><thead><tr><th><p>Dovednost</p></th><th><p>Co odhaluješ</p></th></tr></thead><tbody><tr><td><p>Vhled</p></td><td><p>Duševní stav bytosti</p></td></tr><tr><td><p>Lékařství</p></td><td><p>Neduh bytosti nebo příčinu smrti</p></td></tr><tr><td><p>Vnímání</p></td><td><p>Ukrytou bytost nebo předmět</p></td></tr><tr><td><p>Přežití</p></td><td><p>Stopy nebo potravu</p></td></tr></tbody></table>"
+    },
+    "Study": {
+     "name": "Studium",
+     "text": "<p>Když provedeš akci Studium, provedeš ověření Inteligence, abys prozkoumal svou paměť, knihu, vodítko nebo jiný zdroj vědění a vybavil si o něm důležitou informaci.</p><p>Tabulka Oblasti vědění navrhuje, které dovednosti se hodí pro jednotlivé oblasti vědění.</p><table><caption>Oblasti vědění</caption><thead><tr><th><p>Dovednost</p></th><th><p>Oblasti</p></th></tr></thead><tbody><tr><td><p>Mystika</p></td><td><p>Kouzla, kouzelné předměty, tajemné symboly, magické tradice, sféry existence a některé bytosti (zrůdy, výtvory, elementálové, víly a obludy)</p></td></tr><tr><td><p>Historie</p></td><td><p>Historické události a osobnosti, dávné civilizace, války a některé bytosti (obři a humanoidi)</p></td></tr><tr><td><p>Pátrání</p></td><td><p>Pasti, šifry, hádanky a důmyslná zařízení</p></td></tr><tr><td><p>Příroda</p></td><td><p>Terén, rostlinstvo, počasí a některé bytosti (zvířata, draci, slizy a rostliny)</p></td></tr><tr><td><p>Náboženství</p></td><td><p>Božstva, náboženské hierarchie a obřady, svaté symboly, kulty a některé bytosti (nebešťané, běsi a nemrtví)</p></td></tr></tbody></table>"
+    },
+    "Utilize": {
+     "name": "Použití",
+     "text": "<p>S předměty obvykle zacházíš při jiné činnosti, například když tasíš meč v rámci akce @UUID[.f4fZHwBvpbpzRyn4]{Útok}. Když použití předmětu vyžaduje akci, provedeš akci Použití.</p>"
+    },
+    "Advantage": {
+     "name": "Výhoda",
+     "text": "<p>Pokud máš na @UUID[.nxPH59t3iNtWJxnU]{test k20} výhodu, hoď dvěma k20 a použij vyšší výsledek. Hod nemůže ovlivnit víc než jedna výhoda a výhoda s nevýhodou na stejném hodu se navzájem ruší.</p>"
+    },
+    "Adventure": {
+     "name": "Dobrodružství",
+     "text": "<p>Dobrodružství je řada @UUID[.JEinwUMBhr5bP8PP]{střetnutí}. Jejich hraním vzniká příběh.</p>"
+    },
+    "Alignment": {
+     "name": "Přesvědčení",
+     "text": "<p>Přesvědčení bytosti v hrubých rysech popisuje její etické postoje a ideály. Je kombinací dvou složek: jedna určuje morálku (dobro, zlo, nebo neutralita), druhá postoj k řádu (zákonnost, chaos, nebo neutralita). Z nich vzniká devět možných kombinací, například zákonné dobro nebo neutrální zlo.</p>"
+    },
+    "Ally": {
+     "name": "Spojenec",
+     "text": "<p>Bytost je tvým spojencem, pokud je členem tvé dobrodružné družiny, tvým přítelem, stojí v boji na tvé straně, nebo ji za tvého spojence označí pravidla či GM.</p>"
+    },
+    "Area of Effect": {
+     "name": "Oblast účinku",
+     "text": "<p>Oblast účinku má bod původu – místo, ze kterého energie efektu vytryskne. Pravidla každého tvaru určují, kam bod původu umístit. Pokud jsou všechny přímky vedoucí z bodu původu k určitému místu v oblasti zablokované, toto místo do oblasti účinku nepatří. Aby překážka přímku zablokovala, musí poskytovat úplný kryt. <em>Viz také</em> @UUID[.pGXkTaY8kLgqQuDa]{Kryt}.</p><p>Pokud původce oblast účinku umístí do bodu, který nevidí, a mezi ním a tímto bodem je překážka – například zeď –, vznikne bod původu na bližší straně překážky.</p><h3>Kužel</h3><p>@Embed[.JwK8XOkGSX9xE5Dc inline]</p><h3>Krychle</h3><p>@Embed[.p5qUBMQO7shfNeCD inline]</p><h3>Válec</h3><p>@Embed[.i3ijpxEn5LuSO7C0 inline]</p><h3>Vyzařování</h3><p>@Embed[.eSsITWhcNMkoa9WP inline]</p><h3>Dráha</h3><p>@Embed[.T1ln1l6uKkkMuieP inline]</p><h3>Koule</h3><p>@Embed[.LgpZdAOhTnSHGCNa inline]</p>"
+    },
+    "Cone": {
+     "name": "Kužel"
+    },
+    "Cube": {
+     "name": "Krychle"
+    },
+    "Cylinder": {
+     "name": "Válec"
+    },
+    "Emanation": {
+     "name": "Vyzařování",
+     "text": "<p>Vyzařování je oblast účinku, která se z bytosti nebo předmětu šíří v přímkách do všech směrů. Efekt, který vyzařování vytváří, určuje, jak daleko sahá.</p><p>Vyzařování se pohybuje s bytostí nebo předmětem, ze kterého vychází, pokud nejde o okamžitý nebo nehybný efekt.</p><p>Původ vyzařování (bytost nebo předmět) do oblasti účinku nepatří, pokud jeho původce nerozhodne jinak.</p>"
+    },
+    "Line": {
+     "name": "Dráha"
+    },
+    "Sphere": {
+     "name": "Koule"
+    },
+    "Armor Class": {
+     "name": "Obranné číslo",
+     "text": "<p>Obranné číslo (OČ) je cílová hodnota pro hod na útok. Vyjadřuje, jak obtížné je cíl zasáhnout.</p><p>Tvé základní OČ se počítá jako 10 plus tvoje oprava Obratnosti. Pokud ti nějaké pravidlo dává jiný výpočet základního OČ, vybereš si, který použiješ; víc než jeden použít nemůžeš. Viz také @UUID[Compendium.dnd5e.content24.JournalEntry.phbPlayingTheGam]{Hod na útok}.</p>"
+    },
+    "Armor Training": {
+     "name": "Výcvik se zbrojí",
+     "text": "<p>Výcvik se zbrojí ti umožňuje nosit zbroj určité kategorie bez následujících nevýhod. Pokud máš na sobě lehkou, střední nebo těžkou zbroj a nemáš s ní výcvik, máš &amp;Reference[disadvantage]{nevýhodu} na každý &amp;Reference[D20 Test]{test k20} zahrnující Sílu nebo Obratnost a nemůžeš sesílat kouzla. Pokud používáš štít a nemáš s ním výcvik, nezískáš jeho bonus k OČ. Viz také @UUID[Compendium.dnd5e.content24.JournalEntry.phbEquipment0000.JournalEntryPage.flJnTPWIwTrAzqTi]{Zbroj}.</p>"
+    },
+    "Attack Roll": {
+     "name": "Hod na útok",
+     "text": "<p>Hod na útok je &amp;Reference[D20 Test]{test k20}, který představuje útok zbraní, úderem beze zbraně nebo kouzlem.</p>"
+    },
+    "Attitude": {
+     "name": "Postoj",
+     "text": "<p>Nestvůra má vůči hráčské postavě výchozí postoj: &amp;Reference[Friendly]{přátelský}, &amp;Reference[Hostile]{nepřátelský}, nebo &amp;Reference[Indifferent]{lhostejný}. Viz také &amp;Reference[Influence]{Ovlivnění}.</p>"
+    },
+    "Friendly": {
+     "name": "Přátelský",
+     "text": "<p>Přátelská bytost tě vidí příznivě. Na ověření vlastnosti, kterým přátelskou bytost ovlivňuješ, máš výhodu. <em>Viz také</em> &amp;Reference[Influence]{Ovlivnění}.</p>"
+    },
+    "Hostile": {
+     "name": "Nepřátelský",
+     "text": "<p>Nepřátelská bytost tě vidí nepříznivě. Na ověření vlastnosti, kterým nepřátelskou bytost ovlivňuješ, máš nevýhodu. <em>Viz také</em> &amp;Reference[Influence]{Ovlivnění}.</p>"
+    },
+    "Indifferent": {
+     "name": "Lhostejný",
+     "text": "<p>Lhostejná bytost ti nechce pomáhat ani škodit. Lhostejnost je výchozí postoj nestvůry. <em>Viz také</em> &amp;Reference[Influence]{Ovlivnění}.</p>"
+    },
+    "Attunement": {
+     "name": "Sladění",
+     "text": "<p>Některé kouzelné předměty vyžadují, aby si s nimi bytost vytvořila pouto – zvané sladění –, než může využívat jejich magické vlastnosti. Bytost může být současně sladěná nejvýše se třemi kouzelnými předměty. Viz také @UUID[Compendium.dnd5e.content24.JournalEntry.phbMagicItems000]{Kouzelné předměty}.</p>"
+    },
+    "Blindsight": {
+     "name": "Slepecký zrak",
+     "text": "<p>Pokud máš slepecký zrak, vidíš v určitém dosahu, aniž by ses spoléhal na fyzický zrak. V tomto dosahu vidíš vše, co není za &amp;Reference[Total Cover]{úplným krytem}, i když jsi ve stavu &amp;Reference[Blinded]{slepý} nebo ve &amp;Reference[Darkness]{tmě}. V tomto dosahu navíc vidíš i to, co je ve stavu neviditelný.</p>"
+    },
+    "Bloodied": {
+     "name": "Zakrvácený",
+     "text": "<p>Bytost je zakrvácená, dokud jí zbývá polovina životů nebo méně.</p>"
+    },
+    "Bonus Action": {
+     "name": "Bonusová akce",
+     "text": "<p>Různé rysy povolání, kouzla a jiné schopnosti ti umožňují provést ve svém tahu další akci, zvanou bonusová akce. Například rys @UUID[Compendium.dnd5e.classes24.Item.phbrgeCunningAct]{Mazaná akce} umožňuje tulákovi provést bonusovou akci. Bonusovou akci můžeš provést jen tehdy, když zvláštní schopnost, kouzlo nebo jiný herní prvek říká, že něco můžeš udělat bonusovou akcí. Jinak žádnou bonusovou akci k dispozici nemáš.</p><p>Ve svém tahu můžeš provést jen jednu bonusovou akci, takže pokud jich máš k dispozici víc, musíš si vybrat.</p><p>Kdy ve svém tahu bonusovou akci provedeš, si volíš sám, pokud její načasování není určeno. Cokoli, co ti brání provádět akce, ti brání i v bonusové akci.</p>"
+    },
+    "Breaking Objects": {
+     "name": "Rozbíjení předmětů",
+     "text": "<p>Předměty lze poškodit útoky a některými kouzly podle pravidel níže. Pokud je předmět mimořádně křehký, může GM dovolit bytosti rozbít ho automaticky akcí @UUID[.f4fZHwBvpbpzRyn4]{Útok} nebo @UUID[.UDlogfdiT2uYEZz4]{Použití}.</p><p><em><strong>Obranné číslo.</strong></em> Tabulka Obranné číslo předmětů navrhuje OČ různých materiálů.</p><table><caption>Obranné číslo předmětů</caption><thead><tr><th><p>OČ</p></th><th><p>Materiál</p></th></tr></thead><tbody><tr><td><p>11</p></td><td><p>Látka, papír, provaz</p></td></tr><tr><td><p>13</p></td><td><p>Krystal, sklo, led</p></td></tr><tr><td><p>15</p></td><td><p>Dřevo</p></td></tr><tr><td><p>17</p></td><td><p>Kámen</p></td></tr><tr><td><p>19</p></td><td><p>Železo, ocel</p></td></tr><tr><td><p>21</p></td><td><p>Mithril</p></td></tr><tr><td><p>23</p></td><td><p>Adamantin</p></td></tr></tbody></table><p><em><strong>Životy.</strong></em> Předmět je zničen, když má 0 životů. Tabulka Životy předmětů navrhuje životy křehkých a odolných předmětů velikosti velká nebo menších. U obrovského nebo gigantického předmětu ho rozděl na části velikosti velká nebo menší a životy každé části sleduj zvlášť. GM rozhodne, zda zničení části předmětu způsobí zhroucení celku.</p><table><caption>Životy předmětů</caption><thead><tr><th><p>Velikost</p></th><th><p>Křehký</p></th><th><p>Odolný</p></th></tr></thead><tbody><tr><td><p>Drobná (láhev, zámek)</p></td><td><p>2 (1k4)</p></td><td><p>5 ([[/r 2d4]])</p></td></tr><tr><td><p>Malá (truhla, loutna)</p></td><td><p>3 (1k6)</p></td><td><p>10 ([[/r 3d6]])</p></td></tr><tr><td><p>Střední (sud, lustr)</p></td><td><p>4 (1k8)</p></td><td><p>18 ([[/r 4d8]])</p></td></tr><tr><td><p>Velká (vůz, jídelní stůl)</p></td><td><p>5 (1k10)</p></td><td><p>27 ([[/r 5d10]])</p></td></tr></tbody></table><p><em><strong>Typy zranění a předměty.</strong></em> Předměty mají imunitu vůči jedovému a psychickému zranění. GM může rozhodnout, že některé typy zranění jsou proti předmětu více či méně účinné. Například drtivé zranění se hodí k rozbíjení, ale ne k řezání. Papírové nebo látkové předměty mohou být zranitelné ohnivým zraněním.</p><p><em><strong>Žádné hodnoty vlastností.</strong></em> Předmět nemá hodnoty vlastností, pokud mu je pravidlo nepřidělí. Bez nich nemůže provádět ověření vlastností a ve všech záchranných hodech neuspěje.</p>"
+    },
+    "Bright Light": {
+     "name": "Jasné světlo",
+     "text": "<p><strong>Jasné světlo</strong> umožňuje většině bytostí normálně vidět. Jasné světlo poskytují i zamračené dny, stejně jako pochodně, lucerny, ohně a jiné zdroje světla v určitém poloměru.</p>"
+    },
+    "Burrow Speed": {
+     "name": "Rychlost hrabání",
+     "text": "<p>Bytost s rychlostí hrabání se jí může pohybovat pískem, zeminou, bahnem nebo ledem. Pevnou skálou se prohrabat nemůže, pokud nemá vlastnost, která jí to umožňuje.</p>"
+    },
+    "Campaign": {
+     "name": "Tažení",
+     "text": "<p>Tažení je řada dobrodružství. Viz také @UUID[.e3DmlL7JEghucu8V]{Dobrodružství}.</p>"
+    },
+    "Cantrip": {
+     "name": "Trik",
+     "text": "<p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.jZD5mCTnMPJ9jW67 inline]</p><p><em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbSpells0000000]{kapitolu 7}.</p>"
+    },
+    "Carrying Capacity": {
+     "name": "Nosnost",
+     "text": "<p>Tvá velikost a hodnota Síly určují největší váhu v kilogramech, kterou uneseš, jak ukazuje tabulka Nosnost. Tabulka ukazuje i největší váhu, kterou můžeš táhnout, zvednout nebo tlačit.</p><p>Když táhneš, zvedáš nebo tlačíš váhu větší, než kolik uneseš, může být tvá rychlost nejvýše 1,5 m.</p><table><caption>Nosnost</caption><thead><tr><td><p>Velikost bytosti</p></td><td><p>Unese</p></td><td><p>Táhne/zvedne/tlačí</p></td></tr></thead><tbody><tr><td><p>Drobná</p></td><td><p>Síla × 3,75 kg</p></td><td><p>Síla × 7,5 kg</p></td></tr><tr><td><p>Malá/střední</p></td><td><p>Síla × 7,5 kg</p></td><td><p>Síla × 15 kg</p></td></tr><tr><td><p>Velká</p></td><td><p>Síla × 15 kg</p></td><td><p>Síla × 30 kg</p></td></tr><tr><td><p>Obrovská</p></td><td><p>Síla × 30 kg</p></td><td><p>Síla × 60 kg</p></td></tr><tr><td><p>Gigantická</p></td><td><p>Síla × 60 kg</p></td><td><p>Síla × 120 kg</p></td></tr></tbody></table>"
+    },
+    "Challenge Rating": {
+     "name": "Nebezpečnost",
+     "text": "<p>Nebezpečnost (N) shrnuje, jakou hrozbu nestvůra představuje pro skupinu čtyř hráčských postav. Porovnej nebezpečnost nestvůry s úrovní postav. Pokud je vyšší, nestvůra je nejspíš nebezpečná. Pokud je nižší, nejspíš velkou hrozbu nepředstavuje. Okolnosti a počet hráčských postav ale mohou to, jak nebezpečná nestvůra ve skutečné hře je, výrazně změnit. Průvodce Pána jeskyně radí GM, jak nebezpečnost používat při plánování bojových střetnutí. Viz také @UUID[.St3ANvrKOgxECnTn]{Statistiky}.</p>"
+    },
+    "Character Sheet": {
+     "name": "Deník postavy",
+     "text": "<p>Deník postavy je papírový nebo digitální záznam, do kterého si zapisuješ údaje o své postavě. Viz také @UUID[Compendium.dnd5e.content24.JournalEntry.phbCreatingAChar]{kapitolu 2}.</p>"
+    },
+    "Climb Speed": {
+     "name": "Rychlost šplhání",
+     "text": "<p>Rychlost šplhání můžeš místo své &amp;reference[Speed]{rychlosti} použít k překonání svislého povrchu, aniž bys utratil pohyb navíc, který šplhání obvykle stojí.</p>"
+    },
+    "Climbing": {
+     "name": "Šplhání",
+     "text": "<p>Při šplhání tě každý metr pohybu stojí metr navíc (ve @UUID[.9tzB6KQDTIuw1FlZ]{ztíženém terénu} dva metry navíc). Pokud máš rychlost šplhání a šplháš s ní, tuto cenu navíc ignoruješ.</p><p>Podle uvážení GM může šplhání po kluzkém povrchu nebo povrchu s málo chyty vyžadovat úspěšné ověření [[/check dc=15 ath]].</p>"
+    },
+    "Concentration": {
+     "name": "Soustředění"
+    },
+    "Cover": {
+     "name": "Kryt"
+    },
+    "Crawling": {
+     "name": "Plazení",
+     "text": "<p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.VWG9qe8PUNtS28Pw inline]</p><p><em>Viz také</em> @UUID[.NSU7TjeJbJ0vVQaZ]{Rychlost}.</p>"
+    },
+    "Creature": {
+     "name": "Bytost",
+     "text": "<p>Bytostí je každá postava ve hře, včetně hráčské postavy. <em>Viz také</em> @UUID[.H0gs01OOjU1EJBp9]{Typ bytosti}.</p>"
+    },
+    "Creature Type": {
+     "name": "Typ bytosti",
+     "text": "<p>Každá bytost, včetně každé hráčské postavy, má v pravidlech označení, které určuje, jakého je typu. Většina hráčských postav je typu humanoid. Hra zná tyto typy bytostí:</p><ul><li><p>Zrůda</p></li><li><p>Zvíře</p></li><li><p>Nebešťan</p></li><li><p>Výtvor</p></li><li><p>Drak</p></li><li><p>Elementál</p></li><li><p>Víla</p></li><li><p>Běs</p></li><li><p>Obr</p></li><li><p>Humanoid</p></li><li><p>Obluda</p></li><li><p>Sliz</p></li><li><p>Rostlina</p></li><li><p>Nemrtvý</p></li></ul><p>Typy samy žádná pravidla nemají, ale některá pravidla hry působí na bytosti určitých typů různě.</p>"
+    },
+    "Critical Hit": {
+     "name": "Kritický zásah"
+    },
+    "Curses": {
+     "name": "Kletby",
+     "text": "<p>Některé herní efekty prokleje bytost nebo předmět. Co kletba dělá, určuje efekt, který ji uvaluje. Kletby lze odstranit kouzly @UUID[Compendium.dnd5e.spells24.Item.phbsplRemoveCurs]{Zrušení kletby} a @UUID[Compendium.dnd5e.spells24.Item.phbsplGreaterRes]{Mocné navrácení} nebo jinou magií, která kletby výslovně ukončuje.</p>"
+    },
+    "D20 Test": {
+     "name": "Test k20",
+     "text": "<p>Testy k20 zahrnují tři hlavní hody k20 ve hře: ověření vlastností, hody na útok a záchranné hody. Pokud něco ve hře ovlivňuje testy k20, ovlivňuje všechny tři druhy hodů. Zda je test k20 v dané situaci na místě, určuje GM. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbD20Tests00000]{Testy k20}.</p>"
+    },
+    "Damage": {
+     "name": "Zranění",
+     "text": "<p>Zranění představuje újmu, kvůli které bytost nebo předmět ztrácí životy.</p>"
+    },
+    "Damage Roll": {
+     "name": "Hod na zranění",
+     "text": "<p>Hod na zranění je hod kostkou, upravený o všechny platné opravy, který cíli způsobí zranění. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbDamageAndHeal]{Zranění a léčení}.</p>"
+    },
+    "Damage Threshold": {
+     "name": "Práh zranění",
+     "text": "<p>Bytost nebo předmět s prahem zranění má imunitu vůči všem zraněním, pokud jednorázově od jednoho útoku nebo efektu neutrpí zranění rovné svému prahu nebo vyšší; v takovém případě utrpí celé toto zranění. Zranění, které práh nedosáhne, je povrchní a životy nesnižuje. Například předmět s prahem zranění 10 neutrpí žádné zranění, pokud mu někdo způsobí 9 zranění, protože práh nebyl překročen. Pokud témuž předmětu způsobí 11 zranění, utrpí ho celé.</p>"
+    },
+    "Damage Types": {
+     "name": "Typy zranění",
+     "text": "<p>Útoky a jiné škodlivé efekty způsobují různé typy zranění. Typy zranění samy žádná pravidla nemají, ale jiná pravidla, například odolnost, na nich závisí. Tabulka Typy zranění nabízí příklady, které GM pomohou přiřadit typ novému efektu.</p><table><caption>Typy zranění</caption><thead><tr><th><p>Typ</p></th><th><p>Příklady</p></th></tr></thead><tbody><tr><td><p>Kyselinové</p></td><td><p>Leptavé tekutiny, trávicí enzymy</p></td></tr><tr><td><p>Drtivé</p></td><td><p>Tupé předměty, škrcení, pád</p></td></tr><tr><td><p>Chladné</p></td><td><p>Ledová voda, mrazivé závany</p></td></tr><tr><td><p>Ohnivé</p></td><td><p>Plameny, nesnesitelné horko</p></td></tr><tr><td><p>Silové</p></td><td><p>Čistá magická energie</p></td></tr><tr><td><p>Bleskové</p></td><td><p>Elektřina</p></td></tr><tr><td><p>Nekrotické</p></td><td><p>Energie vysávající život</p></td></tr><tr><td><p>Bodné</p></td><td><p>Tesáky, propichující předměty</p></td></tr><tr><td><p>Jedové</p></td><td><p>Jedovatý plyn, jed</p></td></tr><tr><td><p>Psychické</p></td><td><p>Energie trhající mysl</p></td></tr><tr><td><p>Zářivé</p></td><td><p>Svatá energie, spalující záření</p></td></tr><tr><td><p>Sečné</p></td><td><p>Drápy, řezné předměty</p></td></tr><tr><td><p>Hromové</p></td><td><p>Ohlušující zvuk</p></td></tr></tbody></table>"
+    },
+    "Darkness": {
+     "name": "Tma",
+     "text": "<p>Oblast <strong>tmy</strong> je @UUID[.YkuKTIH2YaYW8lTS]{silně zastřená}. Viz také @UUID[Compendium.dnd5e.content24.JournalEntry.phbExploration00]{Průzkum}.</p>"
+    },
+    "Darkvision": {
+     "name": "Vidění ve tmě",
+     "text": "<p>Pokud máš vidění ve tmě, vidíš v určeném dosahu v &amp;Reference[Dim Light]{šeru}, jako by bylo jasné světlo, a ve &amp;Reference[Darkness]{tmě}, jako by bylo šero. Barvy ve tmě rozeznáváš jen jako odstíny šedi. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbExploration00]{Průzkum}.</p>"
+    },
+    "Dead": {
+     "name": "Mrtvý",
+     "text": "<p>Mrtvá bytost nemá žádné životy a nemůže je získat zpět, dokud ji nejprve neoživí magie, například kouzlo Oživení mrtvého nebo Vzkříšení. Když je takové kouzlo sesíláno, duše ví, kdo ho sesílá, a může odmítnout. Duše mrtvé bytosti opustila tělo a odešla do Vnějších sfér; oživení bytosti vyžaduje duši povolat zpět.</p><p>Pokud se bytost vrátí k životu, její aktuální životy určí efekt oživení. Pokud není uvedeno jinak, vrátí se bytost k životu se všemi stavy, magickými nákazami a kletbami, které na ni působily v okamžiku smrti, pokud jejich trvání ještě neskončilo. Pokud bytost zemřela s nějakými stupni @UUID[.jSQtPgNm0i4f3Qi3]{únavy}, vrátí se s o 1 stupněm méně. Pokud byla sladěná s jedním nebo více kouzelnými předměty, už s nimi sladěná není.</p>"
+    },
+    "Death Saving Throw": {
+     "name": "Záchranný hod proti smrti",
+     "text": "<p>Hráčská postava si musí hodit záchranný hod proti smrti, pokud začíná svůj tah s 0 životy. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbDamageAndHeal]{Zranění a léčení}.</p>"
+    },
+    "Difficult Terrain": {
+     "name": "Ztížený terén",
+     "text": "<p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.6tqz947qO8vPyxvD inline]</p><p>Políčko je ztíženým terénem, pokud se v něm nachází cokoli z následujícího nebo něco podobného:</p><ul><li><p>Bytost, která není drobná ani tvým spojencem</p></li><li><p>Nábytek určený pro bytosti tvé velikosti nebo větší</p></li><li><p>Hluboký sníh, led, suť nebo podrost</p></li><li><p>Tekutina hluboká od holení po pás</p></li><li><p>Úzký otvor pro bytost o jednu velikost menší, než jsi ty</p></li><li><p>Svah se sklonem 20 stupňů nebo víc</p></li></ul>"
+    },
+    "Difficulty Class": {
+     "name": "Stupeň obtížnosti",
+     "text": "<p>Stupeň obtížnosti (SO) je cílová hodnota pro ověření vlastnosti nebo záchranný hod. <em>Viz také</em> kapitolu 1</p><p>@UUID[Compendium.dnd5e.content24.JournalEntry.phbD20Tests00000]{Testy k20}.</p>"
+    },
+    "Dim Light": {
+     "name": "Šero",
+     "text": "<p>Oblast v šeru je &amp;Reference[Lightly Obscured]{mírně zastřená}. Viz také @UUID[Compendium.dnd5e.content24.JournalEntry.phbExploration00]{Průzkum}.</p>"
+    },
+    "Disadvantage": {
+     "name": "Nevýhoda",
+     "text": "<p>Pokud máš na &amp;Reference[D20 Test]{test k20} nevýhodu, hoď dvěma k20 a použij nižší výsledek. Hod nemůže ovlivnit víc než jedna nevýhoda a výhoda s nevýhodou na stejném hodu se navzájem ruší.</p>"
+    },
+    "Encounter": {
+     "name": "Střetnutí",
+     "text": "<p>Střetnutí je scéna dobrodružství, která patří alespoň k jednomu ze tří pilířů hry: společenské interakci, průzkumu nebo boji. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbSocialInterac]{Společenská interakce}, @UUID[Compendium.dnd5e.content24.JournalEntry.phbExploration00]{Průzkum} a @UUID[Compendium.dnd5e.content24.JournalEntry.phbCombat0000000]{Boj}.</p>"
+    },
+    "Enemy": {
+     "name": "Nepřítel",
+     "text": "<p>Bytost je tvým nepřítelem, pokud proti tobě bojuje, aktivně se ti snaží ublížit, nebo ji za tvého nepřítele označí pravidla či GM.</p>"
+    },
+    "Experience Points": {
+     "name": "Zkušenostní body",
+     "text": "<p>Za překonávání výzev a dokončování dobrodružství získávají postavy zkušenostní body (ZK), které uděluje Pán jeskyně. Když celkové ZK postavy překročí určité hranice, její úroveň se zvýší. Průvodce Pána jeskyně radí, jak ZK udělovat.</p><p><em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbCreatingAChar.JournalEntryPage.Vz5QcYKA74tWkDqy]{Postup na vyšší úroveň}.</p>"
+    },
+    "Expertise": {
+     "name": "Kvalifikace",
+     "text": "<p>Kvalifikace je rys, který zlepšuje tvou zdatnost v dovednosti. Když provádíš ověření vlastnosti s dovedností, ve které máš kvalifikaci, zdvojnásobí se pro toto ověření tvůj zdatnostní bonus, pokud ho už nezdvojnásobuje jiný rys.</p><p>Když získáš kvalifikaci, získáš ji v jedné dovednosti, ve které jsi zdatný. V téže dovednosti nemůžeš mít kvalifikaci víckrát.</p><p><em>Viz také</em> kapitolu 1 @UUID[Compendium.dnd5e.content24.JournalEntry.phbPlayingTheGam]{Zdatnost}.</p>"
+    },
+    "Fly Speed": {
+     "name": "Rychlost létání",
+     "text": "<p>Rychlost létání slouží k pohybu vzduchem. Dokud ji máš, můžeš zůstat ve vzduchu, dokud nepřistaneš, nespadneš nebo nezemřeš. <em>Viz také</em> &amp;Reference[Flying]{Létání} a &amp;Reference[Speed]{Rychlost}.</p>"
+    },
+    "Flying": {
+     "name": "Létání",
+     "text": "<p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.0B1fxfmw0a48tPsc inline]</p><p><em>Viz také</em> &amp;Reference[Falling]{Pád} a @UUID[.pBcRxpYx5FCVGThO]{Rychlost létání}.</p>"
+    },
+    "Glossary Conventions": {
+     "name": "Zásady slovníčku",
+     "text": "<p><strong>„Ty.“</strong> Pravidla hry – v tomto slovníčku i jinde – často mluví o něčem, co se ve herním světě děje tobě. Tímto „ty“ se myslí bytost nebo předmět, na který se pravidlo v danou chvíli hry vztahuje. Například „ty“ ve stavu ležící je bytost, která tento stav právě má.</p><p><strong>Žádné zastaralé pojmy.</strong> Slovníček obsahuje jen definice současných pojmů pravidel. Pokud hledáš pojem ze starší verze pravidel páté edice, podívej se do rejstříku.</p><p><strong>Zkratky.</strong> Níže uvedené zkratky se objevují v tomto slovníčku i jinde v pravidlech.</p><table><thead><tr><th>Zkratka</th><th>Význam</th></tr></thead><tbody><tr><td><strong>OČ</strong></td><td>Obranné číslo</td></tr><tr><td><strong>S</strong></td><td>Soustředění</td></tr><tr><td><strong>CZ</strong></td><td>Chaotické zlo</td></tr><tr><td><strong>CD</strong></td><td>Chaotické dobro</td></tr><tr><td><strong>Cha</strong></td><td>Charisma</td></tr><tr><td><strong>CN</strong></td><td>Chaotická neutralita</td></tr><tr><td><strong>Odl</strong></td><td>Odolnost</td></tr><tr><td><strong>md</strong></td><td>Měďák (měďáky)</td></tr><tr><td><strong>N</strong></td><td>Nebezpečnost</td></tr><tr><td><strong>SO</strong></td><td>Stupeň obtížnosti</td></tr><tr><td><strong>Obr</strong></td><td>Obratnost</td></tr><tr><td><strong>PJ</strong></td><td>Pán jeskyně (GM)</td></tr><tr><td><strong>el</strong></td><td>Elektrum (elektra)</td></tr><tr><td><strong>zl</strong></td><td>Zlaťák (zlaťáky)</td></tr><tr><td><strong>žt</strong></td><td>Životy</td></tr><tr><td><strong>Int</strong></td><td>Inteligence</td></tr><tr><td><strong>ZZ</strong></td><td>Zákonné zlo</td></tr><tr><td><strong>ZD</strong></td><td>Zákonné dobro</td></tr><tr><td><strong>ZN</strong></td><td>Zákonná neutralita</td></tr><tr><td><strong>M</strong></td><td>Materiální složka</td></tr><tr><td><strong>N</strong></td><td>Neutralita</td></tr><tr><td><strong>NZ</strong></td><td>Neutrální zlo</td></tr><tr><td><strong>ND</strong></td><td>Neutrální dobro</td></tr><tr><td><strong>CP</strong></td><td>Cizí postava</td></tr><tr><td><strong>ZB</strong></td><td>Zdatnostní bonus</td></tr><tr><td><strong>pl</strong></td><td>Platinák (platináky)</td></tr><tr><td><strong>R</strong></td><td>Rituál</td></tr><tr><td><strong>P</strong></td><td>Pohybová složka</td></tr><tr><td><strong>st</strong></td><td>Stříbrňák (stříbrňáky)</td></tr><tr><td><strong>Sil</strong></td><td>Síla</td></tr><tr><td><strong>V</strong></td><td>Slovní (verbální) složka</td></tr><tr><td><strong>Mdr</strong></td><td>Moudrost</td></tr><tr><td><strong>ZK</strong></td><td>Zkušenostní body</td></tr></tbody></table>"
+    },
+    "Grappling": {
+     "name": "Uchvácení",
+     "text": "<p>Bytost může uchvátit jinou bytost. Postavy obvykle uchvacují úderem beze zbraně. Mnoho nestvůr má zvláštní útoky, kterými mohou kořist rychle uchvátit. Ať uchvácení začne jakkoli, řídí se těmito pravidly. <em>Viz také</em> @UUID[.2Uvc5myrDs18Cf19]{Úder beze zbraně} a &amp;Reference[Grappled]{uchvácený}.</p><p><em><strong>Stav uchvácený. </strong></em>Úspěšné uchvácení dá bytosti stav uchvácený.</p><p><em><strong>Jedno uchvácení na ruku.</strong></em> Aby bytost mohla uchvátit jinou bytost, musí mít volnou ruku. Některé statistiky a herní efekty umožňují uchvacovat chapadlem, tlamou nebo jinou částí těla. Ať uchvacovatel použije jakoukoli část, může s ní najednou držet jen jednu bytost a nemůže ji použít k zacílení jiné bytosti, dokud uchvácení neukončí.</p><p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.2TZKy9YbMN3ZY3h8 inline]</p>"
+    },
+    "Hazard": {
+     "name": "Nebezpečí",
+     "text": "<p>Nebezpečí je hrozba prostředí. Viz také @UUID[.mPBGM1vguT5IPzxT]{Hoření}, @UUID[.FZFvLNOX0lHaHZ1k]{Dehydratace}, @UUID[.lCwPWK4ODxw2IV1x]{Pád}, @UUID[.earBo4vQPC1ti4g7]{Podvýživa} a @UUID[.gAvV8TLyS8UGq00x]{Dušení}.</p>"
+    },
+    "Burning": {
+     "name": "Hoření",
+     "text": "<p>Hořící bytost nebo předmět utrpí na začátku každého svého tahu [[/damage 1d4 type=fire]] zranění. Akcí můžeš oheň na sobě uhasit tak, že si dáš stav @UUID[.QxCrRcgMdUd3gfzz]{ležící} a válíš se po zemi. Oheň zhasne také, když ho někdo polije, ponoří nebo udusí.</p>"
+    },
+    "Dehydration": {
+     "name": "Dehydratace",
+     "text": "<p>Bytost potřebuje denně množství vody podle své velikosti, jak ukazuje tabulka Denní potřeba vody. Bytost, která za den vypije méně než polovinu potřebné vody, získá na konci dne 1 stupeň únavy. @UUID[.jSQtPgNm0i4f3Qi3]{Únavu} způsobenou dehydratací nelze odstranit, dokud bytost nevypije celé denní množství vody.</p><table><caption>Denní potřeba vody</caption><thead><tr><th><p>Velikost</p></th><th><p>Voda</p></th></tr></thead><tbody><tr><td><p>Drobná</p></td><td><p>1 l</p></td></tr><tr><td><p>Malá</p></td><td><p>4 l</p></td></tr><tr><td><p>Střední</p></td><td><p>4 l</p></td></tr><tr><td><p>Velká</p></td><td><p>16 l</p></td></tr><tr><td><p>Obrovská</p></td><td><p>64 l</p></td></tr><tr><td><p>Gigantická</p></td><td><p>256 l</p></td></tr></tbody></table>"
+    },
+    "Falling": {
+     "name": "Pád",
+     "text": "<p>Padající bytost utrpí na konci pádu [[/damage 1d6 type=bludgeoning]] zranění za každé 3 m pádu, nejvýše však [[/damage 20d6 type=bludgeoning]] zranění. Když bytost dopadne, je ve stavu @UUID[.QxCrRcgMdUd3gfzz]{ležící}, pokud se pádem vůbec nezranila.</p><p>Bytost, která padá do vody nebo jiné tekutiny, může svou @UUID[.OhSIWaQ61dOp7S8M]{reakcí} provést ověření [[/check dc=15 ath]] nebo [[/check dc=15 acr]], aby dopadla hlavou nebo nohama napřed. Při úspěchu se zranění z pádu sníží na polovinu.</p>"
+    },
+    "Malnutrition": {
+     "name": "Podvýživa",
+     "text": "<p>Bytost potřebuje denně množství jídla podle své velikosti, jak ukazuje tabulka Denní potřeba jídla. Bytost, která jí, ale za den sní méně než polovinu potřebného jídla, musí uspět v záchranném hodu [[/save dc=10 con]], jinak na konci dne získá 1 stupeň &amp;Reference[exhaustion]{únavy}. Bytost, která 5 dní nejí nic, získá automaticky 1 stupeň únavy na konci pátého dne a další stupeň na konci každého dalšího dne bez jídla.</p><p>Únavu způsobenou podvýživou nelze odstranit, dokud bytost nesní celé denní množství jídla.</p><table><caption>Denní potřeba jídla</caption><thead><tr><th><p>Velikost</p></th><th><p>Jídlo</p></th><th></th><th><p>Velikost</p></th><th><p>Jídlo</p></th></tr></thead><tbody><tr><td><p>Drobná</p></td><td><p>0,125 kg</p></td><td></td><td><p>Velká</p></td><td><p>2 kg</p></td></tr><tr><td><p>Malá</p></td><td><p>0,5 kg</p></td><td></td><td><p>Obrovská</p></td><td><p>8 kg</p></td></tr><tr><td><p>Střední</p></td><td><p>0,5 kg</p></td><td></td><td><p>Gigantická</p></td><td><p>32 kg</p></td></tr></tbody></table>"
+    },
+    "Suffocation": {
+     "name": "Dušení",
+     "text": "<p>Bytost dokáže zadržet dech po počet minut rovný 1 plus její oprava Odolnosti (nejméně 30 sekund), než se začne dusit. Když bytosti dojde dech nebo se dusí, získá na konci každého svého tahu 1 stupeň &amp;Reference[Exhaustion]{únavy}. Jakmile bytost může znovu dýchat, zbaví se všech stupňů únavy, které dušením získala.</p>"
+    },
+    "Healing": {
+     "name": "Léčení",
+     "text": "<p>Léčením získáváš zpět životy. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbDamageAndHeal]{Zranění a léčení}.</p>"
+    },
+    "Heavily Obscured": {
+     "name": "Silně zastřený",
+     "text": "<p>Když se snažíš něco vidět v silně zastřeném prostoru, jsi ve stavu &amp;Reference[Blinded]{slepý}. Viz také &amp;Reference[Blinded]{Slepý}, &amp;Reference[Darkness]{Tma} a @UUID[Compendium.dnd5e.content24.JournalEntry.phbExploration00]{Průzkum}.</p>"
+    },
+    "Heroic Inspiration": {
+     "name": "Hrdinská inspirace",
+     "text": "<p>Pokud máš (jako hráčská postava) hrdinskou inspiraci, můžeš ji utratit a přehodit kteroukoli kostku hned poté, co jsi jí hodil; musíš použít nový hod.</p><p>Pokud získáš hrdinskou inspiraci a už ji máš, propadne, pokud ji nedáš hráčské postavě, která ji nemá.</p>"
+    },
+    "Hit Point Dice": {
+     "name": "Kostky životů",
+     "text": "<p>Kostky životů pomáhají určit maximum životů hráčské postavy, jak vysvětluje kapitola 2. Kostky životů má i většina nestvůr. Bytost může během @UUID[.wVuNbEADtC16ejAi]{krátkého odpočinku} utratit kostky životů a získat zpět životy.</p>"
+    },
+    "Hit Points": {
+     "name": "Životy",
+     "text": "<p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.PFbzoMBviI2DD9QP inline]</p><p><em>Viz také</em> @UUID[.RXTLVpAwcGm1qtKf]{Rozbíjení předmětů} a @UUID[Compendium.dnd5e.content24.JournalEntry.phbDamageAndHeal]{Zranění a léčení}.</p>"
+    },
+    "Hover": {
+     "name": "Vznášení",
+     "text": "<p>Některé bytosti se umějí vznášet, jak uvádějí jejich statistiky, a schopnost vznášet se dávají i některá kouzla a jiné efekty. Vznášení při letu tě za určitých okolností chrání před pádem. <em>Viz také </em>@UUID[.ozHhbP8JVHCJAx0b]{Létání}.</p>"
+    },
+    "Illusions": {
+     "name": "Iluze",
+     "text": "<p>Kouzla a jiné efekty někdy vytvářejí magické iluze. Takový efekt určuje, co iluze dělá a které smysly nebo duševní schopnosti klame.</p><p>Pokud se iluze projeví v prostoru, je nehmotná a beztížná, a přesto se zdá, že na ni prostředí působí, jako by byla skutečná, pokud efekt, který ji vytvořil, neurčuje jinak. Například zraková iluze bytosti vrhá stíny a odrazy a vítr s iluzorní bytostí zdánlivě hýbe. Podobně zvuková iluze se v prostoru s ozvěnou odráží.</p>"
+    },
+    "Immunity": {
+     "name": "Imunita",
+     "text": "<p>Pokud máš imunitu vůči typu zranění nebo stavu, nijak na tebe nepůsobí.</p>"
+    },
+    "Improvised Weapons": {
+     "name": "Improvizované zbraně",
+     "text": "<p>Improvizovaná zbraň je předmět použitý jako náhradní zbraň, například rozbité sklo, noha od stolu nebo pánev. Za improvizovanou zbraň se považuje i jednoduchá nebo válečná zbraň, pokud ji používáš jinak, než k čemu je určena; pokud zbraní na dálku útočíš na blízko nebo hodíš zbraní na blízko bez vlastnosti vrhací, považuje se za improvizovanou zbraň. Improvizovaná zbraň se řídí pravidly níže.</p><p><em><strong>Zdatnost.</strong></em> K hodům na útok improvizovanou zbraní nepřičítáš zdatnostní bonus.</p><p><em><strong>Zranění.</strong></em> Při zásahu způsobí zbraň [[/damage 1d4]] zranění typu, který GM pro daný předmět uzná za vhodný.</p><p><em><strong>Dostřel.</strong></em> Pokud zbraň hodíš, má normální dostřel 6 m a dlouhý dostřel 18 m.</p><p><em><strong>Obdoby zbraní.</strong></em> Pokud improvizovaná zbraň připomíná jednoduchou nebo válečnou zbraň, může GM rozhodnout, že funguje jako tato zbraň a řídí se jejími pravidly. Například nohu od stolu může GM brát jako kyj.</p>"
+    },
+    "Initiative": {
+     "name": "Iniciativa",
+     "text": "<p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.RcwElV4GAcVXKWxo inline]</p><p><em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbCombat0000000]{Boj}.</p>"
+    },
+    "Jumping": {
+     "name": "Skákání",
+     "text": "<p>Když skáčeš, provádíš buď skok do dálky (vodorovně), nebo skok do výšky (svisle).</p><p>@Embed[.NcSh8lVwlfk58VAO inline]</p><p>@Embed[.sy6xon5AxuIZV1ca inline]</p>"
+    },
+    "High Jump": {
+     "name": "Skok do výšky",
+     "text": "<p>Při skoku do výšky vyskočíš do výšky 0,3 m × (3 + tvoje oprava Síly) (nejméně 0 m), pokud se těsně před skokem rozběhneš alespoň 3 m. Při skoku do výšky z místa vyskočíš jen do poloviční výšky. V obou případech tě každý metr skoku stojí metr pohybu.</p><p>Během skoku můžeš natáhnout ruce o polovinu své výšky nad sebe. Dosáhneš tedy do výšky skoku plus 1½ násobku své výšky.</p>"
+    },
+    "Long Jump": {
+     "name": "Skok do dálky",
+     "text": "<p>Při skoku do dálky skočíš vodorovně až do vzdálenosti 0,3 m × tvoje hodnota Síly, pokud se těsně před skokem rozběhneš alespoň 3 m. Při skoku do dálky z místa skočíš jen poloviční vzdálenost. V obou případech tě každý metr skoku stojí metr pohybu.</p><p>Pokud dopadneš do &amp;Reference[difficult-terrain]{ztíženého terénu}, musíš uspět v ověření [[/check 10 acr]], jinak budeš ve stavu &amp;Reference[Prone]{ležící}.</p><p>Toto pravidlo předpokládá, že na výšce skoku nezáleží, například při skoku přes potok nebo propast. Podle uvážení GM musíš k překonání nízké překážky (ne vyšší než čtvrtina délky skoku), například živého plotu nebo nízké zídky, uspět v ověření [[/check 10 ath]]. Jinak do překážky narazíš.</p>"
+    },
+    "Knocking Out a Creature": {
+     "name": "Omráčení bytosti",
+     "text": "<p>Když bys útokem na blízko snížil bytosti životy na 0, můžeš je místo toho snížit na 1. Bytost je pak ve stavu @UUID[.fZCRaKEJd4KoQCqH]{v bezvědomí} a začne @UUID[.wVuNbEADtC16ejAi]{krátký odpočinek}.</p><p>Bytost zůstane v bezvědomí, dokud nezíská zpět nějaké životy, nebo dokud jí někdo akcí neposkytne první pomoc, což vyžaduje úspěšné ověření [[/check dc=10 med]].</p>"
+    },
+    "Lightly Obscured": {
+     "name": "Mírně zastřený",
+     "text": "<p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.MAxtfJyvJV7EpzWN inline] <em>Viz také</em> &amp;Reference[Dim Light]{Šero} a @UUID[Compendium.dnd5e.content24.JournalEntry.phbExploration00]{Průzkum}.</p>"
+    },
+    "Long Rest": {
+     "name": "Dlouhý odpočinek",
+     "text": "<p>Dlouhý odpočinek je delší doba oddechu – nejméně 8 hodin –, kterou může využít každá bytost. Během dlouhého odpočinku spíš nejméně 6 hodin a nejvýše 2 hodiny se věnuješ lehké činnosti, například čtení, rozhovoru, jídlu nebo hlídkování.</p><p>Během spánku jsi ve stavu &amp;Reference[Unconscious]{v bezvědomí}. Po dokončení dlouhého odpočinku musíš počkat nejméně 16 hodin, než začneš další.</p><p><em><strong>Přínosy odpočinku.</strong></em> Abys mohl začít dlouhý odpočinek, musíš mít alespoň 1 život. Po jeho dokončení získáš tyto přínosy:</p><p><strong>Všechny životy zpět.</strong> Získáš zpět všechny ztracené životy a všechny utracené kostky životů. Pokud ti bylo sníženo maximum životů, vrátí se na normál.</p><p><strong>Obnova vlastností.</strong> Pokud ti byla snížena některá hodnota vlastnosti, vrátí se na normál.</p><p><strong>Snížení únavy.</strong> Pokud máš stav &amp;Reference[Exhaustion]{únava}, její stupeň se sníží o 1.</p><p><strong>Zvláštní rysy.</strong> Některé rysy se dobíjejí dlouhým odpočinkem. Pokud takový rys máš, dobije se způsobem uvedeným v jeho popisu.</p><p><em><strong>Přerušení odpočinku.</strong></em> Dlouhý odpočinek přeruší tyto události:</p><ul><li class=\"Core-Styles_Core-Bulleted\">Hod na iniciativu</li><li class=\"Core-Styles_Core-Bulleted\">Seslání jiného kouzla než triku</li><li class=\"Core-Styles_Core-Bulleted\">Utrpění jakéhokoli zranění</li><li class=\"Core-Styles_Core-Bulleted\">1 hodina chůze nebo jiné tělesné námahy</li></ul><p>Pokud jsi před přerušením odpočíval alespoň 1 hodinu, získáš přínosy @UUID[.wVuNbEADtC16ejAi]{krátkého odpočinku}.</p><p>Po přerušení můžeš v dlouhém odpočinku hned pokračovat. Pak ale k jeho dokončení potřebuješ 1 hodinu navíc za každé přerušení.</p>"
+    },
+    "Magical Effect": {
+     "name": "Magický efekt",
+     "text": "<p>Efekt je magický, pokud ho vytvořilo kouzlo, kouzelný předmět nebo jev, který pravidlo označuje za magický.</p>"
+    },
+    "Monster": {
+     "name": "Nestvůra",
+     "text": "<p>Nestvůra je bytost, kterou ovládá GM, i když je laskavá. <em>Viz také</em> @UUID[.qt6cd0mBRQhsElwd]{Bytost} a @UUID[.VNSwzt3GIwcM3Iil]{CP}.</p>"
+    },
+    "Nonplayer Character (NPC)": {
+     "name": "Cizí postava (CP)",
+     "text": "<p>Cizí postava (CP) je nestvůra s vlastním jménem a výraznou osobností. <em>Viz také</em> @UUID[.gTBHin4uKrs9cjjW]{Nestvůra}.</p>"
+    },
+    "Object": {
+     "name": "Předmět",
+     "text": "<p>Předmět je neživá, samostatná věc. Složené věci, například budovy, se skládají z více předmětů. <em>Viz také</em> @UUID[.RXTLVpAwcGm1qtKf]{Rozbíjení předmětů}.</p>"
+    },
+    "Occupied Space": {
+     "name": "Obsazené políčko",
+     "text": "<p>Políčko je obsazené, pokud v něm je bytost nebo pokud je zcela zaplněné předměty.</p>"
+    },
+    "Opportunity Attacks": {
+     "name": "Příležitostné útoky",
+     "text": "<p>Příležitostný útok můžeš provést, když bytost, kterou vidíš, opustí tvůj dosah svou akcí, bonusovou akcí, reakcí nebo některou ze svých rychlostí. Příležitostný útok provedeš tak, že reakcí zaútočíš na blízko zbraní nebo úderem beze zbraně na bytost, která ho vyvolala. Útok proběhne těsně předtím, než bytost tvůj dosah opustí. <em>Viz také</em> kapitolu @UUID[Compendium.dnd5e.content24.JournalEntry.phbCombat0000000]{Boj}.</p>"
+    },
+    "Passive Perception": {
+     "name": "Pasivní vnímání",
+     "text": "<p>Pasivní vnímání je hodnota, která vyjadřuje, jak bytost obecně vnímá své okolí. GM ji používá, když určuje, zda si bytost něčeho všimne, aniž by vědomě prováděla ověření Moudrosti (Vnímání).</p><p>Pasivní vnímání bytosti se rovná 10 plus její bonus k ověření Moudrosti (Vnímání). Pokud má bytost na tato ověření výhodu, hodnota se zvýší o 5. Pokud na ně má &amp;Reference[Disadvantage]{nevýhodu}, sníží se o 5. Například postava 1. úrovně s Moudrostí 15 a zdatností ve Vnímání má pasivní vnímání 14 (10 + 2 + 2). Pokud má tato postava na ověření Moudrosti (Vnímání) výhodu, hodnota je 19.</p>"
+    },
+    "Per Day": {
+     "name": "Za den",
+     "text": "<p>Pokud pravidlo říká, že něco můžeš použít určitý počet krát za den, znamená to, že po vyčerpání použití musíš dokončit @UUID[.NGmwolHLA5ppbIZY]{dlouhý odpočinek}, abys to mohl použít znovu.</p>"
+    },
+    "Player Character": {
+     "name": "Hráčská postava",
+     "text": "<p>Hráčská postava je postava, kterou ovládá hráč. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbCreatingAChar]{kapitolu 2}.</p>"
+    },
+    "Possession": {
+     "name": "Posednutí",
+     "text": "<p>Některé efekty způsobí, že bytost posedne jiná bytost nebo entita. Způsob posednutí určuje efekt, který ho způsobuje. Posednutí lze zabránit kouzlem @UUID[Compendium.dnd5e.spells24.Item.phbEvilAndGoodPr]{Ochrana před dobrem a zlem} a ukončit ho kouzlem @UUID[Compendium.dnd5e.spells24.Item.phbsplDispelEvil]{Rozptýlení dobra a zla}.</p>"
+    },
+    "Proficiency": {
+     "name": "Zdatnost",
+     "text": "<p>Pokud v něčem máš zdatnost, můžeš ke každému @UUID[.nxPH59t3iNtWJxnU]{testu k20}, který s tím provádíš, přičíst svůj zdatnostní bonus. Bytost může mít zdatnost v dovednosti nebo záchranném hodu, případně se zbraní nebo pomůckou.</p>"
+    },
+    "Reaction": {
+     "name": "Reakce",
+     "text": "<p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.2VqLyxMyMxgXe2wC inline]</p><p><em>Viz také</em> @UUID[.eNvzQabiTqTtfzis]{Příležitostné útoky} a kapitolu 1 @UUID[Compendium.dnd5e.content24.JournalEntry.phbActions000000]{Akce}.</p>"
+    },
+    "Resistance": {
+     "name": "Odolnost",
+     "text": "<p>Pokud máš odolnost vůči typu zranění, zranění tohoto typu se proti tobě sníží na polovinu (zaokrouhleno dolů). Odolnost se na jedno zranění uplatní jen jednou. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbDamageAndHeal]{Zranění a léčení}.</p>"
+    },
+    "Ritual": {
+     "name": "Rituál",
+     "text": "<p>Pokud máš připravené kouzlo se štítkem rituál, můžeš ho seslat jako rituál. Rituální verze kouzla se sesílá o 10 minut déle než obvykle. Navíc neutrácí pozici kouzla, takže rituální verzi nelze seslat na vyšší úrovni. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbSpells0000000]{kapitolu 7}.</p>"
+    },
+    "Round Down": {
+     "name": "Zaokrouhlení dolů",
+     "text": "<p>Kdykoli ve hře dělíš nebo násobíš číslo a vyjde ti zlomek, zaokrouhli dolů, i když je zlomek polovina nebo víc. Některá pravidla dělají výjimku a říkají, že máš zaokrouhlit nahoru.</p>"
+    },
+    "Save": {
+     "name": "Záchrana",
+     "text": "<p>Záchrana je jiný název pro záchranný hod. <em>Viz také</em> @UUID[.Vlri6Mp6grn9wt3g]{Záchranný hod}.</p>"
+    },
+    "Saving Throw": {
+     "name": "Záchranný hod",
+     "text": "<p>Záchranný hod – také zvaný záchrana – představuje pokus vyhnout se hrozbě nebo jí odolat. Záchranný hod si obvykle házíš jen tehdy, když to pravidlo vyžaduje, ale můžeš se rozhodnout v něm neuspět bez hodu. Výsledek záchrany popisuje efekt, který ji vyvolal. Pokud musí cíl hodit záchranu a nemá hodnotu vlastnosti, která se k ní používá, automaticky neuspěje. <em>Viz také</em> kapitolu 1 @UUID[Compendium.dnd5e.content24.JournalEntry.phbD20Tests00000]{Testy k20}.</p>"
+    },
+    "Shape-Shifting": {
+     "name": "Měnění podoby",
+     "text": "<p>Pokud ti efekt, například @UUID[Compendium.dnd5e.classes24.Item.phbdrdWildShape0]{Divoká podoba} nebo kouzlo @UUID[Compendium.dnd5e.spells24.Item.phbsplPolymorph0]{Proměna}, umožňuje měnit podobu, jeho popis určuje, co se s tebou stane. Pokud popis neříká jinak, všechny probíhající efekty na tobě – stavy, kouzla, kletby a podobně – přecházejí z jedné podoby do druhé. Když zemřeš, vrátíš se do své pravé podoby.</p>"
+    },
+    "Short Rest": {
+     "name": "Krátký odpočinek",
+     "text": "<p>Krátký odpočinek je hodinová doba oddechu, během které bytost nedělá nic náročnějšího než čtení, rozhovor, jídlo nebo hlídkování. Abys mohl začít krátký odpočinek, musíš mít alespoň 1 život.</p><p><em><strong>Přínosy odpočinku.</strong></em> Po dokončení odpočinku získáš tyto přínosy:</p><p><strong>Utracení kostek životů.</strong> Můžeš utratit jednu nebo více kostek životů a získat zpět životy. Za každou takto utracenou kostku jí hoď a přičti svou opravu Odolnosti. Získáš zpět životy ve výši součtu (nejméně 1 život). Po každém hodu se můžeš rozhodnout utratit další kostku životů.</p><p><strong>Zvláštní rysy.</strong> Některé rysy se dobíjejí krátkým odpočinkem. Pokud takový rys máš, dobije se způsobem uvedeným v jeho popisu.</p><p><em><strong>Přerušení odpočinku.</strong></em> Krátký odpočinek přeruší tyto události:</p><ul><li class=\"Core-Styles_Core-Bulleted\">Hod na iniciativu</li><li class=\"Core-Styles_Core-Bulleted\">Seslání jiného kouzla než triku</li><li class=\"Core-Styles_Core-Bulleted\">Utrpění jakéhokoli zranění</li></ul><p>Přerušený krátký odpočinek nepřináší žádné přínosy.</p>"
+    },
+    "Simultaneous Effects": {
+     "name": "Současné efekty",
+     "text": "<p>Pokud se v jednom tahu stanou dvě nebo více věcí současně, o jejich pořadí rozhoduje ten u herního stolu – hráč nebo GM –, kdo je na tahu. Například pokud na začátku tahu hráčské postavy nastanou dva efekty, rozhodne hráč, který proběhne první.</p>"
+    },
+    "Size": {
+     "name": "Velikost",
+     "text": "<p>Bytost nebo předmět patří do jedné kategorie velikosti: drobná, malá, střední, velká, obrovská, nebo gigantická. Velikost bytosti určuje, kolik prostoru v boji zabírá. Velikost předmětu ovlivňuje jeho životy. <em>Viz také</em> @UUID[.RXTLVpAwcGm1qtKf]{Rozbíjení předmětů} a @UUID[Compendium.dnd5e.content24.JournalEntry.phbCombat0000000]{Boj}.</p>"
+    },
+    "Skill": {
+     "name": "Dovednost",
+     "text": "<p>Dovednost je oblast specializace spojená s ověřením vlastnosti. Pokud máš v dovednosti zdatnost, můžeš při ověření vlastnosti spojeném s touto dovedností přičíst svůj zdatnostní bonus. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbD20Tests00000.JournalEntryPage.zU9fgQbLaVbJvPRX]{Zdatnost}</p>"
+    },
+    "Speed": {
+     "name": "Rychlost",
+     "text": "<p>Bytost má rychlost, což je vzdálenost v metrech, kterou může ve svém tahu urazit pohybem. <em>Viz také</em> @UUID[.a4CjDIEMeSbRaEjA]{Šplhání}, @UUID[.zRZl7vdjzjqpazxn]{Plazení}, @UUID[.ozHhbP8JVHCJAx0b]{Létání}, @UUID[.aaJOlRhI1H6vAxt9]{Skákání}, @UUID[.53c9JMqckHagYYB5]{Plavání}.</p><p><em><strong>Zvláštní rychlosti.</strong></em> Některé bytosti mají zvláštní rychlosti, například rychlost hrabání, šplhání, létání nebo plavání; každá je definována v tomto slovníčku. Pokud máš víc rychlostí, při pohybu si vyber, kterou použiješ; během pohybu mezi nimi můžeš přepínat. Při každém přepnutí odečti od nové rychlosti už uraženou vzdálenost. Výsledek určuje, kolik se ještě můžeš pohnout. Pokud je výsledek 0 nebo méně, nemůžeš novou rychlost v aktuálním pohybu použít. Například s rychlostí 9 m a rychlostí létání 12 m můžeš uletět 3 m, ujít 3 m a vzlétnout a uletět ještě 6 m.</p><p><em><strong>Změny rychlostí.</strong></em> Pokud efekt na čas zvýší nebo sníží tvou rychlost, zvýší nebo sníží se o stejnou hodnotu na stejnou dobu i všechny tvé zvláštní rychlosti. Například pokud se tvá rychlost sníží na 0 a máš rychlost šplhání, sníží se na 0 i ta. Podobně pokud se tvá rychlost sníží na polovinu a máš rychlost létání, sníží se na polovinu i ta.</p>"
+    },
+    "Spell": {
+     "name": "Kouzlo",
+     "text": "<p>Kouzlo je magický efekt s vlastnostmi popsanými v @UUID[Compendium.dnd5e.content24.JournalEntry.phbSpells0000000.JournalEntryPage.dWVioXxEGjcPsI9Y]{kapitole 7}.</p>"
+    },
+    "Spell Attack": {
+     "name": "Útok kouzlem",
+     "text": "<p>Útok kouzlem je hod na útok provedený v rámci kouzla nebo jiného magického efektu. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbSpells0000000.JournalEntryPage.iBFe4NyaCUinDoz3]{Sesílání kouzel}.</p>"
+    },
+    "Spellcasting Focus": {
+     "name": "Sesílací pomůcka",
+     "text": "<p>Sesílací pomůcka je předmět, který některé bytosti mohou použít místo materiálních složek kouzla, pokud je kouzlo nespotřebuje a nemají uvedenou cenu. Některá povolání umožňují svým členům používat určité druhy sesílacích pomůcek. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbSpells0000000.JournalEntryPage.iBFe4NyaCUinDoz3]{Sesílání kouzel}.</p>"
+    },
+    "Stable": {
+     "name": "Stabilizovaný",
+     "text": "<p>Bytost je stabilizovaná, pokud má 0 životů, ale nemusí si házet @UUID[.VtyVX7M159v6UVqG]{záchranné hody proti smrti}. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbDamageAndHeal]{Zranění a léčení}.</p>"
+    },
+    "Stat Block": {
+     "name": "Statistiky",
+     "text": "<p>Statistiky obsahují herní údaje nestvůry. Za jménem nestvůry obsahují tyto informace.</p><p><em><strong>Velikost. </strong></em>Nestvůra je drobná, malá, střední, velká, obrovská, nebo gigantická.</p><p><em><strong>Typ bytosti. </strong></em>Tento údaj uvádí, do jaké rodiny bytostí nestvůra patří, spolu s případnými popisnými štítky.</p><p><em><strong>Přesvědčení. </strong></em>Pro nestvůru je navrženo přesvědčení; skutečné určuje GM.</p><p><em><strong>OČ, iniciativa a životy. </strong></em>Tyto údaje uvádějí obranné číslo, iniciativu a životy nestvůry, podrobně popsané v kapitole 1. V závorce za životy jsou kostky životů nestvůry a případný příspěvek její Odolnosti k životům. Za opravou iniciativy následuje hodnota iniciativy. Některé bytosti vytvořené magií údaje o kostkách životů a iniciativě nemají.</p><p><em><strong>Rychlost.</strong></em> Zde je uvedena rychlost nestvůry a případné zvláštní rychlosti.</p><p><em><strong>Hodnoty vlastností. </strong></em>Tabulka uvádí hodnoty vlastností nestvůry, jejich opravy a opravy záchranných hodů, vše podrobně popsané v @UUID[Compendium.dnd5e.content24.JournalEntry.phbPlayingTheGam.JournalEntryPage.sIPPXW1mYE3O4xdc]{kapitole 1}.</p><p><em><strong>Dovednosti. </strong></em>Tento údaj uvádí zdatnosti nestvůry v dovednostech, pokud nějaké má. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbD20Tests00000.JournalEntryPage.zU9fgQbLaVbJvPRX]{Zdatnost}.</p><p><em><strong>Odolnosti a zranitelnosti. </strong></em>Tyto údaje uvádějí odolnosti a zranitelnosti nestvůry, pokud nějaké má. <em>Viz také</em> &amp;Reference[Resistance]{Odolnost} a @UUID[.bCU0JHnmZsZf1SHp]{Zranitelnost}.</p><p><em><strong>Imunity. </strong></em>Tato část uvádí imunity nestvůry vůči zraněním a stavům, pokud nějaké má. <em>Viz také</em> @UUID[.vuK6Tth0DFgU74A6]{Imunita}.</p><p><em><strong>Výbava.</strong></em> Pokud má nestvůra vybavení, které lze předat nebo získat, je uvedeno zde.</p><p><em><strong>Smysly. </strong></em>Tento údaj uvádí zvláštní smysly nestvůry, například vidění ve tmě, a její pasivní vnímání. <em>Viz také</em> @UUID[.Brc9AnUXBeg0MTX6]{Pasivní vnímání}.</p><p><em><strong>Jazyky.</strong></em> Tento údaj uvádí jazyky, které nestvůra zná.</p><p><em><strong>N.</strong></em> Nebezpečnost shrnuje, jakou hrozbu nestvůra představuje, a podrobně ji popisuje <em>Bestiář</em>. Následují zkušenostní body, které postavy za poražení nestvůry získají, a její zdatnostní bonus. Některé bytosti vytvořené magií nebezpečnost nemají. <em>Viz také</em> @UUID[.BMoxmXB8pX6bOBus]{Nebezpečnost} a @UUID[.DksBBFbqPY2FCReT]{Zkušenostní body}.</p><p><em><strong>Vlastnosti. </strong></em>Vlastnosti nestvůry, pokud nějaké má, jsou rysy, které působí stále nebo v určitých situacích.</p><p><em><strong>Akce.</strong></em> Nestvůra může kromě akcí popsaných v tomto slovníčku provádět i tyto akce. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbActions000000]{Akce}.</p><p><em><strong>Bonusové akce.</strong></em> Pokud má nestvůra možnosti bonusových akcí, jsou uvedeny v této části.</p><p><em><strong>Reakce. </strong></em>Pokud nestvůra může provádět zvláštní reakce, jsou uvedeny v této části.</p><p><em><strong>Zápis útoku.</strong></em> Údaj o útoku nestvůry začíná tím, zda jde o útok na blízko, nebo na dálku, a pak uvádí bonus k hodu na útok, dosah nebo dostřel a co se stane při zásahu. Útok míří na jeden cíl, pokud jeho údaj neříká jinak.</p><p><em><strong>Zápis efektu se záchranným hodem.</strong></em> Pokud efekt vyžaduje záchranný hod, jeho údaj začíná druhem požadovaného záchranného hodu a pak uvádí SO, které bytosti si musí házet a co se stane při neúspěchu či úspěchu.</p><p><em><strong>Zápis zranění.</strong></em> Statistiky obvykle u každého zranění uvádějí pevné číslo i výraz s kostkami. Například útok může při zásahu způsobit 4 (1k4 + 2) zranění. GM určí, zda se použije pevné číslo, nebo výraz s kostkami v závorce; obojí se nepoužívá.</p>"
+    },
+    "Surprise": {
+     "name": "Překvapení",
+     "text": "<p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.YmOt8HderKveA19K inline]</p><p><em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbCombat0000000]{kapitolu 1 (Boj)}.</p>"
+    },
+    "Swim Speed": {
+     "name": "Rychlost plavání",
+     "text": "<p>Rychlost plavání můžeš použít k plavání, aniž bys utratil pohyb navíc, který plavání obvykle stojí. <em>Viz také</em> @UUID[.53c9JMqckHagYYB5]{Plavání} a &amp;Reference[Speed]{Rychlost}.</p>"
+    },
+    "Swimming": {
+     "name": "Plavání",
+     "text": "<p>Při plavání tě každý metr pohybu stojí metr navíc (ve @UUID[.9tzB6KQDTIuw1FlZ]{ztíženém terénu} dva metry navíc). Pokud máš rychlost plavání a plaveš s ní, tuto cenu navíc ignoruješ. Podle uvážení GM může pohyb v rozbouřené vodě vyžadovat úspěšné ověření [[/check dc=15 ath]].</p>"
+    },
+    "Target": {
+     "name": "Cíl",
+     "text": "<p>Cíl je bytost nebo předmět, na který míří hod na útok, který musí kvůli efektu hodit záchranný hod, nebo který je vybrán, aby na něj působilo kouzlo či jiný jev.</p>"
+    },
+    "Telepathy": {
+     "name": "Telepatie"
+    },
+    "Teleportation": {
+     "name": "Teleportace",
+     "text": "<p>Teleportace je zvláštní druh magického přesunu. Když se teleportuješ, okamžitě zmizíš a objevíš se jinde, aniž bys prošel prostorem mezi. Tento přesun nespotřebovává pohyb, pokud pravidlo neříká jinak, a teleportace nikdy nevyvolává příležitostné útoky.</p><p>Když se teleportuješ, teleportuje se s tebou veškeré vybavení, které máš na sobě a neseš. Pokud se při teleportaci dotýkáš jiné bytosti, neteleportuje se s tebou, pokud efekt teleportace neříká jinak.</p><p>Pokud je cílové políčko teleportace obsazené jinou bytostí nebo ho blokuje pevná překážka, objevíš se místo toho na nejbližším neobsazeném políčku podle své volby.</p><p>Popis efektu teleportace určuje, zda musíš cíl teleportace vidět.</p>"
+    },
+    "Temporary Hit Points": {
+     "name": "Dočasné životy",
+     "text": "<p>Dočasné životy dávají některé efekty a slouží jako nárazník, který tě chrání před ztrátou skutečných @UUID[.sh9GYVdAi8hfH1ru]{životů}. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbDamageAndHeal]{Zranění a léčení}.</p>"
+    },
+    "Tremorsense": {
+     "name": "Citlivost na otřesy",
+     "text": "<p>Bytost s citlivostí na otřesy dokáže v určitém dosahu přesně určit polohu bytostí a pohybujících se předmětů, pokud se ona i to, co vnímá, dotýkají stejného povrchu (například země, stěny nebo stropu) nebo stejné tekutiny.</p><p>Citlivost na otřesy neodhalí bytosti ani předměty ve vzduchu a nepovažuje se za druh zraku.</p>"
+    },
+    "Truesight": {
+     "name": "Pravdivé vidění",
+     "text": "<p>Pokud máš pravdivé vidění, je tvůj zrak v určeném dosahu zesílený. V tomto dosahu tvůj zrak proniká následujícím:</p><p><strong>Tma.</strong> Vidíš v normální i magické @UUID[.UY4RGoKw9rOeazur]{tmě}.</p><p><strong>Neviditelnost.</strong> Vidíš bytosti a předměty ve stavu @UUID[.MQIZ1zRLWRcNOtPN]{neviditelný}.</p><p><strong>Zrakové iluze.</strong> Zrakové iluze ti připadají průhledné a v záchranných hodech proti nim automaticky uspěješ.</p><p><strong>Proměny.</strong> Rozeznáš pravou podobu každé bytosti nebo předmětu, které vidíš a které magie proměnila.</p><p><strong>Éterická sféra.</strong> Vidíš do Éterické sféry.</p>"
+    },
+    "Unarmed Strike": {
+     "name": "Úder beze zbraně",
+     "text": "<p>Místo útoku na blízko zbraní můžeš použít ránu pěstí, kopnutí, úder hlavou nebo podobný silný úder. Herně jde o úder beze zbraně – útok na blízko, při kterém tělem zraníš, uchvátíš nebo strčíš cíl do 1,5 m od sebe.</p><p>Kdykoli použiješ úder beze zbraně, vyber jednu z následujících možností jeho účinku.</p><p><em><strong>Zranění.</strong></em> Hodíš si na útok proti cíli. Tvůj bonus k hodu se rovná opravě Síly plus zdatnostnímu bonusu. Při zásahu cíl utrpí drtivé zranění ve výši 1 plus tvoje oprava Síly.</p><p><em><strong>Chvat.</strong></em> Cíl musí uspět v záchranném hodu na Sílu nebo Obratnost (vybere si sám), jinak je ve stavu @UUID[.KbQ1k0OIowtZeQgp]{uchvácený}. SO záchranného hodu i všech pokusů o vyproštění je 8 plus tvoje oprava Síly a zdatnostní bonus. Chvat je možný jen tehdy, když cíl není o víc než jednu velikost větší než ty a máš volnou ruku, kterou ho chytíš. <em>Viz také</em> @UUID[.YSLWJcQCP6kzsPql]{Uchvácení}.</p><p><em><strong>Strčení.</strong></em> Cíl musí uspět v záchranném hodu na Sílu nebo Obratnost (vybere si sám), jinak ho buď odstrčíš o 1,5 m, nebo mu způsobíš stav @UUID[.QxCrRcgMdUd3gfzz]{ležící}. SO záchranného hodu je 8 plus tvoje oprava Síly a zdatnostní bonus. Strčení je možné jen tehdy, když cíl není o víc než jednu velikost větší než ty.</p>"
+    },
+    "Unoccupied Space": {
+     "name": "Neobsazené políčko",
+     "text": "<p>Políčko je neobsazené, pokud v něm není žádná bytost a není zcela zaplněné předměty.</p>"
+    },
+    "Vulnerability": {
+     "name": "Zranitelnost",
+     "text": "<p>Pokud jsi zranitelný typem zranění, zranění tohoto typu se proti tobě zdvojnásobí. Zranitelnost se na jedno zranění uplatní jen jednou. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbDamageAndHeal]{Zranění a léčení}.</p>"
+    },
+    "Weapon": {
+     "name": "Zbraň",
+     "text": "<p>Zbraň je předmět z kategorie jednoduchých nebo válečných zbraní. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbEquipment0000.JournalEntryPage.dWQ2ZTLOuKr3PMAx]{Zbraně}.</p>"
+    },
+    "Weapon Attack": {
+     "name": "Útok zbraní",
+     "text": "<p>Útok zbraní je hod na útok provedený zbraní. Viz také @UUID[.dSMhNOxGIJglsjnX]{Zbraň}.</p>"
     }
+   }
   }
+ }
 }
