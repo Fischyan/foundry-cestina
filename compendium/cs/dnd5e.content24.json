@@ -1,0 +1,77 @@
+{
+  "label": "Pravidla",
+  "folders": {
+    "Appendices": "Přílohy"
+  },
+  "entries": {
+    "Rules Glossary": {
+      "name": "Slovníček pravidel",
+      "pages": {
+        "Condition": {
+          "name": "Stav",
+          "text": "<p>Stav je dočasný herní stav. Definice stavu říká, jak působí na toho, kdo ho má, a různá pravidla určují, jak stav ukončit. Tento slovníček definuje tyto stavy:</p><ul><li>@UUID[.uDogReMO6QtH6NDw]{Slepý}</li><li>@UUID[.vLAsIUa0FhZNsyLk]{Zmámený}</li><li>@UUID[.qlRw66tJhk0zLnwq]{Hluchý}</li><li>@UUID[.jSQtPgNm0i4f3Qi3]{Únava}</li><li>@UUID[.93uaingTESo8N1qL]{Vystrašený}</li><li>@UUID[.KbQ1k0OIowtZeQgp]{Uchvácený}</li><li>@UUID[.4i3G895hy99piand]{Neschopný}</li><li>@UUID[.MQIZ1zRLWRcNOtPN]{Neviditelný}</li><li>@UUID[.RnxZoTglPnLc6UPb]{Paralyzovaný}</li><li>@UUID[.6vtLuQT9lwZ9N299]{Zkamenělý}</li><li>@UUID[.HWs8kEojffqwTSJz]{Otrávený}</li><li>@UUID[.QxCrRcgMdUd3gfzz]{Ležící}</li><li>@UUID[.dqLeGdpHtb8FfcxX]{Zadržený}</li><li>@UUID[.EjbXjvyQAMlDyANI]{Ochromený}</li><li>@UUID[.fZCRaKEJd4KoQCqH]{V bezvědomí}</li></ul><p>Stav se nesčítá sám se sebou; buď ho máš, nebo ne. Výjimkou z tohoto pravidla je stav &amp;Reference[Exhaustion]{Únava}. <em>Viz také</em> kapitolu 1 @UUID[Compendium.dnd5e.content24.JournalEntry.phbConditions000.JournalEntryPage.BuIBCfux6QYAah3q]{Stavy}.</p>"
+        },
+        "Blinded": {
+          "name": "Slepý",
+          "text": "<p><em><strong>Nevidíš.</strong></em> Nic nevidíš a automaticky neuspěješ v každém ověření vlastnosti, které vyžaduje zrak.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají výhodu a tvé hody na útok mají &amp;Reference[Disadvantage]{nevýhodu}.</p>"
+        },
+        "Charmed": {
+          "name": "Zmámený",
+          "text": "<p>Dokud jsi zmámený, platí pro tebe následující.</p><p><em><strong>Nemůžeš ublížit tomu, kdo tě zmámil.</strong></em> Nemůžeš na něj zaútočit ani ho učinit cílem schopností nebo magických efektů, které způsobují zranění.</p><p><em><strong>Společenská výhoda.</strong></em> Ten, kdo tě zmámil, má výhodu na každé ověření vlastnosti, kterým s tebou společensky jedná.</p>"
+        },
+        "Deafened": {
+          "name": "Hluchý",
+          "text": "<p><strong>Neslyšíš.</strong> Nic neslyšíš a automaticky neuspěješ v každém ověření vlastnosti, které vyžaduje sluch.</p>"
+        },
+        "Exhaustion": {
+          "name": "Únava",
+          "text": "<p>Dokud trpíš únavou, platí pro tebe následující.</p><p><em><strong>Stupně únavy.</strong></em> Tento stav se sčítá. Pokaždé, když ho získáš, získáš 1 stupeň únavy. Pokud dosáhneš 6. stupně únavy, zemřeš.</p><p><em><strong>Ovlivněné testy k20.</strong></em> Když si házíš na &amp;Reference[D20 Test]{test k20}, výsledek se sníží o dvojnásobek tvého stupně únavy.</p><p><em><strong>Snížená rychlost.</strong></em> Tvá &amp;Reference[Speed]{rychlost} se sníží o 1,5 m za každý stupeň únavy.</p><p><em><strong>Odstranění stupňů únavy.</strong></em> Dokončení &amp;Reference[Long Rest]{dlouhého odpočinku} odstraní 1 stupeň únavy. Když tvůj stupeň únavy klesne na 0, stav skončí.</p>"
+        },
+        "Frightened": {
+          "name": "Vystrašený",
+          "text": "<p>Dokud jsi vystrašený, platí pro tebe následující.</p><p><em><strong>Ovlivněná ověření a útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na ověření vlastností a hody na útok, dokud je zdroj tvého strachu v přímé viditelnosti.</p><p><em><strong>Nemůžeš se přiblížit.</strong></em> Nemůžeš se dobrovolně přiblížit ke zdroji strachu.</p>"
+        },
+        "Grappled": {
+          "name": "Uchvácený",
+          "text": "<p>Dokud jsi uchvácený, platí pro tebe následující.</p><p><em><strong>Rychlost 0.</strong></em> Tvá rychlost je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na hody na útok proti jakémukoli cíli kromě toho, kdo tě uchvátil.</p><p><em><strong>Lze tě přemístit.</strong></em> Ten, kdo tě uchvátil, tě může při svém pohybu táhnout nebo nést, ale každý metr pohybu ho stojí metr navíc, pokud nejsi drobný nebo o dvě a více velikostí menší než on.</p>"
+        },
+        "Incapacitated": {
+          "name": "Neschopný",
+          "text": "<p>Dokud jsi &amp;Reference[incapacitated]{neschopný}, platí pro tebe následující.</p><p><em><strong>Nečinnost.</strong></em> Nemůžeš provádět žádnou @UUID[.SsIXfzS2ZttwAaKj]{akci}, @UUID[.EjR3KL7KLTwjWBS0]{bonusovou akci} ani @UUID[.OhSIWaQ61dOp7S8M]{reakci}.</p><p><em><strong>Žádné soustředění.</strong></em> Tvé @UUID[.0a2umg2mJMAzM9Q3]{soustředění} se přeruší.</p><p><em><strong>Beze slov.</strong></em> Nemůžeš mluvit.</p><p><em><strong>Zaskočení.</strong></em> Pokud jsi neschopný, když si házíš na iniciativu, máš na tento hod &amp;Reference[Disadvantage]{nevýhodu}.</p>"
+        },
+        "Invisible": {
+          "name": "Neviditelný",
+          "text": "<p>Dokud jsi neviditelný, platí pro tebe následující.</p><p><em><strong>Překvapení.</strong></em> Pokud jsi neviditelný, když si házíš na iniciativu, máš na tento hod &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Skrytý.</strong></em> Nepůsobí na tebe žádný efekt, který vyžaduje, aby byl cíl vidět, pokud tě jeho původce nějak nevidí. Skryté je i veškeré vybavení, které máš na sobě nebo neseš.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Disadvantage]{nevýhodu} a tvé hody na útok mají výhodu. Pokud tě nějaká bytost nějak vidí, proti ní tuto výhodu nemáš.</p>"
+        },
+        "Paralyzed": {
+          "name": "Paralyzovaný",
+          "text": "<p>Dokud jsi paralyzovaný, platí pro tebe následující.</p><p><em><strong>Neschopný.</strong></em> Jsi ve stavu &amp;Reference[Incapacitated]{neschopný}.</p><p><em><strong>Rychlost 0.</strong></em> Tvá rychlost je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Automatické kritické zásahy.</strong></em> Každý hod na útok, který tě zasáhne, je kritický zásah, pokud je útočník do 1,5 m od tebe.</p>"
+        },
+        "Petrified": {
+          "name": "Zkamenělý",
+          "text": "<p>Dokud jsi zkamenělý, platí pro tebe následující.</p><p><em><strong>Proměna v neživou hmotu.</strong></em> Spolu se všemi nemagickými předměty, které máš na sobě a neseš, se proměníš v pevnou neživou hmotu (obvykle kámen). Tvá váha se zdesetinásobí a přestaneš stárnout.</p><p><em><strong>Neschopný.</strong></em> Jsi ve stavu &amp;Reference[Incapacitated]{neschopný}.</p><p><em><strong>Rychlost 0.</strong></em> Tvá rychlost je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Odolnost vůči zranění.</strong></em> Máš &amp;Reference[Resistance]{odolnost} vůči všem zraněním.</p><p><em><strong>Imunita vůči jedu.</strong></em> Máš imunitu vůči stavu &amp;Reference[Poisoned]{otrávený}.</p>"
+        },
+        "Poisoned": {
+          "name": "Otrávený",
+          "text": "<p>Dokud jsi otrávený, platí pro tebe následující.</p><p><em><strong>Ovlivněná ověření a útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na hody na útok a ověření vlastností.</p>"
+        },
+        "Prone": {
+          "name": "Ležící",
+          "text": "<p>Dokud ležíš, platí pro tebe následující.</p><p><em><strong>Omezený pohyb.</strong></em> Můžeš se pohybovat jen plazením, nebo můžeš utratit pohyb rovný polovině své &amp;Reference[Speed]{rychlosti} (zaokrouhleno dolů), abys vstal a tím stav ukončil. Pokud je tvá rychlost 0, vstát nemůžeš.</p><p><em><strong>Ovlivněné útoky.</strong></em> Máš &amp;Reference[Disadvantage]{nevýhodu} na hody na útok. Hod na útok proti tobě má &amp;Reference[Advantage]{výhodu}, pokud je útočník do 1,5 m od tebe. Jinak má tento hod na útok nevýhodu.</p>"
+        },
+        "Restrained": {
+          "name": "Zadržený",
+          "text": "<p>Dokud jsi zadržený, platí pro tebe následující.</p><p><em><strong>Rychlost 0.</strong></em> Tvá &amp;Reference[Speed]{rychlost} je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají výhodu a tvé hody na útok mají &amp;Reference[Disadvantage]{nevýhodu}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Máš nevýhodu na záchranné hody na Obratnost.</p>"
+        },
+        "Stunned": {
+          "name": "Ochromený",
+          "text": "<p>Dokud jsi ochromený, platí pro tebe následující.</p><p><em><strong>Neschopný.</strong></em> Jsi ve stavu @UUID[.4i3G895hy99piand]{neschopný}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p>"
+        },
+        "Unconscious": {
+          "name": "V bezvědomí",
+          "text": "<p>Dokud jsi v bezvědomí, platí pro tebe následující.</p><p><em><strong>Bez hnutí.</strong></em> Jsi ve stavech &amp;Reference[Incapacitated]{neschopný} a &amp;Reference[Prone]{ležící} a upustíš vše, co držíš. Když tento stav skončí, zůstaneš ležet.</p><p><em><strong>Rychlost 0.</strong></em> Tvá &amp;Reference[Speed]{rychlost} je 0 a nemůže se zvýšit.</p><p><em><strong>Ovlivněné útoky.</strong></em> Hody na útok proti tobě mají &amp;Reference[Advantage]{výhodu}.</p><p><em><strong>Ovlivněné záchranné hody.</strong></em> Automaticky neuspěješ v záchranných hodech na Sílu a Obratnost.</p><p><em><strong>Automatické kritické zásahy.</strong></em> Každý hod na útok, který tě zasáhne, je kritický zásah, pokud je útočník do 1,5 m od tebe.</p>"
+        }
+      }
+    }
+  }
+}
