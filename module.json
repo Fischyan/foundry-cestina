@@ -2,7 +2,7 @@
   "id": "cestina-fvtt",
   "title": "Čeština pro Foundry a D&D 5e",
   "description": "Kompletní český překlad rozhraní Foundry VTT (v14) a systému D&D 5e (6.x). Navazuje na překlad Lethrendise (MIT), doplňuje chybějící texty a sjednocuje pojmy s českou příručkou hráče.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "authors": [
     { "name": "Yancho" },
     { "name": "Lethrendis", "url": "https://github.com/Lethrendis" }
