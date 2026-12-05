@@ -5,6 +5,7 @@
 - Základ: překlady [Lethrendise](https://github.com/Lethrendis) (MIT) – CzechTranslationFoundry a CzechTranslationDnD.
 - Doplněno: všechny texty, které v nich pro Foundry 14 a dnd5e 6.1 chyběly (cca 1 760 položek).
 - Pojmy sjednocené s českou Příručkou hráče: životy (žt), kostky životů, únava, pomůcky, stavy (uchvácený, zadržený, neschopný…), ověření vlastnosti, záchranný hod, obranné číslo (OČ).
+- Okna modulu **Augur: Nexus** (obchody, spisy postav, míst a frakcí, postranní panel). Nexus nemá vlastní překlady, proto skript `scripts/nexus-cs.js` překládá jeho texty přímo v okně. Ceny ukazuje v zl / st / md.
 
 ## Instalace (Forge / Foundry)
 
