@@ -721,7 +721,7 @@ class PJPanel extends ApplicationV2 {
           `<button type="button" data-action="renown" data-id="${fj.id}" data-d="${d}">${d > 0 ? "+" : ""}${d}</button>`;
         return `<tr class="${e.known ? "" : "rup-unknown"}"><td>${esc(fj.name)}</td>
 <td><input type="checkbox" data-action="known" data-id="${fj.id}" ${e.known ? "checked" : ""} data-tooltip="Družina frakci zná (hráči ji vidí)"></td>
-<td class="rup-num">${e.value}</td><td>${level(e.value)}</td><td class="rup-btns">${[-4, -2, -1, 1, 2, 3].map(btn).join("")}</td></tr>`;
+<td class="rup-num">${e.value}</td><td>${level(e.value)}</td><td><div class="rup-btns">${[-4, -2, -1, 1, 2, 3].map(btn).join("")}</div></td></tr>`;
       })
       .join("");
     return `

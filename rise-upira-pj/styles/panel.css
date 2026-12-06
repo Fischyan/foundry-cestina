@@ -4,7 +4,7 @@
 .rup-panel .rup-tab.active { opacity: 1; font-weight: bold; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--color-border, #555); border-bottom: none; }
 .rup-panel .rup-refresh { margin-left: auto; padding: 6px 8px; cursor: pointer; }
 .rup-panel .rup-body { padding: 10px 12px; overflow-y: auto; flex: 1 1 auto; }
-.rup-panel h3 { margin: 12px 0 6px; border-bottom: 1px solid var(--color-border, #555); }
+.rup-panel h3 { margin: 12px 0 6px; font-size: 1.15em; border-bottom: 1px solid var(--color-border, #555); }
 .rup-panel .rup-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .rup-panel .rup-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .rup-panel .rup-buttons button { flex: 0 0 auto; width: auto; padding: 0 10px; }
@@ -15,8 +15,10 @@
 .rup-panel .rup-table th, .rup-panel .rup-table td { padding: 3px 6px; text-align: left; }
 .rup-panel .rup-table tbody tr:nth-child(odd) { background: rgba(255, 255, 255, 0.04); }
 .rup-panel .rup-num { text-align: right; white-space: nowrap; }
-.rup-panel .rup-btns { white-space: nowrap; }
-.rup-panel .rup-btns button { width: auto; min-width: 30px; padding: 0 4px; line-height: 20px; height: 22px; font-size: 0.85em; }
+.rup-panel .rup-btns { display: flex; flex-wrap: nowrap; gap: 2px; }
+.rup-panel .rup-btns button { flex: 0 0 auto; width: 30px; min-width: 0; padding: 0; line-height: 20px; height: 22px; font-size: 0.85em; }
+.rup-panel .rup-table td { vertical-align: middle; }
+.rup-panel .rup-table input[type="checkbox"] { margin: 0; }
 .rup-panel tr.rup-unknown td { opacity: 0.55; }
 .rup-panel .rup-scenes { list-style: none; padding: 0; margin: 0; }
 .rup-panel .rup-scenes li { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
