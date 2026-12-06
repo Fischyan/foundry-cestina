@@ -1,6 +1,7 @@
 // Výchozí recepty. Svět je může přepsat vlajkou world.recipes na deníku s rolí "recipes".
 // check: {tool:"herb"} nebo {skill:"arc"}; parts: suroviny podle názvu předmětu v inventáři;
 // result: {pack, name} = zdrojový předmět, czName = český název vytvořeného předmětu.
+// Vzácné předměty z delerium: vstupy (peníze + delerium) ≈ polovina knižní ceny výrobku.
 // risk: SO záchrany na Odolnost proti kontaminaci při práci s nestabilním deleriem.
 
 export const DEFAULT_RECIPES = [
@@ -51,23 +52,23 @@ export const DEFAULT_RECIPES = [
   // --- Delerium ---
   {
     id: "rafinovany-prach", cat: "Delerium", name: "Rafinovaný delerijní prach",
-    check: { tool: "alchemist" }, dc: 15, gold: 50, days: 1, time: "1 den",
-    parts: [{ name: "Úlomek delerium", qty: 1 }],
+    check: { tool: "alchemist" }, dc: 15, gold: 500, days: 5, time: "5 dní",
+    parts: [{ name: "Střep delerium", qty: 1 }],
     risk: { dc: 15, text: "Mletí delerium je nebezpečné. Mimo antimagické pole hoď záchranu na Odolnost, jinak získáš stupeň kontaminace." },
     result: { world: "Refined Delerium Dust", czName: "Rafinovaný delerijní prach", qty: 1 },
     note: "Podle knihy (příloha D) se prach mele z krystalů. Ametystová akademie to umí bezpečně."
   },
   {
-    id: "delerijni-sipy", cat: "Delerium", name: "Šípy s kaleným delerijním hrotem (3)",
-    check: { tool: "smith" }, dc: 15, gold: 50, days: 2, time: "2 dny",
-    parts: [{ name: "Střep delerium", qty: 1 }],
+    id: "delerijni-sipy", cat: "Delerium", name: "Šíp s kaleným delerijním hrotem",
+    check: { tool: "smith" }, dc: 15, gold: 1000, days: 5, time: "5 dní",
+    parts: [{ name: "Krystal delerium", qty: 1 }],
     risk: { dc: 12, text: "Opracování střepu: záchrana na Odolnost, jinak stupeň kontaminace." },
-    result: { world: "Hardened Delerium-tipped Arrows", czName: "Šíp s kaleným delerijním hrotem", qty: 3 },
+    result: { world: "Hardened Delerium-tipped Arrows", czName: "Šíp s kaleným delerijním hrotem", qty: 1 },
     note: ""
   },
   {
     id: "aqua-delerium", cat: "Delerium", name: "Aqua Delerium",
-    check: { tool: "alchemist" }, dc: 18, gold: 200, days: 5, time: "5 dní",
+    check: { tool: "alchemist" }, dc: 18, gold: 500, days: 10, time: "10 dní",
     parts: [{ name: "Střep delerium", qty: 1 }],
     risk: { dc: 15, text: "Rozpouštění střepu: záchrana na Odolnost, jinak stupeň kontaminace." },
     requires: "Sesílatel kouzel 5. úrovně nebo laboratoř Ametystové akademie.",
@@ -76,7 +77,7 @@ export const DEFAULT_RECIPES = [
   },
   {
     id: "delerijni-ohnisko", cat: "Delerium", name: "Delerijní ohnisko",
-    check: { tool: "jeweler" }, dc: 18, gold: 500, days: 10, time: "10 dní",
+    check: { tool: "jeweler" }, dc: 18, gold: 1000, days: 20, time: "20 dní",
     parts: [{ name: "Krystal delerium", qty: 1 }],
     requires: "Sesílatel kouzel 5. úrovně.",
     result: { world: "Delerium Crystal Focus", czName: "Delerijní ohnisko", qty: 1 },
@@ -84,8 +85,8 @@ export const DEFAULT_RECIPES = [
   },
   {
     id: "delerijni-cepel", cat: "Delerium", name: "Čepel kovaná deleriem",
-    check: { tool: "smith" }, dc: 18, gold: 500, days: 10, time: "10 dní",
-    parts: [{ name: "Střep delerium", qty: 1 }, { name: "Rafinovaný delerijní prach", qty: 1 }],
+    check: { tool: "smith" }, dc: 18, gold: 1000, days: 20, time: "20 dní",
+    parts: [{ name: "Krystal delerium", qty: 1 }],
     requires: "Kovárna (Spokes Smithy v Emberwoodu nebo kovárna frakce).",
     result: { world: "Delerium-Forged Blade", czName: "Čepel kovaná deleriem", qty: 1 },
     note: ""

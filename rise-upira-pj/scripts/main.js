@@ -229,10 +229,10 @@ const Renown = {
     const before = e.value;
     const after = Math.max(-10, Math.min(10, before + delta));
     e.value = after;
-    if (delta && !e.known) e.known = true;
+    // Skrytá frakce zůstává skrytá: body se vedou tajně a nic se neoznamuje.
     st.log.push({ d: gameDate(), real: Date.now(), fid, name: fj?.name, delta, before, after, r: reason || "" });
     await this.save(st);
-    if (announce) {
+    if (announce && e.known) {
       const up = level(after) !== level(before);
       await ChatMessage.create({
         content: `<p><strong>${esc(fj?.name)}</strong>: ${delta > 0 ? "vztah se zlepšil" : "vztah se zhoršil"}${up ? ` – nyní <strong>${level(after)}</strong>` : ""}.</p>${reason ? `<p><em>${esc(reason)}</em></p>` : ""}`
@@ -474,11 +474,19 @@ ${html}`
     const badFail = !success && total <= r.dc - 5;
     let lines = [];
     if (success) {
+      // Cena výrobku = hodnota vstupů (peníze + suroviny), aby se nedal prodat se ziskem.
+      let inputValue = r.gold || 0;
+      for (const p of r.parts ?? []) {
+        const src = actor.items.find((i) => i.name.toLowerCase() === p.name.toLowerCase());
+        inputValue += (Number(src?.system.price?.value) || 0) * p.qty;
+      }
       for (const p of r.parts ?? []) await consumeItem(actor, p.name, p.qty);
       if (r.gold) await changeMoney(actor, -r.gold);
       const data = await this.resultData(r);
       if (data) {
         data.flags.world.rupCrafted.by = actor.name;
+        const q = data.system.quantity || 1;
+        data.system.price = { value: Math.round((inputValue / q) * 100) / 100, denomination: "gp" };
         const made = await actor.createEmbeddedDocuments("Item", [data]);
         if (!made?.length) lines.push(`<em>Předmět se nepodařilo vložit do inventáře, přidej ho ručně.</em>`);
         else lines.push(`Hotovo: <strong>${esc(data.name)}</strong>${data.system.quantity > 1 ? ` ×${data.system.quantity}` : ""}.`);
@@ -728,7 +736,7 @@ class PJPanel extends ApplicationV2 {
 <div class="rup-form"><label>Důvod <input type="text" name="reason" placeholder="např. vynesli zásoby z Hendrixova statku"></label>
 <label><input type="checkbox" name="announce" checked> Oznámit hráčům v chatu</label></div>
 <table class="rup-table"><thead><tr><th>Frakce</th><th>Zná</th><th>Body</th><th>Vztah</th><th>Změna</th></tr></thead><tbody>${rows}</tbody></table>
-<p class="rup-hint">+1 laskavost, +2 mise, +3 velká mise · −1 urážka, −2 práce proti frakci, −4 zrada. Šedé frakce hráči nevidí; první změna je odhalí.</p>
+<p class="rup-hint">+1 laskavost, +2 mise, +3 velká mise · −1 urážka, −2 práce proti frakci, −4 zrada. Šedé frakce hráči nevidí: body se u nich vedou tajně a nic se neoznamuje. Odhalíš je zaškrtnutím „Zná“.</p>
 <div class="rup-buttons"><button type="button" data-action="openJournal" data-uuid="${j.uuid}"><i class="fa-solid fa-book"></i> Otevřít deník reputace</button></div>`;
   }
 
@@ -901,9 +909,9 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
     if (who === "*") {
       const party = partyActors();
       const share = Math.floor((amt / party.length) * 100) / 100;
-      for (const a of party) {
-        if (!(await changeMoney(a, share))) return ui.notifications.warn(`${a.name} nemá dost peněz.`);
-      }
+      const poor = share < 0 ? party.filter((a) => purseGp(a) < -share) : [];
+      if (poor.length) return ui.notifications.warn(`Nemá dost peněz: ${poor.map((a) => a.name).join(", ")}.`);
+      for (const a of party) await changeMoney(a, share);
       whoName = "rovným dílem";
     } else if (who) {
       const a = game.actors.get(who);
