@@ -340,6 +340,28 @@ const Ledger = {
 /* Výroba                                                               */
 /* ------------------------------------------------------------------ */
 
+const TOOL_CZ = {
+  alchemist: "Alchymistické potřeby",
+  brewer: "Pivovarnické potřeby",
+  calligrapher: "Kaligrafické potřeby",
+  carpenter: "Tesařské nástroje",
+  cartographer: "Kartografické nástroje",
+  cobbler: "Ševcovské nástroje",
+  cook: "Kuchařské náčiní",
+  glassblower: "Sklářské nástroje",
+  herb: "Bylinkářská souprava",
+  jeweler: "Klenotnické nástroje",
+  leatherworker: "Koženické nástroje",
+  mason: "Zednické nástroje",
+  painter: "Malířské potřeby",
+  pois: "Travičská souprava",
+  potter: "Hrnčířské nástroje",
+  smith: "Kovářské nástroje",
+  tinker: "Dráteníkovy nástroje",
+  weaver: "Tkalcovské nástroje",
+  woodcarver: "Řezbářské nástroje"
+};
+
 const Crafting = {
   recipes() {
     const j = findJournal("recipes");
@@ -347,7 +369,7 @@ const Crafting = {
     return Array.isArray(custom) && custom.length ? custom : DEFAULT_RECIPES;
   },
   checkLabel(r) {
-    if (r.check?.tool) return CONFIG.DND5E.tools[r.check.tool]?.label ?? r.check.tool;
+    if (r.check?.tool) return TOOL_CZ[r.check.tool] ?? r.check.tool;
     if (r.check?.skill) return CONFIG.DND5E.skills[r.check.skill]?.label ?? r.check.skill;
     return "–";
   },
@@ -410,6 +432,8 @@ ${html}`
     if (!src) return null;
     const data = src.toObject();
     delete data._id;
+    // Plutonium tiše zruší vytvoření předmětu, který nese jeho značky.
+    if (data.flags) delete data.flags.plutonium;
     if (r.result.czName) data.name = r.result.czName;
     data.system.quantity = r.result.qty ?? 1;
     foundry.utils.setProperty(data, "flags.world.rupCrafted", { recipe: r.id, by: null, at: gameDate() });
@@ -455,8 +479,9 @@ ${html}`
       const data = await this.resultData(r);
       if (data) {
         data.flags.world.rupCrafted.by = actor.name;
-        await actor.createEmbeddedDocuments("Item", [data]);
-        lines.push(`Hotovo: <strong>${esc(data.name)}</strong>${data.system.quantity > 1 ? ` ×${data.system.quantity}` : ""}.`);
+        const made = await actor.createEmbeddedDocuments("Item", [data]);
+        if (!made?.length) lines.push(`<em>Předmět se nepodařilo vložit do inventáře, přidej ho ručně.</em>`);
+        else lines.push(`Hotovo: <strong>${esc(data.name)}</strong>${data.system.quantity > 1 ? ` ×${data.system.quantity}` : ""}.`);
       } else {
         lines.push(`Hotovo. <em>PJ přidá výrobek ručně.</em>`);
       }
@@ -906,7 +931,7 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
 /* Registrace                                                           */
 /* ------------------------------------------------------------------ */
 
-export { PJPanel, Renown, Ledger, Crafting, Session, Weather };
+export { PJPanel, Renown, Ledger, Crafting, Session, Weather, changeMoney };
 
 Hooks.once("init", () => {
   game.settings.register(MOD, "session", {
