@@ -1,0 +1,17 @@
+{
+  "id": "rise-upira-pj",
+  "title": "Říše upíra – PJ panel",
+  "description": "Český panel pro vypravěče: sezení, čas a počasí, reputace u frakcí, pokladna družiny a výroba předmětů. Data ukládá do deníků světa, takže přežijí i vypnutí modulu.",
+  "version": "1.0.0",
+  "authors": [{ "name": "Yancho" }],
+  "compatibility": { "minimum": "14", "verified": "14.370" },
+  "esmodules": ["scripts/main.js"],
+  "styles": ["styles/panel.css"],
+  "relationships": {
+    "systems": [{ "id": "dnd5e", "type": "system", "compatibility": { "minimum": "6.0.0" } }]
+  },
+  "url": "https://github.com/Fischyan/foundry-cestina/tree/main/rise-upira-pj",
+  "manifest": "https://raw.githubusercontent.com/Fischyan/foundry-cestina/main/rise-upira-pj/module.json",
+  "download": "https://github.com/Fischyan/foundry-cestina/releases/download/latest/rise-upira-pj.zip",
+  "license": "LICENSE"
+}

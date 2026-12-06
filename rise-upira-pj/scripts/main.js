@@ -1,0 +1,961 @@
+// Říše upíra – PJ panel (Foundry v14, dnd5e 6.x)
+import { DEFAULT_RECIPES } from "./recipes.js";
+
+const MOD = "rise-upira-pj";
+const W = "world";
+const { ApplicationV2 } = foundry.applications.api;
+
+/* ------------------------------------------------------------------ */
+/* Pomocné funkce                                                       */
+/* ------------------------------------------------------------------ */
+
+const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
+const num = (n, d = 2) => {
+  const v = Math.round(Number(n || 0) * 10 ** d) / 10 ** d;
+  return v.toLocaleString("cs-CZ", { maximumFractionDigits: d });
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function gameDate(t = game.time.worldTime) {
+  try {
+    const c = game.time.calendar.timeToComponents(t);
+    const mm = String(c.minute).padStart(2, "0");
+    return `${c.dayOfMonth + 1}. ${c.month + 1}. ${c.year}, ${c.hour}:${mm}`;
+  } catch (e) {
+    return String(t);
+  }
+}
+
+function realDate() {
+  return new Date().toLocaleDateString("cs-CZ");
+}
+
+function partyActors() {
+  return game.actors
+    .filter((a) => a.type === "character" && a.hasPlayerOwner)
+    .sort((a, b) => a.name.localeCompare(b.name, "cs"));
+}
+
+function findJournal(role) {
+  return game.journal.find((j) => j.getFlag(W, "rupRole") === role);
+}
+
+async function ensureJournal(role, name, pages, defaultOwnership = 2) {
+  let j = findJournal(role);
+  if (j) return j;
+  j = game.journal.getName(name);
+  if (j) {
+    await j.setFlag(W, "rupRole", role);
+    return j;
+  }
+  return JournalEntry.create({
+    name,
+    ownership: { default: defaultOwnership },
+    flags: { [W]: { rupRole: role } },
+    pages: pages.map((p, i) => ({
+      name: p.name,
+      type: "text",
+      sort: (i + 1) * 100000,
+      text: { content: p.content ?? "" },
+      ownership: p.ownership ?? { default: -1 }
+    }))
+  });
+}
+
+async function setPage(journal, name, html) {
+  const p = journal.pages.getName(name);
+  if (p) return p.update({ "text.content": html });
+  return journal.createEmbeddedDocuments("JournalEntryPage", [
+    { name, type: "text", text: { content: html } }
+  ]);
+}
+
+/* --- Peníze (dnd5e currency) --- */
+
+const RATE = { pp: 1000, gp: 100, ep: 50, sp: 10, cp: 1 };
+
+function purseCp(actor) {
+  const c = actor.system.currency ?? {};
+  return Object.entries(RATE).reduce((s, [k, r]) => s + (Number(c[k]) || 0) * r, 0);
+}
+
+function purseGp(actor) {
+  return purseCp(actor) / 100;
+}
+
+/** Připíše (kladné) nebo odepíše (záporné) částku ve zlatých. Vrací false, když nemá dost. */
+async function changeMoney(actor, gp) {
+  const delta = Math.round(gp * 100);
+  if (!delta) return true;
+  const c = foundry.utils.deepClone(actor.system.currency ?? {});
+  for (const k of Object.keys(RATE)) c[k] = Number(c[k]) || 0;
+  if (delta > 0) {
+    c.gp += Math.floor(delta / 100);
+    c.sp += Math.floor((delta % 100) / 10);
+    c.cp += delta % 10;
+  } else {
+    const need = -delta;
+    const total = purseCp(actor);
+    if (total < need) return false;
+    const loose = c.gp * 100 + c.ep * 50 + c.sp * 10 + c.cp;
+    let rest;
+    if (loose >= need) {
+      rest = loose - need;
+    } else {
+      rest = total - need;
+      c.pp = 0;
+    }
+    c.gp = Math.floor(rest / 100);
+    c.ep = 0;
+    c.sp = Math.floor((rest % 100) / 10);
+    c.cp = rest % 10;
+  }
+  await actor.update({ "system.currency": c });
+  return true;
+}
+
+/* --- Delerium v inventáři --- */
+
+const DEL_SIZES = ["Zrnko", "Úlomek", "Střep", "Krystal", "Geoda"];
+const DEL_RE = /^(Zrnko|Úlomek|Střep|Krystal|Geoda) delerium/i;
+
+function deleriumOf(actor) {
+  const out = { count: {}, value: 0 };
+  for (const it of actor.items) {
+    const m = it.name.match(DEL_RE);
+    if (!m) continue;
+    const size = DEL_SIZES.find((s) => s.toLowerCase() === m[1].toLowerCase());
+    const q = Number(it.system.quantity ?? 1) || 1;
+    out.count[size] = (out.count[size] ?? 0) + q;
+    out.value += q * (Number(it.system.price?.value) || 0);
+  }
+  return out;
+}
+
+function itemQty(actor, name) {
+  const lower = name.toLowerCase();
+  return actor.items
+    .filter((i) => i.name.toLowerCase() === lower)
+    .reduce((s, i) => s + (Number(i.system.quantity ?? 1) || 1), 0);
+}
+
+async function consumeItem(actor, name, qty) {
+  const lower = name.toLowerCase();
+  let left = qty;
+  for (const it of actor.items.filter((i) => i.name.toLowerCase() === lower)) {
+    if (left <= 0) break;
+    const q = Number(it.system.quantity ?? 1) || 1;
+    if (q > left) {
+      await it.update({ "system.quantity": q - left });
+      left = 0;
+    } else {
+      left -= q;
+      await it.delete();
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reputace                                                             */
+/* ------------------------------------------------------------------ */
+
+const LEVELS = [
+  [-6, "Nepřátelé"],
+  [-2, "Protivníci"],
+  [2, "Lhostejní"],
+  [6, "Spojenci"],
+  [Infinity, "Šampioni"]
+];
+const level = (v) => LEVELS.find(([max]) => v <= max)[1];
+
+function nexusFactions() {
+  return game.journal
+    .filter((j) => j.flags?.["augur-nexus"]?.campaignEntity?.type === "faction")
+    .sort((a, b) => a.name.localeCompare(b.name, "cs"));
+}
+
+const Renown = {
+  journal() {
+    return findJournal("renown");
+  },
+  state() {
+    const j = this.journal();
+    const st = foundry.utils.deepClone(j?.getFlag(W, "renown") ?? {});
+    st.f ??= {};
+    st.log ??= [];
+    for (const fj of nexusFactions()) st.f[fj.id] ??= { value: 0, known: false };
+    return st;
+  },
+  async save(st) {
+    const j = this.journal();
+    await j.setFlag(W, "renown", st);
+    await this.render(st);
+  },
+  async render(st = this.state()) {
+    const j = this.journal();
+    if (!j) return;
+    const rows = nexusFactions()
+      .filter((fj) => st.f[fj.id]?.known)
+      .map((fj) => {
+        const v = st.f[fj.id].value;
+        return `<tr><td>${esc(fj.name)}</td><td><strong>${level(v)}</strong></td><td>${v}</td></tr>`;
+      })
+      .join("");
+    await setPage(
+      j,
+      "Přehled",
+      `<h1>Reputace družiny u frakcí</h1>
+<table><thead><tr><th>Frakce</th><th>Vztah</th><th>Body</th></tr></thead><tbody>${rows || '<tr><td colspan="3">Zatím žádná známá frakce.</td></tr>'}</tbody></table>
+<p>Stupně: Nepřátelé (−6 a méně), Protivníci (−5 až −2), Lhostejní (−1 až +2), Spojenci (+3 až +6), Šampioni (+7 a více).</p>
+<p><em>Aktualizováno ${realDate()} (herní čas ${gameDate()}).</em></p>`
+    );
+    const names = Object.fromEntries(nexusFactions().map((fj) => [fj.id, fj.name]));
+    const items = st.log
+      .slice()
+      .reverse()
+      .filter((l) => typeof l === "string" || st.f[l.fid]?.known)
+      .map((l) => {
+        if (typeof l === "string") return `<li>${esc(l)}</li>`;
+        const sign = l.delta > 0 ? "+" : "";
+        return `<li>${esc(l.d)} – <strong>${esc(names[l.fid] ?? l.name)}</strong>: ${sign}${l.delta} (${l.before} → ${l.after})${l.r ? " – " + esc(l.r) : ""}</li>`;
+      })
+      .join("");
+    await setPage(j, "Záznam", `<h1>Záznam změn</h1><ul>${items}</ul>`);
+  },
+  async change(fid, delta, reason, announce) {
+    const st = this.state();
+    const fj = game.journal.get(fid);
+    const e = st.f[fid];
+    const before = e.value;
+    const after = Math.max(-10, Math.min(10, before + delta));
+    e.value = after;
+    if (delta && !e.known) e.known = true;
+    st.log.push({ d: gameDate(), real: Date.now(), fid, name: fj?.name, delta, before, after, r: reason || "" });
+    await this.save(st);
+    if (announce) {
+      const up = level(after) !== level(before);
+      await ChatMessage.create({
+        content: `<p><strong>${esc(fj?.name)}</strong>: ${delta > 0 ? "vztah se zlepšil" : "vztah se zhoršil"}${up ? ` – nyní <strong>${level(after)}</strong>` : ""}.</p>${reason ? `<p><em>${esc(reason)}</em></p>` : ""}`
+      });
+    }
+    ui.notifications.info(`${fj?.name}: ${before} → ${after} (${level(after)})`);
+  },
+  async setKnown(fid, known) {
+    const st = this.state();
+    st.f[fid].known = known;
+    await this.save(st);
+  }
+};
+
+/* ------------------------------------------------------------------ */
+/* Pokladna                                                             */
+/* ------------------------------------------------------------------ */
+
+const LEDGER_CATS = [
+  "Odměna",
+  "Prodej delerium",
+  "Prodej kořisti",
+  "Nákup výbavy",
+  "Jídlo a ubytování",
+  "Výroba",
+  "Úplatky a dary",
+  "Léčení a služby",
+  "Jiné"
+];
+
+const Ledger = {
+  async journal() {
+    return ensureJournal("ledger", "Pokladna družiny", [
+      { name: "Přehled", content: "" },
+      { name: "Záznam", content: "" }
+    ]);
+  },
+  async state() {
+    const j = await this.journal();
+    const st = foundry.utils.deepClone(j.getFlag(W, "ledger") ?? {});
+    st.log ??= [];
+    return st;
+  },
+  async add(entry) {
+    const j = await this.journal();
+    const st = await this.state();
+    st.log.push({ d: gameDate(), real: Date.now(), ...entry });
+    await j.setFlag(W, "ledger", st);
+    await this.render(st);
+  },
+  async render(st) {
+    const j = await this.journal();
+    st ??= await this.state();
+    const party = partyActors();
+    const purse = party
+      .map((a) => {
+        const d = deleriumOf(a);
+        const del = DEL_SIZES.filter((s) => d.count[s]).map((s) => `${s} ×${d.count[s]}`).join(", ");
+        return `<tr><td>${esc(a.name)}</td><td>${num(purseGp(a))} zl</td><td>${del || "–"}</td><td>${num(d.value)} zl</td></tr>`;
+      })
+      .join("");
+    const totGp = party.reduce((s, a) => s + purseGp(a), 0);
+    const totDel = party.reduce((s, a) => s + deleriumOf(a).value, 0);
+    const byCat = {};
+    for (const l of st.log) {
+      byCat[l.cat] ??= { inc: 0, exp: 0 };
+      if (l.amt >= 0) byCat[l.cat].inc += l.amt;
+      else byCat[l.cat].exp += -l.amt;
+    }
+    const catRows = Object.entries(byCat)
+      .map(([c, v]) => `<tr><td>${esc(c)}</td><td>${num(v.inc)} zl</td><td>${num(v.exp)} zl</td></tr>`)
+      .join("");
+    const inc = st.log.filter((l) => l.amt > 0).reduce((s, l) => s + l.amt, 0);
+    const exp = st.log.filter((l) => l.amt < 0).reduce((s, l) => s - l.amt, 0);
+    await setPage(
+      j,
+      "Přehled",
+      `<h1>Pokladna družiny</h1>
+<h2>Měšce a delerium</h2>
+<table><thead><tr><th>Postava</th><th>Peníze</th><th>Delerium</th><th>Hodnota delerium</th></tr></thead><tbody>${purse}</tbody>
+<tfoot><tr><th>Celkem</th><th>${num(totGp)} zl</th><th></th><th>${num(totDel)} zl</th></tr></tfoot></table>
+<h2>Příjmy a výdaje podle druhu</h2>
+<table><thead><tr><th>Druh</th><th>Příjmy</th><th>Výdaje</th></tr></thead><tbody>${catRows || '<tr><td colspan="3">Zatím nic.</td></tr>'}</tbody>
+<tfoot><tr><th>Celkem</th><th>${num(inc)} zl</th><th>${num(exp)} zl</th></tr></tfoot></table>
+<p><em>Aktualizováno ${realDate()} (herní čas ${gameDate()}).</em></p>`
+    );
+    const rows = st.log
+      .slice(-60)
+      .reverse()
+      .map(
+        (l) =>
+          `<tr><td>${esc(l.d)}</td><td>${esc(l.cat)}</td><td>${l.amt >= 0 ? "+" : "−"}${num(Math.abs(l.amt))} zl</td><td>${esc(l.who || "družina")}</td><td>${esc(l.note || "")}</td></tr>`
+      )
+      .join("");
+    await setPage(
+      j,
+      "Záznam",
+      `<h1>Záznam pokladny</h1><p>Posledních 60 položek, nejnovější nahoře.</p>
+<table><thead><tr><th>Herní čas</th><th>Druh</th><th>Částka</th><th>Kdo</th><th>Poznámka</th></tr></thead><tbody>${rows}</tbody></table>`
+    );
+  }
+};
+
+/* ------------------------------------------------------------------ */
+/* Výroba                                                               */
+/* ------------------------------------------------------------------ */
+
+const Crafting = {
+  recipes() {
+    const j = findJournal("recipes");
+    const custom = j?.getFlag(W, "recipes");
+    return Array.isArray(custom) && custom.length ? custom : DEFAULT_RECIPES;
+  },
+  checkLabel(r) {
+    if (r.check?.tool) return CONFIG.DND5E.tools[r.check.tool]?.label ?? r.check.tool;
+    if (r.check?.skill) return CONFIG.DND5E.skills[r.check.skill]?.label ?? r.check.skill;
+    return "–";
+  },
+  toolName(key) {
+    const t = CONFIG.DND5E.tools[key];
+    if (!t?.id) return key;
+    const uuid = t.id.includes(".") ? t.id : null;
+    return uuid ? (fromUuidSync(uuid)?.name ?? key) : key;
+  },
+  async ensureJournal() {
+    const j = await ensureJournal("recipes", "Výroba – recepty", [{ name: "Recepty", content: "" }]);
+    await this.render(j);
+    return j;
+  },
+  async render(j) {
+    j ??= findJournal("recipes");
+    if (!j) return;
+    const cats = [...new Set(this.recipes().map((r) => r.cat))];
+    const html = cats
+      .map((c) => {
+        const rows = this.recipes()
+          .filter((r) => r.cat === c)
+          .map((r) => {
+            const parts = [r.gold ? `${num(r.gold)} zl` : null, ...(r.parts ?? []).map((p) => `${p.qty}× ${esc(p.name)}`)]
+              .filter(Boolean)
+              .join(", ");
+            return `<tr><td><strong>${esc(r.name)}</strong>${r.requires ? `<br><em>${esc(r.requires)}</em>` : ""}</td><td>${parts || "–"}</td><td>${esc(this.checkLabel(r))}, SO ${r.dc}</td><td>${esc(r.time)}</td></tr>`;
+          })
+          .join("");
+        return `<h2>${esc(c)}</h2><table><thead><tr><th>Výrobek</th><th>Suroviny a cena</th><th>Hod</th><th>Čas</th></tr></thead><tbody>${rows}</tbody></table>`;
+      })
+      .join("");
+    await setPage(
+      j,
+      "Recepty",
+      `<h1>Výroba</h1>
+<p>Výrobu ohlaste vypravěči. Postava musí mít čas (dny volna), suroviny a peníze. Hází se ověření s nástrojem nebo dovedností proti uvedenému SO.</p>
+<ul><li><strong>Úspěch:</strong> suroviny a peníze se spotřebují a předmět je hotový.</li>
+<li><strong>Neúspěch:</strong> čas je ztracen a polovina peněz také. Suroviny zůstanou.</li>
+<li><strong>Neúspěch o 5 a více:</strong> navíc se zničí delerium a další suroviny.</li>
+<li>Práce s nestabilním deleriem může přinést kontaminaci (záchrana na Odolnost).</li></ul>
+${html}`
+    );
+  },
+  status(actor, r) {
+    const parts = (r.parts ?? []).map((p) => ({ ...p, have: itemQty(actor, p.name) }));
+    const money = purseGp(actor);
+    const ok = parts.every((p) => p.have >= p.qty) && money >= (r.gold || 0);
+    return { parts, money, ok };
+  },
+  async resultData(r) {
+    if (!r.result) return null;
+    let src = null;
+    if (r.result.world) src = game.items.getName(r.result.world);
+    if (!src && r.result.pack) {
+      const pack = game.packs.get(r.result.pack);
+      const idx = pack?.index.find((e) => e.name === r.result.name);
+      if (idx) src = await pack.getDocument(idx._id);
+    }
+    if (!src) return null;
+    const data = src.toObject();
+    delete data._id;
+    if (r.result.czName) data.name = r.result.czName;
+    data.system.quantity = r.result.qty ?? 1;
+    foundry.utils.setProperty(data, "flags.world.rupCrafted", { recipe: r.id, by: null, at: gameDate() });
+    return data;
+  },
+  async roll(actor, r) {
+    let rolls;
+    try {
+      if (r.check?.tool) {
+        const has = !!actor.system.tools?.[r.check.tool];
+        if (has) rolls = await actor.rollToolCheck({ tool: r.check.tool });
+        else {
+          const ability = CONFIG.DND5E.tools[r.check.tool]?.ability ?? "int";
+          ui.notifications.warn(`${actor.name} nemá zdatnost s nástrojem – hází se jen ověření vlastnosti.`);
+          rolls = await actor.rollAbilityCheck({ ability });
+        }
+      } else if (r.check?.skill) {
+        rolls = await actor.rollSkill({ skill: r.check.skill });
+      }
+    } catch (e) {
+      console.error(MOD, e);
+    }
+    const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+    return roll?.total ?? null;
+  },
+  async craft(actor, r) {
+    const s = this.status(actor, r);
+    if (!s.ok) {
+      ui.notifications.warn("Chybí suroviny nebo peníze.");
+      return;
+    }
+    const total = await this.roll(actor, r);
+    if (total == null) {
+      ui.notifications.warn("Hod se nepovedl vyhodnotit (zrušeno?).");
+      return;
+    }
+    const success = total >= r.dc;
+    const badFail = !success && total <= r.dc - 5;
+    let lines = [];
+    if (success) {
+      for (const p of r.parts ?? []) await consumeItem(actor, p.name, p.qty);
+      if (r.gold) await changeMoney(actor, -r.gold);
+      const data = await this.resultData(r);
+      if (data) {
+        data.flags.world.rupCrafted.by = actor.name;
+        await actor.createEmbeddedDocuments("Item", [data]);
+        lines.push(`Hotovo: <strong>${esc(data.name)}</strong>${data.system.quantity > 1 ? ` ×${data.system.quantity}` : ""}.`);
+      } else {
+        lines.push(`Hotovo. <em>PJ přidá výrobek ručně.</em>`);
+      }
+      if (r.gold) await Ledger.add({ amt: -r.gold, cat: "Výroba", who: actor.name, note: r.name });
+    } else {
+      const lost = (r.gold || 0) / 2;
+      if (lost) await changeMoney(actor, -lost);
+      if (badFail) for (const p of r.parts ?? []) await consumeItem(actor, p.name, p.qty);
+      lines.push(
+        badFail
+          ? `Nezdar o 5 a více: ztráta ${num(lost)} zl a všech surovin.`
+          : `Nezdar: čas je ztracen a ${num(lost)} zl také. Suroviny zůstaly.`
+      );
+      if (lost) await Ledger.add({ amt: -lost, cat: "Výroba", who: actor.name, note: `${r.name} (nezdar)` });
+    }
+    if (r.risk) lines.push(`${esc(r.risk.text)} [[/save ability=con dc=${r.risk.dc}]]`);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<h3>Výroba: ${esc(r.name)}</h3><p>Hod ${total} proti SO ${r.dc} – <strong>${success ? "úspěch" : "neúspěch"}</strong>. Doba práce: ${esc(r.time)}.</p><p>${lines.join("</p><p>")}</p>`
+    });
+  }
+};
+
+/* ------------------------------------------------------------------ */
+/* Sezení, čas a počasí                                                 */
+/* ------------------------------------------------------------------ */
+
+const Session = {
+  get() {
+    return game.settings.get(MOD, "session");
+  },
+  async set(v) {
+    return game.settings.set(MOD, "session", v);
+  },
+  async start() {
+    const s = foundry.utils.deepClone(this.get());
+    s.no = (s.no || 0) + 1;
+    s.started = Date.now();
+    s.active = true;
+    await this.set(s);
+    await ChatMessage.create({
+      content: `<h2>Sezení ${s.no}</h2><p>Herní čas: <strong>${gameDate()}</strong>.</p>`
+    });
+    if (game.settings.get(MOD, "weatherOnStart")) await Weather.regenerate();
+    try {
+      const gm = game.modules.get("gm-screen");
+      if (gm?.active) gm.api?.toggleGmScreenVisibility?.(true);
+    } catch (e) {
+      /* nic */
+    }
+  },
+  async end() {
+    const s = foundry.utils.deepClone(this.get());
+    const since = s.started || 0;
+    const rn = Renown.state().log.filter((l) => typeof l === "object" && l.real >= since);
+    const lg = (await Ledger.state()).log.filter((l) => l.real >= since);
+    const names = Object.fromEntries(nexusFactions().map((f) => [f.id, f.name]));
+    const rnHtml = rn.length
+      ? `<ul>${rn.map((l) => `<li>${esc(names[l.fid] ?? l.name)}: ${l.delta > 0 ? "+" : ""}${l.delta} (${l.after}, ${level(l.after)})${l.r ? " – " + esc(l.r) : ""}</li>`).join("")}</ul>`
+      : "<p>Beze změn.</p>";
+    const inc = lg.filter((l) => l.amt > 0).reduce((a, l) => a + l.amt, 0);
+    const exp = lg.filter((l) => l.amt < 0).reduce((a, l) => a - l.amt, 0);
+    s.active = false;
+    await this.set(s);
+    await ChatMessage.create({
+      whisper: ChatMessage.getWhisperRecipients("GM"),
+      content: `<h2>Konec sezení ${s.no || ""}</h2><p>Herní čas: ${gameDate()}.</p><h3>Reputace</h3>${rnHtml}<h3>Pokladna</h3><p>Příjmy ${num(inc)} zl, výdaje ${num(exp)} zl (${lg.length} záznamů).</p>`
+    });
+  }
+};
+
+const Weather = {
+  async regenerate() {
+    const kb = game.keybindings.actions.get("simple-weather.regenerate");
+    if (!game.modules.get("simple-weather")?.active || !kb?.onDown) return false;
+    try {
+      await kb.onDown({});
+      return true;
+    } catch (e) {
+      console.error(MOD, e);
+      return false;
+    }
+  }
+};
+
+async function advance(seconds, weather = false) {
+  await game.time.advance(seconds);
+  await sleep(300);
+  if (weather) await Weather.regenerate();
+}
+
+function secondsToMorning(hour = 7) {
+  const c = game.time.calendar.timeToComponents(game.time.worldTime);
+  const now = c.hour * 3600 + c.minute * 60 + c.second;
+  let diff = hour * 3600 - now;
+  if (diff <= 0) diff += 24 * 3600;
+  return diff;
+}
+
+async function runMacro(name) {
+  const m = game.macros.getName(name);
+  if (!m) return ui.notifications.warn(`Makro „${name}“ nenalezeno.`);
+  return m.execute();
+}
+
+/* ------------------------------------------------------------------ */
+/* Panel                                                                */
+/* ------------------------------------------------------------------ */
+
+const TABS = [
+  ["session", "Sezení", "fa-users"],
+  ["time", "Čas a počasí", "fa-cloud-sun"],
+  ["renown", "Reputace", "fa-flag"],
+  ["ledger", "Pokladna", "fa-coins"],
+  ["craft", "Výroba", "fa-hammer"]
+];
+
+class PJPanel extends ApplicationV2 {
+  static instance;
+  tab = "session";
+  craftActor = null;
+  craftRecipe = null;
+
+  static DEFAULT_OPTIONS = {
+    id: "rup-pj-panel",
+    classes: ["rup-panel"],
+    window: { title: "PJ panel – Říše upíra", icon: "fa-solid fa-chess-rook", resizable: true },
+    position: { width: 760, height: 680 },
+    actions: {
+      tab: PJPanel.#onTab,
+      sessionStart: PJPanel.#onSessionStart,
+      sessionEnd: PJPanel.#onSessionEnd,
+      sceneView: PJPanel.#onSceneView,
+      sceneActivate: PJPanel.#onSceneActivate,
+      openSheet: PJPanel.#onOpenSheet,
+      advance: PJPanel.#onAdvance,
+      morning: PJPanel.#onMorning,
+      weather: PJPanel.#onWeather,
+      macro: PJPanel.#onMacro,
+      renown: PJPanel.#onRenown,
+      known: PJPanel.#onKnown,
+      openJournal: PJPanel.#onOpenJournal,
+      ledgerAdd: PJPanel.#onLedgerAdd,
+      ledgerRefresh: PJPanel.#onLedgerRefresh,
+      craft: PJPanel.#onCraft,
+      refresh: PJPanel.#onRefresh
+    }
+  };
+
+  static open() {
+    this.instance ??= new PJPanel();
+    this.instance.render({ force: true });
+    return this.instance;
+  }
+
+  async _renderHTML() {
+    const nav = TABS.map(
+      ([id, label, icon]) =>
+        `<a class="rup-tab ${this.tab === id ? "active" : ""}" data-action="tab" data-tab="${id}"><i class="fa-solid ${icon}"></i> ${label}</a>`
+    ).join("");
+    let body = "";
+    try {
+      body = await this[`_tab_${this.tab}`]();
+    } catch (e) {
+      console.error(MOD, e);
+      body = `<p class="rup-err">Chyba: ${esc(e.message)}</p>`;
+    }
+    return `<nav class="rup-nav">${nav}<a class="rup-refresh" data-action="refresh" data-tooltip="Obnovit"><i class="fa-solid fa-rotate"></i></a></nav><section class="rup-body">${body}</section>`;
+  }
+
+  _replaceHTML(result, content) {
+    content.innerHTML = result;
+  }
+
+  /* --- Záložky --- */
+
+  async _tab_session() {
+    const s = Session.get();
+    const party = partyActors()
+      .map((a) => {
+        const hp = a.system.attributes.hp;
+        const exh = a.system.attributes.exhaustion ?? 0;
+        const con = a.getFlag(W, "contam") ?? 0;
+        return `<tr><td><a data-action="openSheet" data-uuid="${a.uuid}">${esc(a.name)}</a></td><td>${hp.value}/${hp.max}</td><td>${exh}</td><td>${con}</td><td>${num(purseGp(a))} zl</td></tr>`;
+      })
+      .join("");
+    const scenes = game.scenes
+      .filter((sc) => sc.navigation || sc.active)
+      .sort((a, b) => (a.navOrder ?? 0) - (b.navOrder ?? 0))
+      .map(
+        (sc) =>
+          `<li class="${sc.active ? "active" : ""}"><span>${esc(sc.navName || sc.name)}${sc.active ? " <em>(aktivní)</em>" : ""}</span>
+<button type="button" data-action="sceneView" data-id="${sc.id}" data-tooltip="Jen pro mě"><i class="fa-solid fa-eye"></i></button>
+<button type="button" data-action="sceneActivate" data-id="${sc.id}" data-tooltip="Přepnout všem hráčům"><i class="fa-solid fa-bullseye"></i></button></li>`
+      )
+      .join("");
+    return `
+<div class="rup-row"><div><strong>Sezení ${s.no || 0}</strong>${s.active ? " – <em>probíhá</em>" : ""}<br>Herní čas: <strong>${gameDate()}</strong></div>
+<div class="rup-buttons"><button type="button" data-action="sessionStart"><i class="fa-solid fa-play"></i> Začít sezení</button>
+<button type="button" data-action="sessionEnd"><i class="fa-solid fa-flag-checkered"></i> Konec sezení</button></div></div>
+<p class="rup-hint">Začátek zvýší číslo sezení, oznámí datum, vygeneruje počasí a otevře GM Screen. Konec ti pošle shrnutí změn reputace a pokladny.</p>
+<h3>Družina</h3>
+<table class="rup-table"><thead><tr><th>Postava</th><th>Životy</th><th>Únava</th><th>Kontaminace</th><th>Peníze</th></tr></thead><tbody>${party}</tbody></table>
+<h3>Scény</h3><ul class="rup-scenes">${scenes}</ul>`;
+  }
+
+  async _tab_time() {
+    const auto = game.settings.get(MOD, "weatherOnDay");
+    return `
+<p>Herní čas: <strong>${gameDate()}</strong></p>
+<div class="rup-buttons">
+<button type="button" data-action="advance" data-s="600">+10 min</button>
+<button type="button" data-action="advance" data-s="3600">+1 hodina</button>
+<button type="button" data-action="advance" data-s="14400">+4 hodiny</button>
+<button type="button" data-action="advance" data-s="28800">+8 hodin (odpočinek)</button>
+<button type="button" data-action="morning"><i class="fa-solid fa-sun"></i> Do rána (7:00)</button>
+<button type="button" data-action="advance" data-s="86400" data-w="1">+1 den</button>
+</div>
+<p class="rup-hint">„Do rána“ a „+1 den“ ${auto ? "zároveň vygenerují nové počasí" : "počasí nemění (lze zapnout v nastavení modulu)"}.</p>
+<h3>Počasí</h3>
+<div class="rup-buttons"><button type="button" data-action="weather"><i class="fa-solid fa-cloud-showers-heavy"></i> Nové počasí</button></div>
+<h3>Přežití a Opar</h3>
+<div class="rup-buttons">
+<button type="button" data-action="macro" data-name="Konec dne – přežití"><i class="fa-solid fa-bowl-food"></i> Konec dne – jídlo a voda</button>
+<button type="button" data-action="macro" data-name="Kontaminace a Opar"><i class="fa-solid fa-biohazard"></i> Kontaminace a Opar</button>
+</div>`;
+  }
+
+  async _tab_renown() {
+    const st = Renown.state();
+    const j = Renown.journal();
+    if (!j) return `<p>Deník „Reputace u frakcí“ nenalezen.</p>`;
+    const rows = nexusFactions()
+      .map((fj) => {
+        const e = st.f[fj.id];
+        const btn = (d) =>
+          `<button type="button" data-action="renown" data-id="${fj.id}" data-d="${d}">${d > 0 ? "+" : ""}${d}</button>`;
+        return `<tr class="${e.known ? "" : "rup-unknown"}"><td>${esc(fj.name)}</td>
+<td><input type="checkbox" data-action="known" data-id="${fj.id}" ${e.known ? "checked" : ""} data-tooltip="Družina frakci zná (hráči ji vidí)"></td>
+<td class="rup-num">${e.value}</td><td>${level(e.value)}</td><td class="rup-btns">${[-4, -2, -1, 1, 2, 3].map(btn).join("")}</td></tr>`;
+      })
+      .join("");
+    return `
+<div class="rup-form"><label>Důvod <input type="text" name="reason" placeholder="např. vynesli zásoby z Hendrixova statku"></label>
+<label><input type="checkbox" name="announce" checked> Oznámit hráčům v chatu</label></div>
+<table class="rup-table"><thead><tr><th>Frakce</th><th>Zná</th><th>Body</th><th>Vztah</th><th>Změna</th></tr></thead><tbody>${rows}</tbody></table>
+<p class="rup-hint">+1 laskavost, +2 mise, +3 velká mise · −1 urážka, −2 práce proti frakci, −4 zrada. Šedé frakce hráči nevidí; první změna je odhalí.</p>
+<div class="rup-buttons"><button type="button" data-action="openJournal" data-uuid="${j.uuid}"><i class="fa-solid fa-book"></i> Otevřít deník reputace</button></div>`;
+  }
+
+  async _tab_ledger() {
+    const st = await Ledger.state();
+    const j = await Ledger.journal();
+    const party = partyActors();
+    const rows = party
+      .map((a) => {
+        const d = deleriumOf(a);
+        const del = DEL_SIZES.filter((s) => d.count[s]).map((s) => `${s} ×${d.count[s]}`).join(", ");
+        return `<tr><td>${esc(a.name)}</td><td class="rup-num">${num(purseGp(a))} zl</td><td>${del || "–"}</td><td class="rup-num">${num(d.value)} zl</td></tr>`;
+      })
+      .join("");
+    const opts = [`<option value="">— jen zapsat —</option>`, `<option value="*">Rozdělit rovným dílem</option>`]
+      .concat(party.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`))
+      .join("");
+    const last = st.log
+      .slice(-8)
+      .reverse()
+      .map((l) => `<li>${esc(l.d)} – ${esc(l.cat)}: ${l.amt >= 0 ? "+" : "−"}${num(Math.abs(l.amt))} zl (${esc(l.who || "družina")})${l.note ? " – " + esc(l.note) : ""}</li>`)
+      .join("");
+    return `
+<table class="rup-table"><thead><tr><th>Postava</th><th>Peníze</th><th>Delerium</th><th>Hodnota</th></tr></thead><tbody>${rows}</tbody></table>
+<h3>Nový záznam</h3>
+<div class="rup-form rup-grid">
+<label>Částka (zl) <input type="number" name="amt" step="0.01" min="0" value="0"></label>
+<label>Směr <select name="dir"><option value="1">Příjem</option><option value="-1">Výdaj</option></select></label>
+<label>Druh <select name="cat">${LEDGER_CATS.map((c) => `<option>${c}</option>`).join("")}</select></label>
+<label>Peníze postavě <select name="who">${opts}</select></label>
+<label class="rup-wide">Poznámka <input type="text" name="note" placeholder="např. výkup 2 úlomků u Gainsburyho"></label>
+</div>
+<div class="rup-buttons"><button type="button" data-action="ledgerAdd"><i class="fa-solid fa-plus"></i> Zapsat</button>
+<button type="button" data-action="ledgerRefresh"><i class="fa-solid fa-rotate"></i> Přepočítat stránku pro hráče</button>
+<button type="button" data-action="openJournal" data-uuid="${j.uuid}"><i class="fa-solid fa-book"></i> Otevřít Pokladnu</button></div>
+<p class="rup-hint">Když vybereš postavu, peníze se jí rovnou připíšou nebo odepíšou. Výdaj bez dost peněz se nezapíše.</p>
+<h3>Poslední záznamy</h3><ul>${last || "<li>Zatím nic.</li>"}</ul>`;
+  }
+
+  async _tab_craft() {
+    const party = partyActors();
+    const recipes = Crafting.recipes();
+    const actor = game.actors.get(this.craftActor) ?? party[0];
+    const r = recipes.find((x) => x.id === this.craftRecipe) ?? recipes[0];
+    if (!actor) return "<p>Žádná hráčská postava.</p>";
+    this.craftActor = actor.id;
+    this.craftRecipe = r.id;
+    const s = Crafting.status(actor, r);
+    const aOpts = party.map((a) => `<option value="${a.id}" ${a.id === actor.id ? "selected" : ""}>${esc(a.name)}</option>`).join("");
+    const cats = [...new Set(recipes.map((x) => x.cat))];
+    const rOpts = cats
+      .map(
+        (c) =>
+          `<optgroup label="${esc(c)}">${recipes
+            .filter((x) => x.cat === c)
+            .map((x) => `<option value="${x.id}" ${x.id === r.id ? "selected" : ""}>${esc(x.name)}</option>`)
+            .join("")}</optgroup>`
+      )
+      .join("");
+    const parts = s.parts
+      .map((p) => `<li class="${p.have >= p.qty ? "ok" : "bad"}">${p.qty}× ${esc(p.name)} (má ${p.have})</li>`)
+      .join("");
+    const gold = r.gold
+      ? `<li class="${s.money >= r.gold ? "ok" : "bad"}">${num(r.gold)} zl (má ${num(s.money)} zl)</li>`
+      : "";
+    const rj = findJournal("recipes");
+    return `
+<div class="rup-form rup-grid">
+<label>Postava <select name="craftActor">${aOpts}</select></label>
+<label>Recept <select name="craftRecipe">${rOpts}</select></label>
+</div>
+<div class="rup-recipe">
+<h3>${esc(r.name)}</h3>
+<p><strong>Hod:</strong> ${esc(Crafting.checkLabel(r))}, SO ${r.dc} · <strong>Doba:</strong> ${esc(r.time)}</p>
+${r.requires ? `<p><strong>Podmínka:</strong> ${esc(r.requires)}</p>` : ""}
+<ul class="rup-parts">${gold}${parts || (gold ? "" : "<li>Bez surovin.</li>")}</ul>
+${r.risk ? `<p class="rup-warn"><i class="fa-solid fa-biohazard"></i> ${esc(r.risk.text)} (SO ${r.risk.dc})</p>` : ""}
+${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}
+</div>
+<div class="rup-buttons"><button type="button" data-action="craft" ${s.ok ? "" : "disabled"}><i class="fa-solid fa-hammer"></i> Vyrobit (hodit a spotřebovat)</button>
+${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><i class="fa-solid fa-book"></i> Recepty pro hráče</button>` : ""}</div>
+<p class="rup-hint">Úspěch: spotřebuje suroviny a peníze, předmět dá postavě a výdaj zapíše do pokladny. Neúspěch: ztráta poloviny peněz, o 5 a víc i surovin.</p>`;
+  }
+
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    const el = this.element;
+    el.querySelector('select[name="craftActor"]')?.addEventListener("change", (ev) => {
+      this.craftActor = ev.target.value;
+      this.render();
+    });
+    el.querySelector('select[name="craftRecipe"]')?.addEventListener("change", (ev) => {
+      this.craftRecipe = ev.target.value;
+      this.render();
+    });
+  }
+
+  val(name) {
+    const e = this.element.querySelector(`[name="${name}"]`);
+    if (!e) return null;
+    return e.type === "checkbox" ? e.checked : e.value;
+  }
+
+  /* --- Akce --- */
+
+  static #onTab(ev, target) {
+    this.tab = target.dataset.tab;
+    this.render();
+  }
+  static #onRefresh() {
+    this.render();
+  }
+  static async #onSessionStart() {
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "Začít sezení" },
+      content: `<p>Začít sezení ${(Session.get().no || 0) + 1}? Oznámí se herní čas a vygeneruje počasí.</p>`
+    });
+    if (!ok) return;
+    await Session.start();
+    this.render();
+  }
+  static async #onSessionEnd() {
+    await Session.end();
+    this.render();
+  }
+  static async #onSceneView(ev, target) {
+    await game.scenes.get(target.dataset.id)?.view();
+  }
+  static async #onSceneActivate(ev, target) {
+    await game.scenes.get(target.dataset.id)?.activate();
+    this.render();
+  }
+  static #onOpenSheet(ev, target) {
+    fromUuidSync(target.dataset.uuid)?.sheet?.render(true);
+  }
+  static async #onAdvance(ev, target) {
+    await advance(Number(target.dataset.s), target.dataset.w === "1" && game.settings.get(MOD, "weatherOnDay"));
+    this.render();
+  }
+  static async #onMorning() {
+    await advance(secondsToMorning(7), game.settings.get(MOD, "weatherOnDay"));
+    this.render();
+  }
+  static async #onWeather() {
+    const ok = await Weather.regenerate();
+    if (!ok) ui.notifications.warn("Simple Weather není aktivní.");
+  }
+  static async #onMacro(ev, target) {
+    await runMacro(target.dataset.name);
+  }
+  static async #onRenown(ev, target) {
+    await Renown.change(target.dataset.id, Number(target.dataset.d), this.val("reason"), this.val("announce"));
+    this.render();
+  }
+  static async #onKnown(ev, target) {
+    await Renown.setKnown(target.dataset.id, target.checked);
+    this.render();
+  }
+  static #onOpenJournal(ev, target) {
+    fromUuidSync(target.dataset.uuid)?.sheet?.render(true);
+  }
+  static async #onLedgerAdd() {
+    const raw = Number(this.val("amt"));
+    if (!raw || raw < 0) return ui.notifications.warn("Zadej kladnou částku.");
+    const amt = raw * Number(this.val("dir"));
+    const cat = this.val("cat");
+    const note = this.val("note");
+    const who = this.val("who");
+    let whoName = "";
+    if (who === "*") {
+      const party = partyActors();
+      const share = Math.floor((amt / party.length) * 100) / 100;
+      for (const a of party) {
+        if (!(await changeMoney(a, share))) return ui.notifications.warn(`${a.name} nemá dost peněz.`);
+      }
+      whoName = "rovným dílem";
+    } else if (who) {
+      const a = game.actors.get(who);
+      if (!(await changeMoney(a, amt))) return ui.notifications.warn(`${a.name} nemá dost peněz.`);
+      whoName = a.name;
+    }
+    await Ledger.add({ amt, cat, who: whoName, note });
+    ui.notifications.info(`Zapsáno: ${amt > 0 ? "+" : ""}${num(amt)} zl (${cat}).`);
+    this.render();
+  }
+  static async #onLedgerRefresh() {
+    await Ledger.render();
+    ui.notifications.info("Pokladna přepočítána.");
+  }
+  static async #onCraft() {
+    const actor = game.actors.get(this.craftActor);
+    const r = Crafting.recipes().find((x) => x.id === this.craftRecipe);
+    if (!actor || !r) return;
+    await Crafting.craft(actor, r);
+    this.render();
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Registrace                                                           */
+/* ------------------------------------------------------------------ */
+
+export { PJPanel, Renown, Ledger, Crafting, Session, Weather };
+
+Hooks.once("init", () => {
+  game.settings.register(MOD, "session", {
+    scope: "world",
+    config: false,
+    type: Object,
+    default: { no: 0, started: 0, active: false }
+  });
+  game.settings.register(MOD, "weatherOnStart", {
+    name: "Počasí na začátku sezení",
+    hint: "Při „Začít sezení“ vygenerovat nové počasí (Simple Weather).",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+  game.settings.register(MOD, "weatherOnDay", {
+    name: "Počasí při posunu na další den",
+    hint: "Tlačítka „Do rána“ a „+1 den“ zároveň vygenerují nové počasí.",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+});
+
+Hooks.on("getSceneControlButtons", (controls) => {
+  if (!game.user?.isGM) return;
+  const tokens = controls.tokens;
+  if (!tokens?.tools) return;
+  tokens.tools.rupPanel = {
+    name: "rupPanel",
+    title: "PJ panel – Říše upíra",
+    icon: "fa-solid fa-chess-rook",
+    order: Object.keys(tokens.tools).length + 1,
+    button: true,
+    visible: true,
+    onChange: () => PJPanel.open()
+  };
+});
+
+Hooks.once("ready", async () => {
+  const mod = game.modules.get(MOD);
+  mod.api = { open: () => PJPanel.open(), Renown, Ledger, Crafting, Session, Weather, changeMoney, gameDate };
+  if (!game.user.isGM || !game.users.activeGM?.isSelf) return;
+  try {
+    await Ledger.journal();
+    await Crafting.ensureJournal();
+  } catch (e) {
+    console.error(MOD, e);
+  }
+});

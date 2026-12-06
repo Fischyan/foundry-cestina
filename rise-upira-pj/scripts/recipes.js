@@ -1,0 +1,123 @@
+// Výchozí recepty. Svět je může přepsat vlajkou world.recipes na deníku s rolí "recipes".
+// check: {tool:"herb"} nebo {skill:"arc"}; parts: suroviny podle názvu předmětu v inventáři;
+// result: {pack, name} = zdrojový předmět, czName = český název vytvořeného předmětu.
+// risk: SO záchrany na Odolnost proti kontaminaci při práci s nestabilním deleriem.
+
+export const DEFAULT_RECIPES = [
+  // --- Běžné ---
+  {
+    id: "lecivy-lektvar", cat: "Běžné", name: "Léčivý lektvar",
+    check: { tool: "herb" }, dc: 10, gold: 25, days: 1, time: "1 den",
+    parts: [],
+    result: { pack: "dnd5e.equipment24", name: "Potion of Healing", czName: "Léčivý lektvar", qty: 1 },
+    note: "Byliny z okolí Emberwoodu. Tržní cena 50 zl."
+  },
+  {
+    id: "protijed", cat: "Běžné", name: "Protijed",
+    check: { tool: "alchemist" }, dc: 10, gold: 25, days: 1, time: "1 den",
+    parts: [],
+    result: { pack: "dnd5e.equipment24", name: "Antitoxin", czName: "Protijed", qty: 1 },
+    note: ""
+  },
+  {
+    id: "alchymisticky-ohen", cat: "Běžné", name: "Alchymistický oheň",
+    check: { tool: "alchemist" }, dc: 12, gold: 25, days: 1, time: "1 den",
+    parts: [{ name: "Lampový olej (láhev)", qty: 1 }],
+    result: { pack: "dnd5e.equipment24", name: "Alchemist's Fire", czName: "Alchymistický oheň", qty: 1 },
+    note: ""
+  },
+  {
+    id: "kyselina", cat: "Běžné", name: "Lahvička kyseliny",
+    check: { tool: "alchemist" }, dc: 12, gold: 12, days: 1, time: "1 den",
+    parts: [],
+    result: { pack: "dnd5e.equipment24", name: "Acid", czName: "Kyselina (lahvička)", qty: 1 },
+    note: ""
+  },
+  {
+    id: "svecena-voda", cat: "Běžné", name: "Svěcená voda",
+    check: { skill: "rel" }, dc: 12, gold: 12, days: 1, time: "1 den (modlitba a půst)",
+    parts: [{ name: "Stříbrný prach (dávka)", qty: 1 }],
+    result: { pack: "world.zbozi-rise-upira", name: "Svěcená voda (lahvička)", czName: "Svěcená voda (lahvička)", qty: 1 },
+    note: "Jen věřící Jedné víry nebo s požehnáním kněze. Stříbro je nutné, jinak voda na krvežíznivé neúčinkuje."
+  },
+  {
+    id: "jasanovy-kul", cat: "Běžné", name: "Jasanový kůl",
+    check: { tool: "woodcarver" }, dc: 8, gold: 0.5, days: 0, time: "1 hodina",
+    parts: [],
+    result: { pack: "world.zbozi-rise-upira", name: "Jasanový kůl", czName: "Jasanový kůl", qty: 1 },
+    note: "Bez řezbářských nástrojů jde i nožem, ale s nevýhodou."
+  },
+
+  // --- Delerium ---
+  {
+    id: "rafinovany-prach", cat: "Delerium", name: "Rafinovaný delerijní prach",
+    check: { tool: "alchemist" }, dc: 15, gold: 50, days: 1, time: "1 den",
+    parts: [{ name: "Úlomek delerium", qty: 1 }],
+    risk: { dc: 15, text: "Mletí delerium je nebezpečné. Mimo antimagické pole hoď záchranu na Odolnost, jinak získáš stupeň kontaminace." },
+    result: { world: "Refined Delerium Dust", czName: "Rafinovaný delerijní prach", qty: 1 },
+    note: "Podle knihy (příloha D) se prach mele z krystalů. Ametystová akademie to umí bezpečně."
+  },
+  {
+    id: "delerijni-sipy", cat: "Delerium", name: "Šípy s kaleným delerijním hrotem (3)",
+    check: { tool: "smith" }, dc: 15, gold: 50, days: 2, time: "2 dny",
+    parts: [{ name: "Střep delerium", qty: 1 }],
+    risk: { dc: 12, text: "Opracování střepu: záchrana na Odolnost, jinak stupeň kontaminace." },
+    result: { world: "Hardened Delerium-tipped Arrows", czName: "Šíp s kaleným delerijním hrotem", qty: 3 },
+    note: ""
+  },
+  {
+    id: "aqua-delerium", cat: "Delerium", name: "Aqua Delerium",
+    check: { tool: "alchemist" }, dc: 18, gold: 200, days: 5, time: "5 dní",
+    parts: [{ name: "Střep delerium", qty: 1 }],
+    risk: { dc: 15, text: "Rozpouštění střepu: záchrana na Odolnost, jinak stupeň kontaminace." },
+    requires: "Sesílatel kouzel 5. úrovně nebo laboratoř Ametystové akademie.",
+    result: { world: "Aqua Delerium", czName: "Aqua Delerium", qty: 1 },
+    note: ""
+  },
+  {
+    id: "delerijni-ohnisko", cat: "Delerium", name: "Delerijní ohnisko",
+    check: { tool: "jeweler" }, dc: 18, gold: 500, days: 10, time: "10 dní",
+    parts: [{ name: "Krystal delerium", qty: 1 }],
+    requires: "Sesílatel kouzel 5. úrovně.",
+    result: { world: "Delerium Crystal Focus", czName: "Delerijní ohnisko", qty: 1 },
+    note: ""
+  },
+  {
+    id: "delerijni-cepel", cat: "Delerium", name: "Čepel kovaná deleriem",
+    check: { tool: "smith" }, dc: 18, gold: 500, days: 10, time: "10 dní",
+    parts: [{ name: "Střep delerium", qty: 1 }, { name: "Rafinovaný delerijní prach", qty: 1 }],
+    requires: "Kovárna (Spokes Smithy v Emberwoodu nebo kovárna frakce).",
+    result: { world: "Delerium-Forged Blade", czName: "Čepel kovaná deleriem", qty: 1 },
+    note: ""
+  },
+
+  // --- Magické předměty (obecně, PJ vybere předmět) ---
+  {
+    id: "magicky-neobvykly", cat: "Magické předměty", name: "Neobvyklý magický předmět",
+    check: { skill: "arc" }, dc: 15, gold: 100, days: 10, time: "10 dní",
+    parts: [{ name: "Úlomek delerium", qty: 1 }],
+    requires: "Sesílatel kouzel 5. úrovně (na uvážení PJ). Delerium nahradí polovinu ceny.",
+    result: null, note: "PJ po úspěchu přidá vybraný předmět ručně."
+  },
+  {
+    id: "magicky-vzacny", cat: "Magické předměty", name: "Vzácný magický předmět",
+    check: { skill: "arc" }, dc: 18, gold: 1000, days: 50, time: "50 dní",
+    parts: [{ name: "Střep delerium", qty: 1 }],
+    requires: "Sesílatel kouzel 5. úrovně. Delerium nahradí polovinu ceny.",
+    result: null, note: "PJ po úspěchu přidá vybraný předmět ručně."
+  },
+  {
+    id: "magicky-velmi-vzacny", cat: "Magické předměty", name: "Velmi vzácný magický předmět",
+    check: { skill: "arc" }, dc: 21, gold: 10000, days: 125, time: "125 dní",
+    parts: [{ name: "Krystal delerium", qty: 1 }],
+    requires: "Sesílatel kouzel 5. úrovně. Delerium nahradí polovinu ceny.",
+    result: null, note: "PJ po úspěchu přidá vybraný předmět ručně."
+  },
+  {
+    id: "magicky-legendarni", cat: "Magické předměty", name: "Legendární magický předmět",
+    check: { skill: "arc" }, dc: 25, gold: 50000, days: 250, time: "250 dní",
+    parts: [{ name: "Geoda delerium", qty: 1 }],
+    requires: "Sesílatel kouzel 5. úrovně a souhlas PJ. Delerium nahradí polovinu ceny.",
+    result: null, note: "PJ po úspěchu přidá vybraný předmět ručně."
+  }
+];
