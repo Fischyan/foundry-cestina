@@ -2,6 +2,15 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.3.0
+
+- **Přehled (dashboard):** jedno místo pro celé sezení. Datum, denní doba, počasí a kraj s násobkem cen, velká tlačítka (čas, počasí, jídlo a voda, Opar, výroba, panství, GM Screen), stav družiny (životy, únava, kontaminace, peníze, jídlo a voda), fronty jako hodiny, známé frakce a scény. Otevře se sám po načtení hry (lze vypnout).
+- **Upozornění:** plné fronty, poslední dílek, únava 3+, bezvědomí, chybějící jídlo nebo voda.
+- **Nový herní den:** PJ dostane do chatu kartu s tlačítkem „Jídlo a voda“; fronty s tempem (např. 1 dílek za 7 dní) se posouvají samy.
+- **Balíček změn po sezení:** `game.modules.get("rise-upira-pj").api.applyBundle(balíček, {dryRun})` změní reputaci, fronty, pokladnu, kontaminaci, stránky deníků, číslo sezení a přípravu jedním krokem. Vše se dá vrátit (`undoBundle()`), originál dobrodružství se nikdy nemění. `api.snapshot()` vrátí celý stav kampaně.
+- **Vzhled Říše upíra:** tmavá okna (panel, Výroba, Panství), karty v chatu a deníky modulu.
+- Fronty se ukládají do deníku jen pro PJ (dřív v nastavení světa, které dostávají i hráči).
+
 ## Záložky
 
 - **Sezení:** přehled družiny (životy, únava, kontaminace, peníze), začátek a konec sezení se shrnutím změn, rychlé přepínání scén.

@@ -1,36 +1,385 @@
-.rup-panel .window-content { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
-.rup-panel .rup-nav { display: flex; gap: 2px; padding: 6px 8px 0; border-bottom: 1px solid var(--color-border, #555); flex: 0 0 auto; }
-.rup-panel .rup-tab { padding: 6px 10px; border-radius: 6px 6px 0 0; cursor: pointer; opacity: 0.75; }
-.rup-panel .rup-tab.active { opacity: 1; font-weight: bold; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--color-border, #555); border-bottom: none; }
-.rup-panel .rup-refresh { margin-left: auto; padding: 6px 8px; cursor: pointer; }
-.rup-panel .rup-body { padding: 10px 12px; overflow-y: auto; flex: 1 1 auto; }
-.rup-panel h3 { margin: 12px 0 6px; font-size: 1.15em; border-bottom: 1px solid var(--color-border, #555); }
-.rup-panel .rup-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.rup-panel .rup-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
-.rup-panel .rup-buttons button { flex: 0 0 auto; width: auto; padding: 0 10px; }
-.rup-panel .rup-hint { font-size: 0.85em; opacity: 0.75; margin: 4px 0; }
-.rup-panel .rup-warn { color: #d9822b; }
-.rup-panel .rup-err { color: #d33; }
-.rup-panel .rup-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
-.rup-panel .rup-table th, .rup-panel .rup-table td { padding: 3px 6px; text-align: left; }
-.rup-panel .rup-table tbody tr:nth-child(odd) { background: rgba(255, 255, 255, 0.04); }
-.rup-panel .rup-num { text-align: right; white-space: nowrap; }
+/* ==================================================================
+   Říše upíra – jednotný vzhled (PJ panel, Výroba, Panství, karty v chatu, deníky)
+   Noc, krev, stříbro a starý pergamen.
+   ================================================================== */
+
+:root {
+  --rup-night: #110c0e;
+  --rup-night-2: #1b1316;
+  --rup-night-3: #261a1e;
+  --rup-blood: #8e1b22;
+  --rup-blood-hi: #c0303a;
+  --rup-silver: #c9ccd2;
+  --rup-silver-dim: #8d9099;
+  --rup-gold: #b8965a;
+  --rup-parchment: #e9dfc9;
+  --rup-text: #e4dccd;
+  --rup-text-dim: #a69c8c;
+  --rup-ok: #7fae6a;
+  --rup-warn: #e0a043;
+  --rup-bad: #e0525a;
+  --rup-line: rgba(201, 204, 210, 0.18);
+  --rup-title-font: "Modesto Condensed", "Amiri", "Palatino Linotype", Georgia, serif;
+}
+
+/* ---------- Okna ---------- */
+
+.rup-panel,
+.rup-zakladna {
+  --color-text-primary: var(--rup-text);
+  color: var(--rup-text);
+}
+.rup-panel .window-content,
+.rup-zakladna .window-content {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--rup-text);
+  background:
+    radial-gradient(ellipse at top, rgba(142, 27, 34, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--rup-night-2), var(--rup-night));
+}
+.rup-panel .window-header,
+.rup-zakladna .window-header {
+  background: linear-gradient(90deg, #2a0d11, #4a1218 50%, #2a0d11);
+  border-bottom: 1px solid var(--rup-blood);
+  color: var(--rup-parchment);
+}
+.rup-panel .window-header .window-title,
+.rup-zakladna .window-header .window-title {
+  font-family: var(--rup-title-font);
+  font-size: 1.35em;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Záložky ---------- */
+
+.rup-panel .rup-nav,
+.rup-zakladna .rup-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 6px 8px 0;
+  border-bottom: 1px solid var(--rup-blood);
+  flex: 0 0 auto;
+  background: rgba(0, 0, 0, 0.35);
+}
+.rup-panel .rup-tab,
+.rup-zakladna .rup-tab {
+  padding: 6px 10px;
+  border-radius: 6px 6px 0 0;
+  cursor: pointer;
+  color: var(--rup-text-dim);
+  border: 1px solid transparent;
+  border-bottom: none;
+}
+.rup-panel .rup-tab:hover,
+.rup-zakladna .rup-tab:hover { color: var(--rup-parchment); text-shadow: 0 0 6px rgba(192, 48, 58, 0.7); }
+.rup-panel .rup-tab.active,
+.rup-zakladna .rup-tab.active {
+  color: var(--rup-parchment);
+  font-weight: bold;
+  background: linear-gradient(180deg, rgba(142, 27, 34, 0.55), rgba(142, 27, 34, 0.15));
+  border-color: var(--rup-blood);
+}
+.rup-panel .rup-refresh { margin-left: auto; padding: 6px 8px; cursor: pointer; color: var(--rup-text-dim); }
+
+.rup-panel .rup-body,
+.rup-zakladna .rup-body { padding: 10px 14px 14px; overflow-y: auto; flex: 1 1 auto; }
+
+/* ---------- Text ---------- */
+
+.rup-panel h2,
+.rup-zakladna h2 { margin: 4px 0 6px; font-family: var(--rup-title-font); color: var(--rup-parchment); letter-spacing: 0.04em; border: none; }
+.rup-panel h3,
+.rup-zakladna h3 {
+  margin: 16px 0 8px;
+  font-family: var(--rup-title-font);
+  font-size: 1.35em;
+  font-weight: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rup-gold);
+  border-bottom: 1px solid var(--rup-line);
+  padding-bottom: 2px;
+}
+.rup-panel a,
+.rup-zakladna a { color: var(--rup-silver); }
+.rup-panel a:hover,
+.rup-zakladna a:hover { color: #fff; text-shadow: 0 0 6px rgba(192, 48, 58, 0.8); }
+.rup-panel .rup-hint,
+.rup-zakladna .rup-hint { font-size: 0.85em; color: var(--rup-text-dim); margin: 4px 0; }
+.rup-panel .rup-ok { color: var(--rup-ok); }
+.rup-panel .rup-warn,
+.rup-zakladna .rup-warn { color: var(--rup-warn); }
+.rup-panel .rup-err,
+.rup-zakladna .rup-err { color: var(--rup-bad); }
+
+/* ---------- Tlačítka a pole ---------- */
+
+.rup-panel button,
+.rup-zakladna button {
+  background: linear-gradient(180deg, #2b2024, #1a1215);
+  color: var(--rup-text);
+  border: 1px solid rgba(201, 204, 210, 0.35);
+  border-radius: 4px;
+  transition: border-color 0.15s, box-shadow 0.15s, color 0.15s;
+}
+.rup-panel button:hover:not(:disabled),
+.rup-zakladna button:hover:not(:disabled) {
+  border-color: var(--rup-blood-hi);
+  color: #fff;
+  box-shadow: 0 0 8px rgba(192, 48, 58, 0.55);
+}
+.rup-panel button:disabled,
+.rup-zakladna button:disabled { opacity: 0.45; }
+.rup-panel button.rup-primary {
+  background: linear-gradient(180deg, var(--rup-blood-hi), var(--rup-blood));
+  border-color: #e7a3a7;
+  color: #fff;
+  font-weight: bold;
+}
+.rup-panel input[type="text"],
+.rup-panel input[type="number"],
+.rup-panel select,
+.rup-panel textarea,
+.rup-zakladna input[type="text"],
+.rup-zakladna input[type="number"],
+.rup-zakladna select,
+.rup-zakladna textarea {
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--rup-text);
+  border: 1px solid rgba(201, 204, 210, 0.3);
+}
+.rup-panel textarea { width: 100%; font-family: monospace; font-size: 0.85em; resize: vertical; }
+.rup-panel option,
+.rup-zakladna option { background: var(--rup-night-2); color: var(--rup-text); }
+
+.rup-panel .rup-row,
+.rup-zakladna .rup-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rup-panel .rup-buttons,
+.rup-zakladna .rup-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.rup-panel .rup-buttons button,
+.rup-zakladna .rup-buttons button { flex: 0 0 auto; width: auto; padding: 0 10px; }
 .rup-panel .rup-btns { display: flex; flex-wrap: nowrap; gap: 2px; }
 .rup-panel .rup-btns button { flex: 0 0 auto; width: 30px; min-width: 0; padding: 0; line-height: 20px; height: 22px; font-size: 0.85em; }
-.rup-panel .rup-table td { vertical-align: middle; }
+
+/* ---------- Tabulky a formuláře ---------- */
+
+.rup-panel .rup-table,
+.rup-zakladna .rup-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+.rup-panel .rup-table th,
+.rup-zakladna .rup-table th {
+  padding: 4px 6px;
+  text-align: left;
+  color: var(--rup-gold);
+  font-weight: normal;
+  border-bottom: 1px solid var(--rup-blood);
+  background: rgba(0, 0, 0, 0.3);
+}
+.rup-panel .rup-table td,
+.rup-zakladna .rup-table td { padding: 3px 6px; text-align: left; vertical-align: middle; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+.rup-panel .rup-table tbody tr:nth-child(odd),
+.rup-zakladna .rup-table tbody tr:nth-child(odd) { background: rgba(255, 255, 255, 0.03); }
+.rup-panel .rup-table tbody tr:hover,
+.rup-zakladna .rup-table tbody tr:hover { background: rgba(142, 27, 34, 0.18); }
+.rup-panel .rup-num,
+.rup-zakladna .rup-num { text-align: right; white-space: nowrap; }
 .rup-panel .rup-table input[type="checkbox"] { margin: 0; }
-.rup-panel tr.rup-unknown td { opacity: 0.55; }
+.rup-panel tr.rup-unknown td,
+.rup-zakladna tr.rup-unknown td { opacity: 0.5; }
+.rup-panel .rup-table select { width: auto; height: 22px; }
+
 .rup-panel .rup-scenes { list-style: none; padding: 0; margin: 0; }
 .rup-panel .rup-scenes li { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
 .rup-panel .rup-scenes li span { flex: 1; }
-.rup-panel .rup-scenes li.active span { font-weight: bold; }
+.rup-panel .rup-scenes li.active span { font-weight: bold; color: var(--rup-parchment); }
 .rup-panel .rup-scenes button { width: 28px; height: 24px; padding: 0; flex: 0 0 auto; }
-.rup-panel .rup-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
-.rup-panel .rup-form label { display: flex; align-items: center; gap: 6px; }
-.rup-panel .rup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
-.rup-panel .rup-grid label { justify-content: space-between; }
-.rup-panel .rup-grid label > input, .rup-panel .rup-grid label > select { flex: 1; max-width: 70%; }
-.rup-panel .rup-wide { grid-column: 1 / -1; }
-.rup-panel .rup-recipe { border: 1px solid var(--color-border, #555); border-radius: 6px; padding: 6px 10px; margin: 8px 0; }
-.rup-panel .rup-parts li.ok { color: #4caf50; }
-.rup-panel .rup-parts li.bad { color: #e05555; }
+
+.rup-panel .rup-form,
+.rup-zakladna .rup-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.rup-panel .rup-form label,
+.rup-zakladna .rup-form label { display: flex; align-items: center; gap: 6px; }
+.rup-panel .rup-grid,
+.rup-zakladna .rup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.rup-panel .rup-grid label,
+.rup-zakladna .rup-grid label { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.rup-panel .rup-grid label > input,
+.rup-panel .rup-grid label > select,
+.rup-zakladna .rup-grid label > input,
+.rup-zakladna .rup-grid label > select { flex: 1; max-width: 70%; }
+.rup-panel .rup-wide,
+.rup-zakladna .rup-wide { grid-column: 1 / -1; }
+.rup-panel .rup-recipe,
+.rup-zakladna .rup-recipe {
+  border: 1px solid var(--rup-line);
+  border-left: 3px solid var(--rup-blood);
+  border-radius: 6px;
+  padding: 6px 12px;
+  margin: 8px 0;
+  background: rgba(0, 0, 0, 0.25);
+}
+.rup-panel .rup-parts li.ok { color: var(--rup-ok); }
+.rup-panel .rup-parts li.bad { color: var(--rup-bad); }
+.rup-panel .rup-preview ul { margin: 4px 0 8px; }
+
+/* ---------- Přehled (dashboard) ---------- */
+
+.rup-panel .rup-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin: 0 0 10px;
+  border: 1px solid var(--rup-blood);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(142, 27, 34, 0.45), rgba(17, 12, 14, 0.9) 70%),
+    var(--rup-night);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6);
+}
+.rup-panel .rup-hero-main { display: flex; flex-direction: column; gap: 2px; }
+.rup-panel .rup-hero-kicker { color: var(--rup-gold); text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.8em; }
+.rup-panel .rup-hero-date { font-family: var(--rup-title-font); font-size: 2.1em; line-height: 1.05; color: var(--rup-parchment); text-shadow: 0 2px 8px #000; }
+.rup-panel .rup-hero-meta { color: var(--rup-silver); font-size: 0.9em; }
+.rup-panel .rup-hero-meta i { color: var(--rup-silver-dim); margin-left: 2px; }
+.rup-panel .rup-hero-actions { display: flex; flex-direction: column; gap: 6px; min-width: 170px; }
+.rup-panel .rup-hero-actions button { height: 34px; }
+
+.rup-panel .rup-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin: 0 0 6px; }
+.rup-panel .rup-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 62px;
+  padding: 4px;
+  font-size: 0.85em;
+  line-height: 1.1;
+}
+.rup-panel .rup-tile i { font-size: 1.35em; color: var(--rup-silver); }
+.rup-panel .rup-tile:hover i { color: var(--rup-blood-hi); }
+
+.rup-panel .rup-alerts { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rup-panel .rup-alerts li { padding: 5px 10px; border-radius: 4px; border-left: 3px solid var(--rup-silver-dim); background: rgba(0, 0, 0, 0.3); }
+.rup-panel .rup-alerts li.bad { border-left-color: var(--rup-bad); background: rgba(142, 27, 34, 0.25); }
+.rup-panel .rup-alerts li.warn { border-left-color: var(--rup-warn); }
+.rup-panel .rup-alerts li i { width: 18px; text-align: center; }
+
+.rup-panel .rup-party { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.rup-panel .rup-pc { padding: 8px 10px; border: 1px solid var(--rup-line); border-radius: 6px; background: rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; gap: 4px; }
+.rup-panel .rup-pc-name { display: flex; align-items: center; gap: 8px; font-family: var(--rup-title-font); font-size: 1.3em; color: var(--rup-parchment); }
+.rup-panel .rup-pc-name img { width: 34px; height: 34px; border: 1px solid var(--rup-gold); border-radius: 50%; object-fit: cover; object-position: top; }
+.rup-panel .rup-hp { position: relative; height: 16px; border: 1px solid #000; border-radius: 3px; background: #2a1013; overflow: hidden; }
+.rup-panel .rup-hp span { display: block; height: 100%; background: linear-gradient(180deg, #c0303a, #7a141a); }
+.rup-panel .rup-hp.low span { background: linear-gradient(180deg, #ff5a5a, #a01818); animation: rup-pulse 1.4s ease-in-out infinite; }
+.rup-panel .rup-hp em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 0.8em; line-height: 15px; color: #fff; text-shadow: 0 1px 2px #000; }
+.rup-panel .rup-pc-row { display: flex; align-items: center; gap: 3px; font-size: 0.9em; }
+.rup-panel .rup-pc-row > i { width: 18px; color: var(--rup-silver-dim); }
+.rup-panel .rup-pip { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--rup-silver-dim); transform: rotate(45deg); margin: 0 2px; }
+.rup-panel .rup-pip.on.exh { background: var(--rup-warn); border-color: var(--rup-warn); }
+.rup-panel .rup-pip.on.con { background: #7a4fc2; border-color: #a07ae0; }
+.rup-panel .rup-pc-stats { justify-content: space-between; margin-top: 2px; }
+
+.rup-panel .rup-fronts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.rup-panel .rup-front { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 6px; border: 1px solid var(--rup-line); border-radius: 6px; background: rgba(0, 0, 0, 0.3); }
+.rup-panel .rup-front.full { border-color: var(--rup-bad); box-shadow: 0 0 10px rgba(224, 82, 90, 0.45); }
+.rup-panel .rup-front span { font-weight: bold; font-size: 0.9em; }
+.rup-panel .rup-front small { color: var(--rup-text-dim); }
+
+.rup-clock .rup-clock-face { fill: #1e1518; stroke: var(--rup-silver-dim); stroke-width: 1; }
+.rup-clock path { stroke: var(--rup-silver-dim); stroke-width: 0.8; }
+.rup-clock path.on { fill: var(--rup-blood-hi, #c0303a); }
+.rup-clock path.off { fill: transparent; }
+.rup-clock.full path.on { fill: #ff4b55; }
+
+.rup-panel .rup-chips,
+.rup-panel .rup-scene-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rup-panel .rup-chip { padding: 2px 10px; border-radius: 12px; border: 1px solid var(--rup-line); background: rgba(0, 0, 0, 0.35); font-size: 0.85em; }
+.rup-panel .rup-chip.enemy { border-color: var(--rup-bad); color: #ff9aa0; }
+.rup-panel .rup-chip.rival { border-color: var(--rup-warn); color: #f2c68a; }
+.rup-panel .rup-chip.ally { border-color: var(--rup-ok); color: #b8e0a6; }
+.rup-panel .rup-chip.champion { border-color: var(--rup-gold); color: #f1d9a6; box-shadow: 0 0 6px rgba(184, 150, 90, 0.5); }
+.rup-panel .rup-scene { display: inline-flex; gap: 6px; align-items: center; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--rup-line); background: rgba(0, 0, 0, 0.3); font-size: 0.85em; }
+.rup-panel .rup-scene.active { border-color: var(--rup-blood-hi); background: rgba(142, 27, 34, 0.35); }
+
+@keyframes rup-pulse { 50% { opacity: 0.55; } }
+
+/* ---------- Karty v chatu ---------- */
+
+.chat-message .rup-card,
+.rup-card {
+  margin: -2px 0 2px;
+  border: 1px solid #3a2a2e;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1d1417, #120d0f);
+  color: var(--rup-text);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.rup-card .rup-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, #4a1218, #2a0d11);
+  border-bottom: 1px solid var(--rup-blood);
+}
+.rup-card .rup-card-head > i { font-size: 1.4em; color: var(--rup-silver); width: 24px; text-align: center; }
+.rup-card .rup-card-head h3 {
+  margin: 0;
+  border: none;
+  font-family: var(--rup-title-font);
+  font-size: 1.35em;
+  font-weight: normal;
+  letter-spacing: 0.05em;
+  color: var(--rup-parchment);
+}
+.rup-card .rup-card-sub { display: block; font-size: 0.8em; color: var(--rup-silver-dim); }
+.rup-card .rup-card-body { padding: 6px 10px; }
+.rup-card .rup-card-body p { margin: 4px 0; }
+.rup-card .rup-card-body h4 { margin: 8px 0 2px; color: var(--rup-gold); font-family: var(--rup-title-font); font-size: 1.15em; font-weight: normal; border: none; }
+.rup-card .rup-card-body ul { margin: 2px 0; padding-left: 18px; }
+.rup-card .rup-card-body a.content-link { background: rgba(255, 255, 255, 0.08); color: var(--rup-parchment); }
+.rup-card .rup-card-quote { font-style: italic; color: var(--rup-silver); }
+.rup-card .rup-card-buttons { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 10px 8px; }
+.rup-card .rup-card-buttons button { flex: 1 1 auto; width: auto; font-size: 0.85em; background: #2b2024; color: var(--rup-text); border: 1px solid rgba(201, 204, 210, 0.35); }
+.rup-card .rup-card-buttons button:hover { border-color: var(--rup-blood-hi); box-shadow: 0 0 6px rgba(192, 48, 58, 0.55); }
+.rup-card .rup-warn { color: var(--rup-warn); }
+.rup-card .rup-err { color: var(--rup-bad); }
+.rup-card--renown .rup-card-head { background: linear-gradient(90deg, #3d2f14, #21190b); border-bottom-color: var(--rup-gold); }
+.rup-card--day .rup-card-head { background: linear-gradient(90deg, #3a3020, #1d1810); border-bottom-color: var(--rup-gold); }
+.rup-card--craft .rup-card-head,
+.rup-card--harvest .rup-card-head { background: linear-gradient(90deg, #23302a, #121a16); border-bottom-color: #4f7a5d; }
+.rup-card--fail .rup-card-head { background: linear-gradient(90deg, #2c2c2c, #161616); border-bottom-color: #555; }
+.rup-card--auto .rup-card-head { background: linear-gradient(90deg, #26203a, #14111f); border-bottom-color: #6a58a8; }
+
+/* ---------- Deníky ve vzhledu Říše (role rupRole nebo vlajka rupTheme) ---------- */
+
+.rup-themed .journal-entry-content,
+.rup-themed .journal-page-content,
+.rup-themed.journal-entry-page .window-content {
+  background:
+    radial-gradient(ellipse at top, rgba(142, 27, 34, 0.18), transparent 55%),
+    linear-gradient(180deg, #1b1316, #110c0e);
+  color: var(--rup-text);
+}
+.rup-themed .journal-page-content h1,
+.rup-themed .journal-page-content h2,
+.rup-themed .journal-page-content h3 {
+  font-family: var(--rup-title-font);
+  font-weight: normal;
+  letter-spacing: 0.05em;
+  color: var(--rup-parchment);
+  border-bottom-color: var(--rup-blood);
+}
+.rup-themed .journal-page-content h2,
+.rup-themed .journal-page-content h3 { color: var(--rup-gold); }
+.rup-themed .journal-page-content table { border-color: #3a2a2e; background: rgba(0, 0, 0, 0.25); }
+.rup-themed .journal-page-content th { background: rgba(142, 27, 34, 0.35); color: var(--rup-parchment); }
+.rup-themed .journal-page-content tr:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
+.rup-themed .journal-page-content a.content-link { background: rgba(255, 255, 255, 0.08); color: var(--rup-parchment); border-color: #3a2a2e; }
+.rup-themed .journal-page-content blockquote { border-left: 3px solid var(--rup-blood); background: rgba(0, 0, 0, 0.3); color: var(--rup-silver); }
