@@ -19,3 +19,6 @@ Modul pro Foundry VTT v14 a D&D 5e 6.x. Vlastní česká náhrada „Kingdom Man
 Poznámky jen pro PJ (zvěsti, hrozby) se ukládají do skrytého deníku „Panství – poznámky PJ“, ne do nastavení světa, které hráči umí přečíst. Hráčský deník „Základna družiny“ se aktualizuje sám.
 
 Data: world nastavení `rise-upira-panstvi.state`. API: `game.modules.get("rise-upira-panstvi").api` (Base, Realm, Journal, GMNotes).
+
+## Výkon mapy (0.2.1)
+Na mapách s více než 500 dílky (Hexlands) se ovládací prvky dílků kreslí jen ve vrstvě Dílky a dílky mimo obrazovku se nekreslí. Mapa vypadá stejně, ale pohyb po ní je plynulejší.
