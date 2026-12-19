@@ -473,3 +473,13 @@ body.rup-phone:not(:has(#rup-pj-panel)) #rup-phone-fab {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
   z-index: 10000;
 }
+body.rup-phone:has(#rup-pj-panel) #interface,
+body.rup-phone:has(#rup-pj-panel) #ui-left,
+body.rup-phone:has(#rup-pj-panel) #ui-right,
+body.rup-phone:has(#rup-pj-panel) #ui-top,
+body.rup-phone:has(#rup-pj-panel) #ui-bottom,
+body.rup-phone:has(#rup-pj-panel) #hotbar,
+body.rup-phone:has(#rup-pj-panel) #players,
+body.rup-phone:has(#rup-pj-panel) #tokenbar { display: none !important; }
+body.rup-phone .rup-panel .rup-hero-date { font-size: 1.6em; }
+body.rup-phone .rup-panel .rup-hero-main { min-width: 0; }

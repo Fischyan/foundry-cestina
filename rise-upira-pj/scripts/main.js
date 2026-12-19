@@ -1193,7 +1193,8 @@ class PJPanel extends ApplicationV2 {
   showNote(doc) {
     if (!doc) return false;
     if (doc.documentName === "JournalEntryPage") this.note = { j: doc.parent.id, p: doc.id, q: this.note.q };
-    else if (doc.documentName === "JournalEntry") this.note = { j: doc.id, p: null, q: this.note.q };
+    else if (doc.documentName === "JournalEntry")
+      this.note = { j: doc.id, p: doc.pages.size === 1 ? doc.pages.contents[0].id : null, q: this.note.q };
     else return false;
     this.tab = "notes";
     this.render({ force: true });
@@ -1593,6 +1594,9 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
   static #onNoteGo(ev, target) {
     this.note = { j: target.dataset.j || null, p: target.dataset.p || null, q: this.note.q };
     if (!this.note.j) this.note.q = "";
+    // Deník s jedinou stránkou rovnou otevřít (kromě návratu přes drobečkovou navigaci).
+    const j = this.note.j ? game.journal.get(this.note.j) : null;
+    if (j && !this.note.p && j.pages.size === 1 && !target.closest(".rup-note-crumbs")) this.note.p = j.pages.contents[0].id;
     this.render();
   }
   static #onNoteSearch() {

@@ -179,6 +179,15 @@ export const Phone = {
       fab.addEventListener("click", () => open?.());
       document.body.append(fab);
     }
+    // Hlášky o malém okně a podobné při startu na telefonu jen zakrývají panel.
+    setTimeout(() => {
+      try {
+        ui.notifications?.clear?.();
+        document.querySelectorAll("#notifications .notification").forEach((n) => n.remove());
+      } catch (e) {
+        /* nic */
+      }
+    }, 2500);
     // Mapa na telefonu jen žere baterii a data. Vypne se jen na tomhle zařízení (jednou, pak obnovit stránku).
     try {
       if (!game.settings.get("core", "noCanvas")) {
