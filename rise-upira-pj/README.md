@@ -2,6 +2,10 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.5.2
+
+- Telefon: větší písmo (nastavení „Velikost písma na telefonu“ a lupy v liště panelu), automatické vyrovnání, když telefon ukazuje stránku jako na počítači. Tlačítko pro zamčení účtu heslem (heslo píše jen uživatel sám).
+
 ## Novinky 1.5.1
 
 - Telefon: schované lišty Foundry pod panelem, bez startovních hlášek přes panel. Deník s jedinou stránkou se otevře rovnou.

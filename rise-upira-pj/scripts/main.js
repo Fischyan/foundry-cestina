@@ -1149,6 +1149,10 @@ class PJPanel extends ApplicationV2 {
       noteSearch: PJPanel.#onNoteSearch,
       notePin: PJPanel.#onNotePin,
       noteSheet: (ev, t) => fromUuidSync(t.dataset.uuid)?.sheet?.render(true),
+      phoneZoom: function (ev, t) {
+        Phone.zoomBy(Number(t.dataset.d));
+      },
+      phonePassword: () => Phone.passwordDialog(),
       phoneFull: function () {
         this.close();
       }
@@ -1174,7 +1178,7 @@ class PJPanel extends ApplicationV2 {
       body = `<p class="rup-err">Chyba: ${esc(e.message)}</p>`;
     }
     const phone = document.body.classList.contains("rup-phone")
-      ? `<a class="rup-refresh rup-phone-only" data-action="phoneFull" data-tooltip="Schovat panel (věž vpravo dole ho vrátí)"><i class="fa-solid fa-chevron-down"></i></a>`
+      ? `<a class="rup-refresh rup-phone-only" data-action="phoneZoom" data-d="-1" data-tooltip="Menší písmo"><i class="fa-solid fa-magnifying-glass-minus"></i></a><a class="rup-refresh rup-phone-only" data-action="phoneZoom" data-d="1" data-tooltip="Větší písmo"><i class="fa-solid fa-magnifying-glass-plus"></i></a><a class="rup-refresh rup-phone-only" data-action="phoneFull" data-tooltip="Schovat panel (věž vpravo dole ho vrátí)"><i class="fa-solid fa-chevron-down"></i></a>`
       : "";
     return `<nav class="rup-nav">${nav}<a class="rup-refresh" data-action="refresh" data-tooltip="Obnovit"><i class="fa-solid fa-rotate"></i></a>${phone}</nav><section class="rup-body">${body}</section>`;
   }
@@ -1276,6 +1280,7 @@ ${game.modules.get("gm-screen")?.active ? tile("gmScreen", "fa-book-open", "GM S
 ${tile("rupTab", "fa-flag", "Reputace", 'data-tab="renown"')}
 ${tile("rupTab", "fa-coins", "Pokladna", 'data-tab="ledger"')}
 </div>
+${Phone.needsPassword() ? `<p class="rup-alerts"><button type="button" class="rup-primary" data-action="phonePassword"><i class="fa-solid fa-lock"></i> Zamknout tenhle účet heslem (hráči ho pak nevyberou)</button></p>` : ""}
 ${alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lvl}"><i class="fa-solid ${a.icon}"></i> ${a.text}</li>`).join("")}</ul>` : `<p class="rup-hint rup-ok"><i class="fa-solid fa-check"></i> Vše v pořádku, nic nehoří.</p>`}
 <h3>Družina</h3><div class="rup-party">${party || "<p>Žádná hráčská postava.</p>"}</div>
 <h3>Fronty</h3><div class="rup-fronts">${fronts || '<p class="rup-hint">Žádné fronty.</p>'}</div>
@@ -1860,6 +1865,14 @@ Hooks.once("init", () => {
     config: true,
     type: Boolean,
     default: true
+  });
+  game.settings.register(MOD, "phoneScale", {
+    name: "Velikost písma na telefonu",
+    hint: "Násobek velikosti panelu na telefonu (1 = základ). Mění se i lupami v liště panelu.",
+    scope: "client",
+    config: true,
+    type: Number,
+    default: 1.15
   });
   game.settings.register(MOD, "phoneMode", {
     name: "Režim pro telefon",

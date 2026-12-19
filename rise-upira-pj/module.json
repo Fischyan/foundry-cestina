@@ -2,7 +2,7 @@
   "id": "rise-upira-pj",
   "title": "Říše upíra – PJ panel",
   "description": "Český přehled pro vypravěče (dashboard): sezení, čas a počasí, fronty, reputace, pokladna, výroba, automatický nový den a balíček změn po sezení. Jednotný vzhled Říše upíra pro okna, chat a deníky. Data ukládá do deníků světa.",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "authors": [{ "name": "Yancho" }],
   "compatibility": { "minimum": "14", "verified": "14.370" },
   "esmodules": ["scripts/main.js"],

@@ -168,9 +168,74 @@ export const Phone = {
     return !!(narrow && touch);
   },
 
+  /**
+   * Zvětšení panelu. Když telefon zobrazuje stránku „jako na počítači“ (široké okno, malá obrazovka),
+   * dorovná se to automaticky; navíc platí nastavení „Velikost písma na telefonu“.
+   */
+  zoom() {
+    let user = 1.15;
+    try {
+      user = Number(game.settings.get(MOD, "phoneScale")) || 1.15;
+    } catch (e) {
+      /* výchozí */
+    }
+    const sw = window.screen?.width || window.innerWidth;
+    const auto = Math.max(1, window.innerWidth / sw);
+    return Math.round(Math.min(4, Math.max(0.6, auto * user)) * 100) / 100;
+  },
+
+  applyZoom() {
+    document.documentElement.style.setProperty("--rup-phone-zoom", String(this.zoom()));
+  },
+
+  async zoomBy(d) {
+    const cur = Number(game.settings.get(MOD, "phoneScale")) || 1.15;
+    const next = Math.round(Math.min(2.5, Math.max(0.7, cur + d * 0.1)) * 100) / 100;
+    await game.settings.set(MOD, "phoneScale", next);
+    this.applyZoom();
+  },
+
+  /** Účet pro telefon je pomocný PJ – bez hesla by ho na přihlašovací stránce mohl vybrat kdokoli. */
+  needsPassword() {
+    return document.body.classList.contains("rup-phone") && game.user.role < CONST.USER_ROLES.GAMEMASTER && !game.user.getFlag(W, "rupPwSet");
+  },
+
+  /** Heslo píše jen sám uživatel do vlastního okna; nikam se neukládá kromě Foundry. */
+  async passwordDialog() {
+    const res = await foundry.applications.api.DialogV2.prompt({
+      window: { title: "Heslo pro tenhle účet" },
+      content: `<p>Napiš heslo, které budeš zadávat při přihlášení z telefonu.</p>
+<input type="password" name="pw1" autocomplete="new-password" placeholder="Heslo" style="width:100%;font-size:16px;margin:4px 0">
+<input type="password" name="pw2" autocomplete="new-password" placeholder="Heslo ještě jednou" style="width:100%;font-size:16px;margin:4px 0">`,
+      ok: { label: "Uložit heslo", callback: (ev, btn) => ({ a: btn.form.elements.pw1.value, b: btn.form.elements.pw2.value }) },
+      rejectClose: false
+    });
+    if (!res) return;
+    if (!res.a || res.a.length < 4) return ui.notifications.warn("Heslo musí mít aspoň 4 znaky.");
+    if (res.a !== res.b) return ui.notifications.warn("Hesla se neshodují, zkus to znovu.");
+    try {
+      await game.user.update({ password: res.a, [`flags.${W}.rupPwSet`]: true });
+      ui.notifications.info("Heslo uloženo. Příště ho zadáš při přihlášení.");
+      for (const app of foundry.applications.instances.values()) if (app.id === "rup-pj-panel") app.render();
+    } catch (e) {
+      console.error(MOD, e);
+      ui.notifications.error("Heslo se nepodařilo uložit (chybí oprávnění).");
+    }
+  },
+
   /** Zapne telefonní vzhled: panel přes celou obrazovku, zbytek Foundry schovaný. */
   apply(open) {
     document.body.classList.add("rup-phone");
+    this.applyZoom();
+    window.addEventListener("resize", () => this.applyZoom());
+    // Pro ladění na dálku: jak telefon stránku vidí.
+    try {
+      game.user.setFlag(W, "rupPhoneDiag", {
+        w: window.innerWidth, h: window.innerHeight, sw: window.screen?.width, dpr: window.devicePixelRatio, ua: navigator.userAgent.slice(0, 160), t: Date.now()
+      });
+    } catch (e) {
+      /* nic */
+    }
     // Plovoucí věž: vrátí panel, když je schovaný (vidět jen bez otevřeného panelu, viz CSS).
     if (!document.getElementById("rup-phone-fab")) {
       const fab = document.createElement("a");
