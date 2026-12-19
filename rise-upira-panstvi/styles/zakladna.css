@@ -1,0 +1,25 @@
+/* Základna družiny – používá stejné třídy jako PJ panel (rup-*), tady jen doplňky pro případ, že PJ panel není zapnutý. */
+.rup-zakladna .window-content { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.rup-zakladna .rup-nav { display: flex; gap: 2px; padding: 6px 8px 0; border-bottom: 1px solid var(--color-border, #555); flex: 0 0 auto; }
+.rup-zakladna .rup-tab { padding: 6px 10px; border-radius: 6px 6px 0 0; cursor: pointer; opacity: 0.75; }
+.rup-zakladna .rup-tab.active { opacity: 1; font-weight: bold; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--color-border, #555); border-bottom: none; }
+.rup-zakladna .rup-body { padding: 10px 12px; overflow-y: auto; flex: 1 1 auto; }
+.rup-zakladna h2 { margin: 4px 0 6px; }
+.rup-zakladna h3 { margin: 12px 0 6px; font-size: 1.15em; border-bottom: 1px solid var(--color-border, #555); }
+.rup-zakladna .rup-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rup-zakladna .rup-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.rup-zakladna .rup-buttons button { flex: 0 0 auto; width: auto; padding: 0 10px; }
+.rup-zakladna .rup-hint { font-size: 0.85em; opacity: 0.75; margin: 4px 0; }
+.rup-zakladna .rup-warn { color: #d9822b; }
+.rup-zakladna .rup-err { color: #d33; }
+.rup-zakladna .rup-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+.rup-zakladna .rup-table th, .rup-zakladna .rup-table td { padding: 3px 6px; text-align: left; vertical-align: middle; }
+.rup-zakladna .rup-num { text-align: right; white-space: nowrap; }
+.rup-zakladna tr.rup-unknown td { opacity: 0.5; }
+.rup-zakladna .rup-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.rup-zakladna .rup-form label { display: flex; align-items: center; gap: 6px; }
+.rup-zakladna .rup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.rup-zakladna .rup-grid label { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.rup-zakladna .rup-grid label > input, .rup-zakladna .rup-grid label > select { flex: 1; max-width: 70%; }
+.rup-zakladna .rup-wide { grid-column: 1 / -1; }
+.rup-zakladna .rup-recipe { border: 1px solid var(--color-border, #555); border-radius: 6px; padding: 6px 10px; margin: 8px 0; }
