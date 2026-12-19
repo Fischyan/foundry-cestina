@@ -23,5 +23,5 @@ Data: world nastavení `rise-upira-panstvi.state`. API: `game.modules.get("rise-
 ## Výkon mapy (0.2.1)
 Na mapách s více než 500 dílky (Hexlands) se ovládací prvky dílků kreslí jen ve vrstvě Dílky a dílky mimo obrazovku se nekreslí. Mapa vypadá stejně, ale pohyb po ní je plynulejší.
 
-## Oprava Hexploration (0.2.2)
+## Oprava Hexploration (0.2.2–0.2.3)
 Doplňuje chybějící kontrolu kolizí ve vidění modulu Hexploration 1.1.1 (na Foundry v14 házela chybu při každém pohybu myši a žetony nereagovaly).
