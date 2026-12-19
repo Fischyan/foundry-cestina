@@ -556,7 +556,7 @@ const Session = {
     await this.set(s);
     await ChatMessage.create({
       whisper: ChatMessage.getWhisperRecipients("GM"),
-      content: `<h2>Konec sezení ${s.no || ""}</h2><p>Herní čas: ${gameDate()}.</p><h3>Reputace</h3>${rnHtml}<h3>Pokladna</h3><p>Příjmy ${num(inc)} zl, výdaje ${num(exp)} zl (${lg.length} záznamů).</p>`
+      content: `<h2>Konec sezení ${s.no || ""}</h2><p>Herní čas: ${gameDate()}.</p><h3>Reputace</h3>${rnHtml}<h3>Pokladna</h3><p>Příjmy ${num(inc)} zl, výdaje ${num(exp)} zl (${lg.length} záznamů).</p><h3>Fronty</h3><p>${Fronts.list().map((c) => `${esc(c.name)} ${c.value}/${c.max}`).join(" · ") || "–"}</p><p><em>Posuň fronty v PJ panelu (záložka Fronty).</em></p>`
     });
   }
 };
@@ -596,12 +596,67 @@ async function runMacro(name) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Fronty (hodiny velkého příběhu) – jen pro PJ                          */
+/* ------------------------------------------------------------------ */
+
+const Fronts = {
+  list() {
+    let l = foundry.utils.deepClone(game.settings.get(MOD, "fronts") ?? []);
+    if (!l.length) {
+      // Jednorázový převod z modulu Global Progress Clocks (data zůstávají i po jeho vypnutí).
+      try {
+        const old = game.settings.get("global-progress-clocks", "activeClocks") ?? {};
+        l = Object.values(old)
+          .filter((c) => c.type === "clock")
+          .map((c) => ({ id: c.id, name: c.name, value: c.value || 0, max: c.max || 6, note: "" }));
+      } catch (e) {
+        /* modul není */
+      }
+    }
+    return l;
+  },
+  async save(l) {
+    await game.settings.set(MOD, "fronts", l);
+  },
+  async step(id, d) {
+    const l = this.list();
+    const c = l.find((x) => x.id === id);
+    if (!c) return;
+    c.value = Math.max(0, Math.min(c.max, c.value + d));
+    await this.save(l);
+    if (c.value >= c.max) ui.notifications.warn(`Fronta „${c.name}“ je naplněná – nastává její událost.`);
+  },
+  async add(name, max) {
+    const l = this.list();
+    l.push({ id: foundry.utils.randomID(), name, value: 0, max, note: "" });
+    await this.save(l);
+  },
+  async remove(id) {
+    await this.save(this.list().filter((x) => x.id !== id));
+  },
+  svg(c) {
+    const r = 14, cx = 16, cy = 16;
+    let out = `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#eee" stroke="#222"/>`;
+    for (let i = 0; i < c.max; i++) {
+      const a0 = (i / c.max) * 2 * Math.PI - Math.PI / 2;
+      const a1 = ((i + 1) / c.max) * 2 * Math.PI - Math.PI / 2;
+      const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+      const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+      const fill = i < c.value ? "#b3202a" : "none";
+      out += `<path d="M${cx},${cy} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${fill}" stroke="#222" stroke-width="1"/>`;
+    }
+    return out + "</svg>";
+  }
+};
+
+/* ------------------------------------------------------------------ */
 /* Panel                                                                */
 /* ------------------------------------------------------------------ */
 
 const TABS = [
   ["session", "Sezení", "fa-users"],
   ["time", "Čas a počasí", "fa-cloud-sun"],
+  ["fronts", "Fronty", "fa-clock"],
   ["renown", "Reputace", "fa-flag"],
   ["ledger", "Pokladna", "fa-coins"],
   ["craft", "Výroba", "fa-hammer"]
@@ -612,6 +667,7 @@ class PJPanel extends ApplicationV2 {
   tab = "session";
   craftActor = null;
   craftRecipe = null;
+  showHidden = false;
 
   static DEFAULT_OPTIONS = {
     id: "rup-pj-panel",
@@ -619,7 +675,7 @@ class PJPanel extends ApplicationV2 {
     window: { title: "PJ panel – Říše upíra", icon: "fa-solid fa-chess-rook", resizable: true },
     position: { width: 760, height: 680 },
     actions: {
-      tab: PJPanel.#onTab,
+      rupTab: PJPanel.#onTab,
       sessionStart: PJPanel.#onSessionStart,
       sessionEnd: PJPanel.#onSessionEnd,
       sceneView: PJPanel.#onSceneView,
@@ -635,7 +691,14 @@ class PJPanel extends ApplicationV2 {
       ledgerAdd: PJPanel.#onLedgerAdd,
       ledgerRefresh: PJPanel.#onLedgerRefresh,
       craft: PJPanel.#onCraft,
-      refresh: PJPanel.#onRefresh
+      refresh: PJPanel.#onRefresh,
+      sessionNo: PJPanel.#onSessionNo,
+      openPrep: PJPanel.#onOpenPrep,
+      gmScreen: PJPanel.#onGmScreen,
+      front: PJPanel.#onFront,
+      frontAdd: PJPanel.#onFrontAdd,
+      frontDel: PJPanel.#onFrontDel,
+      showHidden: PJPanel.#onShowHidden
     }
   };
 
@@ -648,7 +711,7 @@ class PJPanel extends ApplicationV2 {
   async _renderHTML() {
     const nav = TABS.map(
       ([id, label, icon]) =>
-        `<a class="rup-tab ${this.tab === id ? "active" : ""}" data-action="tab" data-tab="${id}"><i class="fa-solid ${icon}"></i> ${label}</a>`
+        `<a class="rup-tab ${this.tab === id ? "active" : ""}" data-action="rupTab" data-tab="${id}"><i class="fa-solid ${icon}"></i> ${label}</a>`
     ).join("");
     let body = "";
     try {
@@ -690,7 +753,11 @@ class PJPanel extends ApplicationV2 {
 <div class="rup-row"><div><strong>Sezení ${s.no || 0}</strong>${s.active ? " – <em>probíhá</em>" : ""}<br>Herní čas: <strong>${gameDate()}</strong></div>
 <div class="rup-buttons"><button type="button" data-action="sessionStart"><i class="fa-solid fa-play"></i> Začít sezení</button>
 <button type="button" data-action="sessionEnd"><i class="fa-solid fa-flag-checkered"></i> Konec sezení</button></div></div>
-<p class="rup-hint">Začátek zvýší číslo sezení, oznámí datum, vygeneruje počasí a otevře GM Screen. Konec ti pošle shrnutí změn reputace a pokladny.</p>
+<div class="rup-form"><label>Poslední odehrané sezení <input type="number" name="sessionNo" min="0" step="1" value="${s.no || 0}" style="width:60px"></label>
+<button type="button" data-action="sessionNo" style="width:auto">Uložit číslo</button></div>
+<div class="rup-buttons">${findJournal("prep") ? `<button type="button" data-action="openPrep"><i class="fa-solid fa-scroll"></i> Příprava sezení</button>` : ""}
+${game.modules.get("gm-screen")?.active ? `<button type="button" data-action="gmScreen"><i class="fa-solid fa-book-open"></i> GM Screen</button>` : ""}</div>
+<p class="rup-hint">„Začít sezení“ zvýší číslo o 1, oznámí herní čas, vygeneruje počasí a otevře GM Screen. „Konec sezení“ ti pošle shrnutí změn reputace a pokladny.</p>
 <h3>Družina</h3>
 <table class="rup-table"><thead><tr><th>Postava</th><th>Životy</th><th>Únava</th><th>Kontaminace</th><th>Peníze</th></tr></thead><tbody>${party}</tbody></table>
 <h3>Scény</h3><ul class="rup-scenes">${scenes}</ul>`;
@@ -718,11 +785,31 @@ class PJPanel extends ApplicationV2 {
 </div>`;
   }
 
+  async _tab_fronts() {
+    const l = Fronts.list();
+    const rows = l
+      .map(
+        (c) => `<tr><td>${Fronts.svg(c)}</td><td>${esc(c.name)}</td><td class="rup-num">${c.value}/${c.max}</td>
+<td><div class="rup-btns"><button type="button" data-action="front" data-id="${c.id}" data-d="-1">−1</button><button type="button" data-action="front" data-id="${c.id}" data-d="1">+1</button><button type="button" data-action="frontDel" data-id="${c.id}" data-tooltip="Smazat"><i class="fa-solid fa-trash"></i></button></div></td></tr>`
+      )
+      .join("");
+    return `
+<p class="rup-hint">Hodiny velkého příběhu. Vidíš je jen ty. Na konci každého sezení posuň o 1 ty fronty, kterým družina nezabránila. Plná hodina = událost proběhne (popis v deníku Tajemství PJ, stránka Fronty a hodiny).</p>
+<table class="rup-table"><thead><tr><th></th><th>Fronta</th><th>Stav</th><th>Změna</th></tr></thead><tbody>${rows || '<tr><td colspan="4">Žádné fronty.</td></tr>'}</tbody></table>
+<h3>Nová fronta</h3>
+<div class="rup-form"><label>Název <input type="text" name="frontName" placeholder="např. Bandité chystají přepad"></label>
+<label>Dílků <select name="frontMax"><option>4</option><option selected>6</option><option>8</option></select></label>
+<button type="button" data-action="frontAdd" style="width:auto"><i class="fa-solid fa-plus"></i> Přidat</button></div>`;
+  }
+
   async _tab_renown() {
     const st = Renown.state();
     const j = Renown.journal();
     if (!j) return `<p>Deník „Reputace u frakcí“ nenalezen.</p>`;
-    const rows = nexusFactions()
+    const all = nexusFactions();
+    const hidden = all.filter((fj) => !st.f[fj.id].known).length;
+    const rows = all
+      .filter((fj) => this.showHidden || st.f[fj.id].known)
       .map((fj) => {
         const e = st.f[fj.id];
         const btn = (d) =>
@@ -736,6 +823,7 @@ class PJPanel extends ApplicationV2 {
 <div class="rup-form"><label>Důvod <input type="text" name="reason" placeholder="např. vynesli zásoby z Hendrixova statku"></label>
 <label><input type="checkbox" name="announce" checked> Oznámit hráčům v chatu</label></div>
 <table class="rup-table"><thead><tr><th>Frakce</th><th>Zná</th><th>Body</th><th>Vztah</th><th>Změna</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="rup-buttons"><button type="button" data-action="showHidden">${this.showHidden ? "Skrýt frakce, které družina nezná" : `Ukázat i frakce, které družina nezná (${hidden})`}</button></div>
 <p class="rup-hint">+1 laskavost, +2 mise, +3 velká mise · −1 urážka, −2 práce proti frakci, −4 zrada. Šedé frakce hráči nevidí: body se u nich vedou tajně a nic se neoznamuje. Odhalíš je zaškrtnutím „Zná“.</p>
 <div class="rup-buttons"><button type="button" data-action="openJournal" data-uuid="${j.uuid}"><i class="fa-solid fa-book"></i> Otevřít deník reputace</button></div>`;
   }
@@ -926,6 +1014,47 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
     await Ledger.render();
     ui.notifications.info("Pokladna přepočítána.");
   }
+  static async #onSessionNo() {
+    const n = Math.max(0, Math.floor(Number(this.val("sessionNo")) || 0));
+    const s = foundry.utils.deepClone(Session.get());
+    s.no = n;
+    await Session.set(s);
+    ui.notifications.info(`Uloženo. Příští „Začít sezení“ bude sezení ${n + 1}.`);
+    this.render();
+  }
+  static #onOpenPrep() {
+    findJournal("prep")?.sheet?.render(true);
+  }
+  static #onGmScreen() {
+    try {
+      game.modules.get("gm-screen")?.api?.toggleGmScreenVisibility?.();
+    } catch (e) {
+      console.error(MOD, e);
+    }
+  }
+  static async #onFront(ev, target) {
+    await Fronts.step(target.dataset.id, Number(target.dataset.d));
+    this.render();
+  }
+  static async #onFrontAdd() {
+    const name = String(this.val("frontName") || "").trim();
+    if (!name) return ui.notifications.warn("Zadej název fronty.");
+    await Fronts.add(name, Number(this.val("frontMax")) || 6);
+    this.render();
+  }
+  static async #onFrontDel(ev, target) {
+    const c = Fronts.list().find((x) => x.id === target.dataset.id);
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "Smazat frontu" },
+      content: `<p>Smazat frontu „${esc(c?.name)}“?</p>`
+    });
+    if (ok) await Fronts.remove(target.dataset.id);
+    this.render();
+  }
+  static #onShowHidden() {
+    this.showHidden = !this.showHidden;
+    this.render();
+  }
   static async #onCraft() {
     const actor = game.actors.get(this.craftActor);
     const r = Crafting.recipes().find((x) => x.id === this.craftRecipe);
@@ -939,7 +1068,7 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
 /* Registrace                                                           */
 /* ------------------------------------------------------------------ */
 
-export { PJPanel, Renown, Ledger, Crafting, Session, Weather, changeMoney };
+export { PJPanel, Renown, Ledger, Crafting, Session, Weather, Fronts, changeMoney };
 
 Hooks.once("init", () => {
   game.settings.register(MOD, "session", {
@@ -947,6 +1076,12 @@ Hooks.once("init", () => {
     config: false,
     type: Object,
     default: { no: 0, started: 0, active: false }
+  });
+  game.settings.register(MOD, "fronts", {
+    scope: "world",
+    config: false,
+    type: Array,
+    default: []
   });
   game.settings.register(MOD, "weatherOnStart", {
     name: "Počasí na začátku sezení",
@@ -983,7 +1118,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
 
 Hooks.once("ready", async () => {
   const mod = game.modules.get(MOD);
-  mod.api = { open: () => PJPanel.open(), Renown, Ledger, Crafting, Session, Weather, changeMoney, gameDate };
+  mod.api = { open: () => PJPanel.open(), Renown, Ledger, Crafting, Session, Weather, Fronts, changeMoney, gameDate };
   if (!game.user.isGM || !game.users.activeGM?.isSelf) return;
   try {
     await Ledger.journal();
