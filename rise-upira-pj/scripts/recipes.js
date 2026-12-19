@@ -92,6 +92,36 @@ export const DEFAULT_RECIPES = [
     note: ""
   },
 
+  // --- Z nestvůr (suroviny se získají sběrem po boji, PJ panel → Výroba) ---
+  {
+    id: "mast-proti-oparu", cat: "Z nestvůr", name: "Mast proti Oparu",
+    check: { tool: "herb" }, dc: 13, gold: 10, days: 1, time: "1 den",
+    parts: [{ name: "Oparový výtažek", qty: 2 }],
+    result: { pack: "world.zbozi-rise-upira", name: "Mast proti Oparu", czName: "Mast proti Oparu", qty: 1 },
+    note: "Na 8 hodin výhoda na záchrany proti kontaminaci."
+  },
+  {
+    id: "krysani-jed", cat: "Z nestvůr", name: "Krysaní jed",
+    check: { tool: "pois" }, dc: 12, gold: 5, days: 1, time: "1 den",
+    parts: [{ name: "Jedová žláza krysána", qty: 1 }],
+    result: { pack: "world.zbozi-rise-upira", name: "Krysaní jed", czName: "Krysaní jed", qty: 2 },
+    note: "Potřená zbraň dává 1 minutu +1k4 jedového zranění."
+  },
+  {
+    id: "popelovy-olej", cat: "Z nestvůr", name: "Popelový olej",
+    check: { tool: "alchemist" }, dc: 15, gold: 20, days: 1, time: "1 den",
+    parts: [{ name: "Upíří popel", qty: 1 }, { name: "Lampový olej (láhev)", qty: 1 }],
+    result: { pack: "world.zbozi-rise-upira", name: "Popelový olej", czName: "Popelový olej", qty: 1 },
+    note: "Potřená zbraň 1 minutu plane: +1k6 ohnivého zranění nemrtvým."
+  },
+  {
+    id: "chitinove-platy", cat: "Z nestvůr", name: "Chitinové pláty",
+    check: { tool: "leatherworker" }, dc: 15, gold: 25, days: 3, time: "3 dny",
+    parts: [{ name: "Zkřivená chitinová šupina", qty: 4 }],
+    result: { pack: "world.zbozi-rise-upira", name: "Chitinové pláty", czName: "Chitinové pláty", qty: 1 },
+    note: "Střední zbroj, OČ 14 + Obr (max 2), bez nevýhody na Nenápadnost. Odolnost proti kontaminaci z dotyku delerium."
+  },
+
   // --- Magické předměty (obecně, PJ vybere předmět) ---
   {
     id: "magicky-neobvykly", cat: "Magické předměty", name: "Neobvyklý magický předmět",

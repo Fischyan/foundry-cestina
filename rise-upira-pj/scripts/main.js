@@ -3,6 +3,7 @@ import { DEFAULT_RECIPES } from "./recipes.js";
 
 const MOD = "rise-upira-pj";
 const W = "world";
+const SOCKET = `module.${MOD}`;
 const { ApplicationV2 } = foundry.applications.api;
 
 /* ------------------------------------------------------------------ */
@@ -459,6 +460,7 @@ ${html}`
     const roll = Array.isArray(rolls) ? rolls[0] : rolls;
     return roll?.total ?? null;
   },
+  /** Hod dělá ten, kdo vyrábí (hráč nebo PJ). Výsledek pak zpracuje PJ (u hráče přes socket). */
   async craft(actor, r) {
     const s = this.status(actor, r);
     if (!s.ok) {
@@ -470,6 +472,15 @@ ${html}`
       ui.notifications.warn("Hod se nepovedl vyhodnotit (zrušeno?).");
       return;
     }
+    if (game.user.isGM) return this.apply(actor, r, total);
+    if (!game.users.activeGM) {
+      ui.notifications.warn("Výrobu dokončí PJ – teď není připojený. Hod je v chatu.");
+      return;
+    }
+    game.socket.emit(SOCKET, { type: "craft", actorId: actor.id, recipeId: r.id, total, userId: game.user.id });
+    ui.notifications.info("Hotovo, PJ zpracovává výsledek…");
+  },
+  async apply(actor, r, total) {
     const success = total >= r.dc;
     const badFail = !success && total <= r.dc - 5;
     let lines = [];
@@ -510,8 +521,158 @@ ${html}`
       speaker: ChatMessage.getSpeaker({ actor }),
       content: `<h3>Výroba: ${esc(r.name)}</h3><p>Hod ${total} proti SO ${r.dc} – <strong>${success ? "úspěch" : "neúspěch"}</strong>. Doba práce: ${esc(r.time)}.</p><p>${lines.join("</p><p>")}</p>`
     });
+    PJPanel.instance?.rendered && PJPanel.instance.render();
+    CraftApp.instance?.rendered && CraftApp.instance.render();
   }
 };
+
+/* ------------------------------------------------------------------ */
+/* Suroviny z nestvůr                                                   */
+/* ------------------------------------------------------------------ */
+
+const HARVEST = [
+  { id: "opar", name: "Oparové nestvůry (schránka, mátoha, kolos)", skill: "med", parts: [{ name: "Oparový výtažek", qty: "1d2" }] },
+  { id: "vyvrhel", name: "Delerijní vyvrhel", skill: "sur", parts: [{ name: "Zkřivená chitinová šupina", qty: "1d3" }, { name: "Zrnko delerium", qty: "1d2-1" }] },
+  { id: "krysan", name: "Krysán", skill: "nat", parts: [{ name: "Jedová žláza krysána", qty: "1" }] },
+  { id: "upir", name: "Upír nebo hnusokrevný", skill: "rel", parts: [{ name: "Upíří popel", qty: "1" }] },
+  { id: "zvire", name: "Zkřivené zvíře", skill: "sur", parts: [{ name: "Zkřivená chitinová šupina", qty: "1" }] }
+];
+
+const Harvest = {
+  dc(cr) {
+    return cr <= 2 ? 12 : cr <= 6 ? 15 : 18;
+  },
+  async run(actor, h, cr) {
+    const dc = this.dc(cr);
+    let rolls;
+    try {
+      rolls = await actor.rollSkill({ skill: h.skill });
+    } catch (e) {
+      console.error(MOD, e);
+    }
+    const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+    const total = roll?.total;
+    if (total == null) return;
+    const lines = [];
+    if (total >= dc) {
+      const pack = game.packs.get("world.zbozi-rise-upira");
+      for (const p of h.parts) {
+        const q = Math.max(0, (await new Roll(String(p.qty)).evaluate()).total + (cr >= 7 ? 1 : 0));
+        if (!q) continue;
+        const idx = pack?.index.find((e) => e.name === p.name);
+        const src = idx ? await pack.getDocument(idx._id) : null;
+        if (!src) {
+          lines.push(`${q}× ${esc(p.name)} <em>(PJ přidá ručně)</em>`);
+          continue;
+        }
+        const have = actor.items.find((i) => i.name === p.name);
+        if (have) await have.update({ "system.quantity": (Number(have.system.quantity) || 1) + q });
+        else {
+          const data = src.toObject();
+          delete data._id;
+          data.system.quantity = q;
+          await actor.createEmbeddedDocuments("Item", [data]);
+        }
+        lines.push(`${q}× ${esc(p.name)}`);
+      }
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<h3>Sběr surovin: ${esc(h.name)}</h3><p>Hod ${total} proti SO ${dc} – <strong>${total >= dc ? "úspěch" : "neúspěch"}</strong>.</p>${lines.length ? `<p>Získáno: ${lines.join(", ")}.</p>` : total >= dc ? "<p>Tentokrát nic použitelného.</p>" : "<p>Suroviny se znehodnotily.</p>"}`
+    });
+  }
+};
+
+/* ------------------------------------------------------------------ */
+/* Okno výroby pro hráče                                                */
+/* ------------------------------------------------------------------ */
+
+class CraftApp extends ApplicationV2 {
+  static instance;
+  actorId = null;
+  recipeId = null;
+
+  static DEFAULT_OPTIONS = {
+    id: "rup-craft",
+    classes: ["rup-panel"],
+    window: { title: "Výroba", icon: "fa-solid fa-hammer", resizable: true },
+    position: { width: 520, height: 560 },
+    actions: { craftDo: CraftApp.#onCraft, openRecipes: CraftApp.#onRecipes }
+  };
+
+  static open() {
+    this.instance ??= new CraftApp();
+    this.instance.render({ force: true });
+    return this.instance;
+  }
+
+  actors() {
+    return game.user.isGM ? partyActors() : game.actors.filter((a) => a.type === "character" && a.isOwner);
+  }
+
+  async _renderHTML() {
+    const actors = this.actors();
+    if (!actors.length) return `<section class="rup-body"><p>Nemáš žádnou postavu.</p></section>`;
+    const actor = game.actors.get(this.actorId) ?? game.user.character ?? actors[0];
+    const recipes = Crafting.recipes().filter((x) => x.result !== null || game.user.isGM);
+    const r = recipes.find((x) => x.id === this.recipeId) ?? recipes[0];
+    this.actorId = actor.id;
+    this.recipeId = r.id;
+    const s = Crafting.status(actor, r);
+    const aOpts = actors.map((a) => `<option value="${a.id}" ${a.id === actor.id ? "selected" : ""}>${esc(a.name)}</option>`).join("");
+    const cats = [...new Set(recipes.map((x) => x.cat))];
+    const rOpts = cats
+      .map((c) => `<optgroup label="${esc(c)}">${recipes.filter((x) => x.cat === c).map((x) => `<option value="${x.id}" ${x.id === r.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`)
+      .join("");
+    const parts = s.parts.map((p) => `<li class="${p.have >= p.qty ? "ok" : "bad"}">${p.qty}× ${esc(p.name)} (máš ${p.have})</li>`).join("");
+    const gold = r.gold ? `<li class="${s.money >= r.gold ? "ok" : "bad"}">${num(r.gold)} zl (máš ${num(s.money)} zl)</li>` : "";
+    return `<section class="rup-body">
+<div class="rup-form rup-grid">
+<label>Postava <select name="craftActor">${aOpts}</select></label>
+<label>Recept <select name="craftRecipe">${rOpts}</select></label>
+</div>
+<div class="rup-recipe">
+<h3>${esc(r.name)}</h3>
+<p><strong>Hod:</strong> ${esc(Crafting.checkLabel(r))}, SO ${r.dc} · <strong>Doba:</strong> ${esc(r.time)}</p>
+${r.requires ? `<p><strong>Podmínka:</strong> ${esc(r.requires)}</p>` : ""}
+<ul class="rup-parts">${gold}${parts || (gold ? "" : "<li>Bez surovin.</li>")}</ul>
+${r.risk ? `<p class="rup-warn"><i class="fa-solid fa-biohazard"></i> ${esc(r.risk.text)} (SO ${r.risk.dc})</p>` : ""}
+${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}
+</div>
+<div class="rup-buttons"><button type="button" data-action="craftDo" ${s.ok ? "" : "disabled"}><i class="fa-solid fa-hammer"></i> Vyrobit</button>
+<button type="button" data-action="openRecipes"><i class="fa-solid fa-book"></i> Všechny recepty</button></div>
+<p class="rup-hint">Výrobu ohlas PJ: potřebuješ volný čas (dny volna). Úspěch: suroviny a peníze se spotřebují a předmět je v inventáři. Neúspěch: ztratíš polovinu peněz, o 5 a víc i suroviny.</p>
+</section>`;
+  }
+
+  _replaceHTML(result, content) {
+    content.innerHTML = result;
+  }
+
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    const el = this.element;
+    el.querySelector('select[name="craftActor"]')?.addEventListener("change", (ev) => {
+      this.actorId = ev.target.value;
+      this.render();
+    });
+    el.querySelector('select[name="craftRecipe"]')?.addEventListener("change", (ev) => {
+      this.recipeId = ev.target.value;
+      this.render();
+    });
+  }
+
+  static async #onCraft() {
+    const actor = game.actors.get(this.actorId);
+    const r = Crafting.recipes().find((x) => x.id === this.recipeId);
+    if (!actor || !r) return;
+    await Crafting.craft(actor, r);
+    this.render();
+  }
+  static #onRecipes() {
+    findJournal("recipes")?.sheet?.render(true);
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* Sezení, čas a počasí                                                 */
@@ -698,7 +859,8 @@ class PJPanel extends ApplicationV2 {
       front: PJPanel.#onFront,
       frontAdd: PJPanel.#onFrontAdd,
       frontDel: PJPanel.#onFrontDel,
-      showHidden: PJPanel.#onShowHidden
+      showHidden: PJPanel.#onShowHidden,
+      harvest: PJPanel.#onHarvest
     }
   };
 
@@ -906,7 +1068,14 @@ ${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}
 </div>
 <div class="rup-buttons"><button type="button" data-action="craft" ${s.ok ? "" : "disabled"}><i class="fa-solid fa-hammer"></i> Vyrobit (hodit a spotřebovat)</button>
 ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><i class="fa-solid fa-book"></i> Recepty pro hráče</button>` : ""}</div>
-<p class="rup-hint">Úspěch: spotřebuje suroviny a peníze, předmět dá postavě a výdaj zapíše do pokladny. Neúspěch: ztráta poloviny peněz, o 5 a víc i surovin.</p>`;
+<p class="rup-hint">Úspěch: spotřebuje suroviny a peníze, předmět dá postavě a výdaj zapíše do pokladny. Neúspěch: ztráta poloviny peněz, o 5 a víc i surovin. Hráči mají vlastní okno Výroba (kladivo na levé liště).</p>
+<h3>Sběr surovin z nestvůr</h3>
+<div class="rup-form rup-grid">
+<label>Nestvůra <select name="harvest">${HARVEST.map((h) => `<option value="${h.id}">${esc(h.name)}</option>`).join("")}</select></label>
+<label>Nebezpečnost (ND) <select name="harvestCr"><option value="1">0–2 (SO 12)</option><option value="4">3–6 (SO 15)</option><option value="8">7 a víc (SO 18)</option></select></label>
+</div>
+<div class="rup-buttons"><button type="button" data-action="harvest"><i class="fa-solid fa-skull"></i> Sběr (hází vybraná postava)</button></div>
+<p class="rup-hint">Po boji: postava stráví 10 minut nad tělem a hodí dovedností podle nestvůry. Suroviny se přičtou do inventáře a jdou do receptů Z nestvůr.</p>`;
   }
 
   _onRender(context, options) {
@@ -1051,6 +1220,13 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
     if (ok) await Fronts.remove(target.dataset.id);
     this.render();
   }
+  static async #onHarvest() {
+    const actor = game.actors.get(this.craftActor);
+    const h = HARVEST.find((x) => x.id === this.val("harvest"));
+    if (!actor || !h) return;
+    await Harvest.run(actor, h, Number(this.val("harvestCr")) || 1);
+    this.render();
+  }
   static #onShowHidden() {
     this.showHidden = !this.showHidden;
     this.render();
@@ -1068,7 +1244,7 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
 /* Registrace                                                           */
 /* ------------------------------------------------------------------ */
 
-export { PJPanel, Renown, Ledger, Crafting, Session, Weather, Fronts, changeMoney };
+export { PJPanel, CraftApp, Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney };
 
 Hooks.once("init", () => {
   game.settings.register(MOD, "session", {
@@ -1102,9 +1278,18 @@ Hooks.once("init", () => {
 });
 
 Hooks.on("getSceneControlButtons", (controls) => {
-  if (!game.user?.isGM) return;
   const tokens = controls.tokens;
   if (!tokens?.tools) return;
+  tokens.tools.rupCraft = {
+    name: "rupCraft",
+    title: "Výroba",
+    icon: "fa-solid fa-hammer",
+    order: Object.keys(tokens.tools).length + 1,
+    button: true,
+    visible: true,
+    onChange: () => CraftApp.open()
+  };
+  if (!game.user?.isGM) return;
   tokens.tools.rupPanel = {
     name: "rupPanel",
     title: "PJ panel – Říše upíra",
@@ -1118,7 +1303,17 @@ Hooks.on("getSceneControlButtons", (controls) => {
 
 Hooks.once("ready", async () => {
   const mod = game.modules.get(MOD);
-  mod.api = { open: () => PJPanel.open(), Renown, Ledger, Crafting, Session, Weather, Fronts, changeMoney, gameDate };
+  mod.api = { open: () => PJPanel.open(), craft: () => CraftApp.open(), Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate };
+  game.socket.on(SOCKET, async (msg) => {
+    if (!game.users.activeGM?.isSelf) return;
+    if (msg?.type === "craft") {
+      const actor = game.actors.get(msg.actorId);
+      const r = Crafting.recipes().find((x) => x.id === msg.recipeId);
+      const user = game.users.get(msg.userId);
+      if (!actor || !r || !user || !actor.testUserPermission(user, "OWNER")) return;
+      await Crafting.apply(actor, r, Number(msg.total));
+    }
+  });
   if (!game.user.isGM || !game.users.activeGM?.isSelf) return;
   try {
     await Ledger.journal();

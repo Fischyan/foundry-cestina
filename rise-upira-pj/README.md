@@ -9,6 +9,6 @@ Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny)
 - **Fronty:** hodiny velkého příběhu (jen pro PJ), +1/−1, nové fronty. Nahrazují modul Global Progress Clocks (data se převedou samy).
 - **Reputace:** frakce z Nexusu; standardně jen ty, které družina zná, ostatní na tlačítko. Hráči na stránce *Přehled* vidí jen frakce, které družina zná.
 - **Pokladna:** příjmy a výdaje družiny, peníze a delerium v batozích, zápis do deníku *Pokladna družiny*.
-- **Výroba:** recepty (běžné, delerium, magické předměty), kontrola surovin, hod nástrojem, spotřeba a vytvoření předmětu.
+- **Výroba:** hráči mají vlastní okno Výroba (kladivo na levé liště) a vyrábí sami, výsledek zpracuje PJ automaticky. PJ panel navíc umí sběr surovin z nestvůr. Recepty (běžné, delerium, magické předměty), kontrola surovin, hod nástrojem, spotřeba a vytvoření předmětu.
 
 Všechna data jsou ve vlajkách `world` deníků světa (role `rupRole`), takže zůstanou i po vypnutí modulu.
