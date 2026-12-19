@@ -2,6 +2,7 @@
 import { DEFAULT_RECIPES } from "./recipes.js";
 import { card, CARD_ACTIONS } from "./ui.js";
 import { initAutomation, snapshot, Bundle } from "./automation.js";
+import { Notes, Phone } from "./notes.js";
 
 const MOD = "rise-upira-pj";
 const W = "world";
@@ -1087,6 +1088,7 @@ function weatherText() {
 
 const TABS = [
   ["overview", "Přehled", "fa-chess-rook"],
+  ["notes", "Poznámky", "fa-book-open"],
   ["session", "Sezení", "fa-users"],
   ["time", "Čas a počasí", "fa-cloud-sun"],
   ["fronts", "Fronty", "fa-clock"],
@@ -1103,6 +1105,7 @@ class PJPanel extends ApplicationV2 {
   craftRecipe = null;
   craftSpell = null;
   showHidden = false;
+  note = { j: null, p: null, q: "" };
 
   static DEFAULT_OPTIONS = {
     id: "rup-pj-panel",
@@ -1141,7 +1144,14 @@ class PJPanel extends ApplicationV2 {
       bundleCheck: PJPanel.#onBundleCheck,
       bundleApply: PJPanel.#onBundleApply,
       bundleUndo: PJPanel.#onBundleUndo,
-      snapshotCopy: PJPanel.#onSnapshotCopy
+      snapshotCopy: PJPanel.#onSnapshotCopy,
+      noteGo: PJPanel.#onNoteGo,
+      noteSearch: PJPanel.#onNoteSearch,
+      notePin: PJPanel.#onNotePin,
+      noteSheet: (ev, t) => fromUuidSync(t.dataset.uuid)?.sheet?.render(true),
+      phoneFull: function () {
+        this.close();
+      }
     }
   };
 
@@ -1163,7 +1173,10 @@ class PJPanel extends ApplicationV2 {
       console.error(MOD, e);
       body = `<p class="rup-err">Chyba: ${esc(e.message)}</p>`;
     }
-    return `<nav class="rup-nav">${nav}<a class="rup-refresh" data-action="refresh" data-tooltip="Obnovit"><i class="fa-solid fa-rotate"></i></a></nav><section class="rup-body">${body}</section>`;
+    const phone = document.body.classList.contains("rup-phone")
+      ? `<a class="rup-refresh rup-phone-only" data-action="phoneFull" data-tooltip="Schovat panel (věž vpravo dole ho vrátí)"><i class="fa-solid fa-chevron-down"></i></a>`
+      : "";
+    return `<nav class="rup-nav">${nav}<a class="rup-refresh" data-action="refresh" data-tooltip="Obnovit"><i class="fa-solid fa-rotate"></i></a>${phone}</nav><section class="rup-body">${body}</section>`;
   }
 
   _replaceHTML(result, content) {
@@ -1171,6 +1184,21 @@ class PJPanel extends ApplicationV2 {
   }
 
   /* --- Záložky --- */
+
+  async _tab_notes() {
+    return Notes.render(this.note);
+  }
+
+  /** Otevřít v Poznámkách deník nebo stránku – používá se i z odkazů v textu. */
+  showNote(doc) {
+    if (!doc) return false;
+    if (doc.documentName === "JournalEntryPage") this.note = { j: doc.parent.id, p: doc.id, q: this.note.q };
+    else if (doc.documentName === "JournalEntry") this.note = { j: doc.id, p: null, q: this.note.q };
+    else return false;
+    this.tab = "notes";
+    this.render({ force: true });
+    return true;
+  }
 
   async _tab_overview() {
     const s = Session.get();
@@ -1499,6 +1527,33 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
   _onRender(context, options) {
     super._onRender?.(context, options);
     const el = this.element;
+    // Poznámky: Enter v hledání, odkazy na deníky zůstanou v panelu, nová stránka začne nahoře.
+    el.querySelector('input[name="noteQ"]')?.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      this.note = { j: null, p: null, q: ev.target.value };
+      this.render();
+    });
+    const page = el.querySelector(".rup-note-page");
+    if (page) {
+      page.addEventListener(
+        "click",
+        (ev) => {
+          const a = ev.target.closest("a.content-link[data-uuid]");
+          if (!a) return;
+          const doc = fromUuidSync(a.dataset.uuid);
+          if (doc && ["JournalEntry", "JournalEntryPage"].includes(doc.documentName)) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.showNote(doc);
+          }
+        },
+        true
+      );
+    }
+    const key = `${this.tab}/${this.note.j}/${this.note.p}/${this.note.q}`;
+    if (this.tab === "notes" && this._noteKey !== key) el.querySelector(".rup-body")?.scrollTo(0, 0);
+    this._noteKey = key;
     el.querySelector('select[name="craftActor"]')?.addEventListener("change", (ev) => {
       this.craftActor = ev.target.value;
       this.render();
@@ -1533,6 +1588,19 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
     this.render();
   }
   static #onRefresh() {
+    this.render();
+  }
+  static #onNoteGo(ev, target) {
+    this.note = { j: target.dataset.j || null, p: target.dataset.p || null, q: this.note.q };
+    if (!this.note.j) this.note.q = "";
+    this.render();
+  }
+  static #onNoteSearch() {
+    this.note = { j: null, p: null, q: this.val("noteQ") ?? "" };
+    this.render();
+  }
+  static async #onNotePin(ev, target) {
+    await Notes.togglePin(game.journal.get(target.dataset.j));
     this.render();
   }
   static async #onSessionStart() {
@@ -1621,7 +1689,10 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
     this.render();
   }
   static #onOpenPrep() {
-    findJournal("prep")?.sheet?.render(true);
+    const prep = findJournal("prep");
+    if (!prep) return;
+    if (document.body.classList.contains("rup-phone")) this.showNote(prep);
+    else prep.sheet?.render(true);
   }
   static #onGmScreen() {
     try {
@@ -1786,6 +1857,15 @@ Hooks.once("init", () => {
     type: Boolean,
     default: true
   });
+  game.settings.register(MOD, "phoneMode", {
+    name: "Režim pro telefon",
+    hint: "Na telefonu se PJ panel otevře přes celou obrazovku a mapa se na tom zařízení vypne. Automaticky = telefon se pozná sám.",
+    scope: "client",
+    config: true,
+    type: String,
+    choices: { auto: "Automaticky", on: "Vždy zapnuto", off: "Vypnuto" },
+    default: "auto"
+  });
   game.settings.register(MOD, "weatherOnDay", {
     name: "Počasí při posunu na další den",
     hint: "Tlačítka „Do rána“ a „+1 den“ zároveň vygenerují nové počasí.",
@@ -1838,6 +1918,7 @@ Hooks.once("ready", async () => {
     open: () => PJPanel.open(), craft: () => CraftApp.open(),
     Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate,
     // Pro Clauda: celý stav kampaně jedním voláním a balíček změn po sezení (jde vrátit).
+    Notes, Phone,
     snapshot, Bundle, applyBundle: (b, o) => Bundle.apply(b, o), undoBundle: () => Bundle.undo()
   };
   game.socket.on(SOCKET, async (msg) => {
@@ -1850,6 +1931,12 @@ Hooks.once("ready", async () => {
       await Crafting.apply(actor, r, Number(msg.total), { spellId: msg.spellId ?? null });
     }
   });
+  // Telefon: jakýkoli PJ (i pomocný) dostane panel přes celou obrazovku.
+  if (game.user.isGM && Phone.active()) {
+    if (!Phone.apply(() => PJPanel.open())) return; // stránka se jednou obnoví kvůli vypnutí mapy
+    PJPanel.open();
+    if (!game.users.activeGM?.isSelf) return;
+  }
   if (!game.user.isGM || !game.users.activeGM?.isSelf) return;
   try {
     await Ledger.journal();

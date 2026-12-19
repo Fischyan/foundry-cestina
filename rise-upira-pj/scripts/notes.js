@@ -1,0 +1,196 @@
+// Říše upíra – Poznámky PJ (čtení deníků přímo v panelu) a režim pro telefon.
+
+const MOD = "rise-upira-pj";
+const W = "world";
+const ORIGINAL = "uthIXqzrXGFMoPxE"; // anglický originál dobrodružství – nehledat v něm, nikdy neměnit
+const GLOSSARY = "5VZzgmRZKX5aOXGQ";
+
+const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
+const TE = () => foundry.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
+
+/* ------------------------------------------------------------------ */
+/* Poznámky                                                             */
+/* ------------------------------------------------------------------ */
+
+export const Notes = {
+  /** Připnuté deníky: výchozí (příprava, rozcestník, ceník, slovník) + vlastní (vlajka world.rupPin). */
+  pinned() {
+    const out = [];
+    const add = (j, label) => {
+      if (j && !out.some((x) => x.j.id === j.id)) out.push({ j, label: label ?? j.name });
+    };
+    const role = (r) => game.journal.find((j) => j.getFlag(W, "rupRole") === r);
+    add(role("prep"), "Příprava sezení");
+    add(role("hub"), "Rozcestník PJ");
+    const cenik = game.journal.find((j) => j.pages.some((p) => p.name?.startsWith("Ceník")));
+    add(cenik);
+    add(game.journal.get(GLOSSARY), "Slovník");
+    for (const j of game.journal.filter((j) => j.getFlag(W, "rupPin")).sort((a, b) => a.name.localeCompare(b.name, "cs"))) add(j);
+    return out;
+  },
+
+  isPinned(j) {
+    return !!j?.getFlag(W, "rupPin");
+  },
+
+  async togglePin(j) {
+    if (!j) return;
+    if (this.isPinned(j)) await j.unsetFlag(W, "rupPin");
+    else await j.setFlag(W, "rupPin", true);
+  },
+
+  plain(html) {
+    const d = document.createElement("div");
+    d.innerHTML = html ?? "";
+    return (d.textContent ?? "").replace(/\s+/g, " ").trim();
+  },
+
+  /** Hledání v názvech deníků, stránek i v textu. Originál se přeskočí. */
+  search(q) {
+    q = String(q ?? "").trim().toLocaleLowerCase("cs");
+    if (q.length < 2) return [];
+    const out = [];
+    for (const j of game.journal) {
+      if (j.id === ORIGINAL) continue;
+      const jHit = j.name.toLocaleLowerCase("cs").includes(q);
+      for (const p of j.pages) {
+        const name = p.name ?? "";
+        const text = p.type === "text" ? this.plain(p.text?.content) : "";
+        const low = text.toLocaleLowerCase("cs");
+        const i = low.indexOf(q);
+        const nHit = name.toLocaleLowerCase("cs").includes(q);
+        if (!nHit && i < 0 && !jHit) continue;
+        const snip = i >= 0 ? `${i > 40 ? "…" : ""}${text.slice(Math.max(0, i - 40), i + q.length + 60)}…` : "";
+        out.push({ j, p, snip, score: (nHit ? 2 : 0) + (jHit ? 1 : 0) + (i >= 0 ? 1 : 0) });
+        if (out.length > 200) break;
+      }
+    }
+    return out.sort((a, b) => b.score - a.score).slice(0, 30);
+  },
+
+  async pageHtml(p) {
+    if (p.type === "image") return `<img class="rup-note-img" src="${esc(p.src)}" alt="${esc(p.name)}">${p.image?.caption ? `<p>${esc(p.image.caption)}</p>` : ""}`;
+    if (p.type === "text") {
+      return TE().enrichHTML(p.text?.content ?? "", { secrets: game.user.isGM, relativeTo: p, documents: true, links: true, rolls: true });
+    }
+    return `<p class="rup-hint">Tuhle stránku (${esc(p.type)}) jde otevřít jen v deníku.</p><button type="button" data-action="noteSheet" data-uuid="${p.uuid}"><i class="fa-solid fa-book-open"></i> Otevřít v deníku</button>`;
+  },
+
+  /** Obsah záložky Poznámky. state = {j, p, q} */
+  async render(state) {
+    const j = state.j ? game.journal.get(state.j) : null;
+    const p = j && state.p ? j.pages.get(state.p) : null;
+    const searchBox = `<div class="rup-note-search"><input type="text" name="noteQ" value="${esc(state.q ?? "")}" placeholder="Hledat v denících…" enterkeyhint="search"><button type="button" data-action="noteSearch"><i class="fa-solid fa-magnifying-glass"></i></button></div>`;
+    const crumbs = [`<a data-action="noteGo" data-j="" data-p="">Poznámky</a>`];
+    if (j) crumbs.push(`<a data-action="noteGo" data-j="${j.id}" data-p="">${esc(j.name)}</a>`);
+    if (p) crumbs.push(`<span>${esc(p.name)}</span>`);
+    const nav = `<div class="rup-note-crumbs">${crumbs.join(" › ")}</div>`;
+
+    // Výsledky hledání
+    if (state.q && !j) {
+      const res = this.search(state.q);
+      const list = res.length
+        ? res
+            .map(
+              (r) =>
+                `<a class="rup-note-item" data-action="noteGo" data-j="${r.j.id}" data-p="${r.p.id}"><b>${esc(r.p.name)}</b><small>${esc(r.j.name)}</small>${r.snip ? `<em>${esc(r.snip)}</em>` : ""}</a>`
+            )
+            .join("")
+        : `<p class="rup-hint">Nic nenalezeno.</p>`;
+      return `${searchBox}${nav}<div class="rup-note-list">${list}</div>`;
+    }
+
+    // Stránka
+    if (p) {
+      const pages = j.pages.contents.sort((a, b) => a.sort - b.sort);
+      const i = pages.findIndex((x) => x.id === p.id);
+      const prev = pages[i - 1];
+      const next = pages[i + 1];
+      const pager = `<div class="rup-note-pager">${prev ? `<button type="button" data-action="noteGo" data-j="${j.id}" data-p="${prev.id}"><i class="fa-solid fa-chevron-left"></i> ${esc(prev.name)}</button>` : "<span></span>"}${next ? `<button type="button" data-action="noteGo" data-j="${j.id}" data-p="${next.id}">${esc(next.name)} <i class="fa-solid fa-chevron-right"></i></button>` : "<span></span>"}</div>`;
+      return `${searchBox}${nav}<article class="rup-note-page">${await this.pageHtml(p)}</article>${pager}`;
+    }
+
+    // Deník – seznam stránek
+    if (j) {
+      const pages = j.pages.contents
+        .sort((a, b) => a.sort - b.sort)
+        .map(
+          (x) =>
+            `<a class="rup-note-item lvl${x.title?.level ?? 1}" data-action="noteGo" data-j="${j.id}" data-p="${x.id}"><b>${esc(x.name)}</b></a>`
+        )
+        .join("");
+      const pin = j.id === ORIGINAL ? "" : `<button type="button" data-action="notePin" data-j="${j.id}"><i class="fa-solid fa-thumbtack"></i> ${this.isPinned(j) ? "Odepnout" : "Připnout"}</button>`;
+      return `${searchBox}${nav}<div class="rup-buttons">${pin}<button type="button" data-action="noteSheet" data-uuid="${j.uuid}"><i class="fa-solid fa-book-open"></i> Otevřít deník</button></div><div class="rup-note-list">${pages || '<p class="rup-hint">Deník je prázdný.</p>'}</div>`;
+    }
+
+    // Úvod – připnuté + všechny složky
+    const pins = this.pinned()
+      .map((x) => `<a class="rup-note-item pin" data-action="noteGo" data-j="${x.j.id}" data-p=""><i class="fa-solid fa-thumbtack"></i> <b>${esc(x.label)}</b></a>`)
+      .join("");
+    const byFolder = new Map();
+    for (const jj of game.journal) {
+      if (jj.id === ORIGINAL) continue;
+      const f = jj.folder?.name ?? "Bez složky";
+      if (!byFolder.has(f)) byFolder.set(f, []);
+      byFolder.get(f).push(jj);
+    }
+    const folders = [...byFolder.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0], "cs"))
+      .map(
+        ([f, js]) =>
+          `<details class="rup-note-folder"><summary>${esc(f)} <small>(${js.length})</small></summary>${js
+            .sort((a, b) => a.name.localeCompare(b.name, "cs"))
+            .map((jj) => `<a class="rup-note-item" data-action="noteGo" data-j="${jj.id}" data-p=""><b>${esc(jj.name)}</b></a>`)
+            .join("")}</details>`
+      )
+      .join("");
+    return `${searchBox}<h3>Připnuté</h3><div class="rup-note-list">${pins || '<p class="rup-hint">Nic připnutého.</p>'}</div><h3>Všechny deníky</h3>${folders}`;
+  }
+};
+
+/* ------------------------------------------------------------------ */
+/* Režim pro telefon                                                    */
+/* ------------------------------------------------------------------ */
+
+export const Phone = {
+  /** Je tohle zařízení telefon? Nastavení „Režim pro telefon“: auto / on / off. */
+  active() {
+    let mode = "auto";
+    try {
+      mode = game.settings.get(MOD, "phoneMode");
+    } catch (e) {
+      /* nastavení ještě není */
+    }
+    if (mode === "on") return true;
+    if (mode === "off") return false;
+    const narrow = Math.min(window.screen?.width ?? 9999, window.innerWidth) <= 820;
+    const touch = window.matchMedia?.("(pointer: coarse)")?.matches;
+    return !!(narrow && touch);
+  },
+
+  /** Zapne telefonní vzhled: panel přes celou obrazovku, zbytek Foundry schovaný. */
+  apply(open) {
+    document.body.classList.add("rup-phone");
+    // Plovoucí věž: vrátí panel, když je schovaný (vidět jen bez otevřeného panelu, viz CSS).
+    if (!document.getElementById("rup-phone-fab")) {
+      const fab = document.createElement("a");
+      fab.id = "rup-phone-fab";
+      fab.innerHTML = '<i class="fa-solid fa-chess-rook"></i>';
+      fab.addEventListener("click", () => open?.());
+      document.body.append(fab);
+    }
+    // Mapa na telefonu jen žere baterii a data. Vypne se jen na tomhle zařízení (jednou, pak obnovit stránku).
+    try {
+      if (!game.settings.get("core", "noCanvas")) {
+        game.settings.set("core", "noCanvas", true).then(() => {
+          ui.notifications.info("Telefon: mapa se na tomhle zařízení vypíná, stránka se jednou obnoví.");
+          setTimeout(() => foundry.utils.debouncedReload?.() ?? window.location.reload(), 1500);
+        });
+        return false;
+      }
+    } catch (e) {
+      /* starší verze bez nastavení */
+    }
+    return true;
+  },
+};

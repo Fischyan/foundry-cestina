@@ -383,3 +383,93 @@
 .rup-themed .journal-page-content tr:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
 .rup-themed .journal-page-content a.content-link { background: rgba(255, 255, 255, 0.08); color: var(--rup-parchment); border-color: #3a2a2e; }
 .rup-themed .journal-page-content blockquote { border-left: 3px solid var(--rup-blood); background: rgba(0, 0, 0, 0.3); color: var(--rup-silver); }
+
+/* ---------- Poznámky (čtení deníků v panelu) ---------- */
+
+.rup-panel .rup-note-search { display: flex; gap: 6px; margin-bottom: 8px; }
+.rup-panel .rup-note-search input { flex: 1 1 auto; }
+.rup-panel .rup-note-search button { flex: 0 0 auto; width: 44px; }
+.rup-panel .rup-note-crumbs { font-size: 0.9em; color: var(--rup-text-dim); margin: 2px 0 8px; }
+.rup-panel .rup-note-list { display: flex; flex-direction: column; gap: 4px; }
+.rup-panel .rup-note-item {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border: 1px solid var(--rup-line);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  text-decoration: none;
+}
+.rup-panel .rup-note-item.pin { flex-direction: row; gap: 8px; align-items: center; border-color: rgba(184, 150, 90, 0.45); }
+.rup-panel .rup-note-item.lvl2 { margin-left: 14px; }
+.rup-panel .rup-note-item.lvl3 { margin-left: 28px; }
+.rup-panel .rup-note-item small { color: var(--rup-text-dim); }
+.rup-panel .rup-note-item em { font-size: 0.85em; color: var(--rup-text-dim); font-style: normal; }
+.rup-panel .rup-note-folder { margin: 4px 0; }
+.rup-panel .rup-note-folder summary { cursor: pointer; padding: 6px 2px; color: var(--rup-gold); }
+.rup-panel .rup-note-folder .rup-note-item { margin: 3px 0 3px 10px; }
+.rup-panel .rup-note-page { line-height: 1.5; color: var(--rup-text); }
+.rup-panel .rup-note-page img,
+.rup-panel .rup-note-img { max-width: 100%; height: auto; }
+.rup-panel .rup-note-page table { width: 100%; display: block; overflow-x: auto; }
+.rup-panel .rup-note-page section.secret {
+  border-left: 3px solid var(--rup-blood-hi);
+  padding-left: 8px;
+  background: rgba(142, 27, 34, 0.15);
+}
+.rup-panel .rup-note-pager { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.rup-panel .rup-note-pager button { max-width: 48%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rup-panel .rup-phone-only { display: none; }
+
+/* ---------- Telefon: panel přes celou obrazovku ---------- */
+
+body.rup-phone #rup-pj-panel {
+  position: fixed !important;
+  inset: 0 !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0;
+  transform: none !important;
+}
+body.rup-phone #rup-pj-panel .window-header { padding-top: env(safe-area-inset-top); }
+body.rup-phone #rup-pj-panel .window-resize-handle,
+body.rup-phone #rup-pj-panel .window-header [data-action="close"] { display: none; }
+body.rup-phone .rup-panel .rup-phone-only { display: inline-block; margin-left: 0; }
+body.rup-phone .rup-panel .rup-nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+body.rup-phone .rup-panel .rup-tab { white-space: nowrap; padding: 10px 12px; }
+body.rup-phone .rup-panel .rup-body { padding: 10px 10px calc(24px + env(safe-area-inset-bottom)); font-size: 16px; }
+body.rup-phone .rup-panel button { min-height: 44px; }
+body.rup-phone .rup-panel input[type="text"],
+body.rup-phone .rup-panel input[type="number"],
+body.rup-phone .rup-panel select { min-height: 40px; font-size: 16px; }
+body.rup-phone .rup-panel .rup-hero { flex-direction: column; align-items: stretch; }
+body.rup-phone .rup-panel .rup-tiles { grid-template-columns: repeat(3, 1fr) !important; }
+body.rup-phone .rup-panel .rup-party { grid-template-columns: 1fr !important; }
+
+#rup-phone-fab { display: none; }
+body.rup-phone:not(:has(#rup-pj-panel)) #rup-phone-fab {
+  display: flex;
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #fff;
+  background: linear-gradient(180deg, var(--rup-blood-hi), var(--rup-blood));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  z-index: 10000;
+}

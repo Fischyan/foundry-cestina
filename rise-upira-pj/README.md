@@ -2,6 +2,12 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.5.0
+
+- **Poznámky:** nová záložka. Čtení deníků přímo v panelu: připnuté (příprava sezení, rozcestník, ceník, slovník a cokoli připnutého), všechny deníky po složkách, hledání v textu, listování stránkami. Odkazy v textu se otevřou rovnou v panelu.
+- **Telefon:** když se PJ (i pomocný PJ) přihlásí z telefonu, panel se otevře přes celou obrazovku s velkými tlačítky a mapa se na tom zařízení vypne (šetří baterii). Šipka v liště panel schová, kulatá věž vpravo dole ho vrátí. Nastavení klienta „Režim pro telefon“ (automaticky / vždy / vypnuto).
+- Automatické věci (nový den, výroba hráčů) dál běží na počítači PJ, telefon je jen dálkové ovládání.
+
 ## Novinky 1.4.0
 
 - **Svitky kouzel:** recepty v kategorii Písař (kaligrafické potřeby). Postava vybere kouzlo, které zná, a vznikne hotový svitek (trik, 1., 2. a 3. úroveň). Svitky 2. a 3. úrovně potřebují delerijní inkoust.
