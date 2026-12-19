@@ -298,7 +298,8 @@ export const Bundle = {
       await Ledger.render(bk.ledger);
     }
     if (bk.session) await Session.set(bk.session);
-    for (const a of bk.actors ?? []) {
+    // Pozpátku: když balíček změnil stejnou postavu víckrát, platí nejstarší záloha.
+    for (const a of (bk.actors ?? []).slice().reverse()) {
       const actor = game.actors.get(a.id);
       if (!actor) continue;
       if (a.currency) await actor.update({ "system.currency": a.currency });
