@@ -2,6 +2,13 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.4.0
+
+- **Svitky kouzel:** recepty v kategorii Písař (kaligrafické potřeby). Postava vybere kouzlo, které zná, a vznikne hotový svitek (trik, 1., 2. a 3. úroveň). Svitky 2. a 3. úrovně potřebují delerijní inkoust.
+- **Nové recepty:** delerijní inkoust, padělaná pečeť čistoty, pohřební kadidlo, kožešinová přikrývka, těžké kožené rukavice.
+- **Sběr ze zaměřené nestvůry:** v záložce Výroba stačí zaměřit tělo. Druh, SO a suroviny se poznají samy, z jednoho těla jde sbírat jen jednou. Nově i nemrtví (hrobový prach) a zvířata (kůže a maso).
+- Seznam sběru jde přepsat vlajkou `world.harvest` na deníku receptů (stejně jako `world.recipes`).
+
 ## Novinky 1.3.0
 
 - **Přehled (dashboard):** jedno místo pro celé sezení. Datum, denní doba, počasí a kraj s násobkem cen, velká tlačítka (čas, počasí, jídlo a voda, Opar, výroba, panství, GM Screen), stav družiny (životy, únava, kontaminace, peníze, jídlo a voda), fronty jako hodiny, známé frakce a scény. Otevře se sám po načtení hry (lze vypnout).

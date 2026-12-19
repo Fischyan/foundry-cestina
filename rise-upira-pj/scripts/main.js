@@ -423,13 +423,44 @@ const Crafting = {
 ${html}`
     );
   },
+  /** Kouzla postavy, ze kterých jde napsat svitek dané úrovně. */
+  scrollSpells(actor, r) {
+    if (r?.scroll == null) return [];
+    return actor.items
+      .filter((i) => i.type === "spell" && Number(i.system.level) === Number(r.scroll))
+      .sort((a, b) => a.name.localeCompare(b.name, "cs"));
+  },
   status(actor, r) {
     const parts = (r.parts ?? []).map((p) => ({ ...p, have: itemQty(actor, p.name) }));
     const money = purseGp(actor);
-    const ok = parts.every((p) => p.have >= p.qty) && money >= (r.gold || 0);
-    return { parts, money, ok };
+    const spells = this.scrollSpells(actor, r);
+    const ok =
+      parts.every((p) => p.have >= p.qty) && money >= (r.gold || 0) && (r.scroll == null || spells.length > 0);
+    return { parts, money, ok, spells };
   },
-  async resultData(r) {
+  /** HTML výběru kouzla pro svitek (prázdné, když recept není svitek). */
+  spellSelect(actor, r, spellId) {
+    if (r?.scroll == null) return "";
+    const spells = this.scrollSpells(actor, r);
+    if (!spells.length)
+      return `<p class="rup-warn">Postava nezná žádné kouzlo ${r.scroll ? `${r.scroll}. úrovně` : "typu trik"}.</p>`;
+    const opts = spells
+      .map((sp) => `<option value="${sp.id}" ${sp.id === spellId ? "selected" : ""}>${esc(sp.name)}</option>`)
+      .join("");
+    return `<div class="rup-form"><label>Kouzlo na svitek <select name="craftSpell">${opts}</select></label></div>`;
+  },
+  async resultData(r, actor = null, opts = {}) {
+    if (r.scroll != null) {
+      const spell = actor?.items.get(opts.spellId) ?? this.scrollSpells(actor, r)[0];
+      if (!spell) return null;
+      const scroll = await CONFIG.Item.documentClass.createScrollFromSpell(spell, {}, { dialog: false });
+      const data = scroll?.toObject?.() ?? scroll;
+      if (!data) return null;
+      delete data._id;
+      data.system.quantity = 1;
+      foundry.utils.setProperty(data, "flags.world.rupCrafted", { recipe: r.id, by: null, at: gameDate() });
+      return data;
+    }
     if (!r.result) return null;
     let src = null;
     if (r.result.world) src = game.items.getName(r.result.world);
@@ -469,26 +500,27 @@ ${html}`
     return roll?.total ?? null;
   },
   /** Hod dělá ten, kdo vyrábí (hráč nebo PJ). Výsledek pak zpracuje PJ (u hráče přes socket). */
-  async craft(actor, r) {
+  async craft(actor, r, opts = {}) {
     const s = this.status(actor, r);
     if (!s.ok) {
-      ui.notifications.warn("Chybí suroviny nebo peníze.");
+      ui.notifications.warn(r.scroll != null && !s.spells.length ? "Postava nezná vhodné kouzlo." : "Chybí suroviny nebo peníze.");
       return;
     }
+    if (r.scroll != null && !opts.spellId) opts.spellId = s.spells[0]?.id;
     const total = await this.roll(actor, r);
     if (total == null) {
       ui.notifications.warn("Hod se nepovedl vyhodnotit (zrušeno?).");
       return;
     }
-    if (game.user.isGM) return this.apply(actor, r, total);
+    if (game.user.isGM) return this.apply(actor, r, total, opts);
     if (!game.users.activeGM) {
       ui.notifications.warn("Výrobu dokončí PJ – teď není připojený. Hod je v chatu.");
       return;
     }
-    game.socket.emit(SOCKET, { type: "craft", actorId: actor.id, recipeId: r.id, total, userId: game.user.id });
+    game.socket.emit(SOCKET, { type: "craft", actorId: actor.id, recipeId: r.id, total, userId: game.user.id, spellId: opts.spellId ?? null });
     ui.notifications.info("Hotovo, PJ zpracovává výsledek…");
   },
-  async apply(actor, r, total) {
+  async apply(actor, r, total, opts = {}) {
     const success = total >= r.dc;
     const badFail = !success && total <= r.dc - 5;
     let lines = [];
@@ -501,7 +533,7 @@ ${html}`
       }
       for (const p of r.parts ?? []) await consumeItem(actor, p.name, p.qty);
       if (r.gold) await changeMoney(actor, -r.gold);
-      const data = await this.resultData(r);
+      const data = await this.resultData(r, actor, opts);
       if (data) {
         data.flags.world.rupCrafted.by = actor.name;
         const q = data.system.quantity || 1;
@@ -544,19 +576,61 @@ ${html}`
 /* Suroviny z nestvůr                                                   */
 /* ------------------------------------------------------------------ */
 
-const HARVEST = [
+const DEFAULT_HARVEST = [
   { id: "opar", name: "Oparové nestvůry (schránka, mátoha, kolos)", skill: "med", parts: [{ name: "Oparový výtažek", qty: "1d2" }] },
   { id: "vyvrhel", name: "Delerijní vyvrhel", skill: "sur", parts: [{ name: "Zkřivená chitinová šupina", qty: "1d3" }, { name: "Zrnko delerium", qty: "1d2-1" }] },
   { id: "krysan", name: "Krysán", skill: "nat", parts: [{ name: "Jedová žláza krysána", qty: "1" }] },
   { id: "upir", name: "Upír nebo hnusokrevný", skill: "rel", parts: [{ name: "Upíří popel", qty: "1" }] },
-  { id: "zvire", name: "Zkřivené zvíře", skill: "sur", parts: [{ name: "Zkřivená chitinová šupina", qty: "1" }] }
+  { id: "zvire", name: "Zkřivené zvíře", skill: "sur", parts: [{ name: "Zkřivená chitinová šupina", qty: "1" }] },
+  { id: "nemrtvy", name: "Kostlivec, zombie, ghúl (nemrtví)", skill: "rel", parts: [{ name: "Hrobový prach", qty: "1d2" }] },
+  { id: "lov", name: "Zvíře (vlk, kanec, jelen…)", skill: "sur", parts: [{ name: "Zvířecí kůže", qty: "1" }, { name: "Zásoby (1 den)", qty: "1d4" }] }
 ];
+
+/** Seznam sběru: svět ho může přepsat vlajkou world.harvest na deníku receptů. */
+function harvestList() {
+  const custom = findJournal("recipes")?.getFlag(W, "harvest");
+  return Array.isArray(custom) && custom.length ? custom : DEFAULT_HARVEST;
+}
 
 const Harvest = {
   dc(cr) {
     return cr <= 2 ? 12 : cr <= 6 ? 15 : 18;
   },
-  async run(actor, h, cr) {
+  /** Podle druhu a jména bytosti vybere, co se z ní dá získat. */
+  guess(actor) {
+    if (!actor) return null;
+    const name = `${actor.name} ${actor.prototypeToken?.name ?? ""}`.toLowerCase();
+    const type = String(actor.system.details?.type?.value ?? "").toLowerCase();
+    const list = harvestList();
+    const by = (id) => list.find((h) => h.id === id) ?? null;
+    if (/krys|rat\b|ratling/.test(name)) return by("krysan");
+    if (/up[ií]r|vampir|hnusokrev|spawn/.test(name)) return by("upir");
+    if (/opar|haze|husk|m[aá]toha|schr[aá]nka|kolos/.test(name)) return by("opar");
+    if (/vyvrhel|delerium|deleri/.test(name)) return by("vyvrhel");
+    if (type === "undead") return by("nemrtvy");
+    if (type === "beast") return by("lov");
+    if (type === "aberration" || type === "ooze") return by("vyvrhel");
+    if (type === "monstrosity") return by("zvire");
+    return null;
+  },
+  /** Cílová (targetovaná) nebo vybraná cizí bytost na scéně. */
+  targetToken() {
+    const t = [...game.user.targets][0];
+    if (t) return t.document;
+    const c = canvas.tokens?.controlled?.find((x) => !x.actor?.hasPlayerOwner);
+    return c?.document ?? null;
+  },
+  async fromToken(actor, tokenDoc) {
+    const target = tokenDoc?.actor;
+    if (!target) return ui.notifications.warn("Zaměř (target) nebo vyber tělo nestvůry na scéně.");
+    if (tokenDoc.getFlag(W, "rupHarvested")) return ui.notifications.warn(`Z ${tokenDoc.name} už se suroviny sebraly.`);
+    const h = this.guess(target);
+    if (!h) return ui.notifications.warn(`Z ${tokenDoc.name} se nedá nic použitelného získat (nebo vyber druh ručně).`);
+    const cr = Number(target.system.details?.cr) || 0;
+    const ok = await this.run(actor, h, cr, tokenDoc.name);
+    if (ok !== null) await tokenDoc.setFlag(W, "rupHarvested", true);
+  },
+  async run(actor, h, cr, from = null) {
     const dc = this.dc(cr);
     let rolls;
     try {
@@ -566,7 +640,7 @@ const Harvest = {
     }
     const roll = Array.isArray(rolls) ? rolls[0] : rolls;
     const total = roll?.total;
-    if (total == null) return;
+    if (total == null) return null;
     const lines = [];
     if (total >= dc) {
       const pack = game.packs.get("world.zbozi-rise-upira");
@@ -595,11 +669,12 @@ const Harvest = {
       content: card({
         kind: total >= dc ? "harvest" : "fail",
         icon: "fa-skull",
-        title: `Sběr surovin: ${esc(h.name)}`,
+        title: `Sběr surovin: ${esc(from ?? h.name)}`,
         sub: `Hod ${total} proti SO ${dc} – ${total >= dc ? "úspěch" : "neúspěch"}`,
         body: lines.length ? `<p>Získáno: ${lines.join(", ")}.</p>` : total >= dc ? "<p>Tentokrát nic použitelného.</p>" : "<p>Suroviny se znehodnotily.</p>"
       })
     });
+    return total >= dc;
   }
 };
 
@@ -611,6 +686,7 @@ class CraftApp extends ApplicationV2 {
   static instance;
   actorId = null;
   recipeId = null;
+  spellId = null;
 
   static DEFAULT_OPTIONS = {
     id: "rup-craft",
@@ -656,6 +732,7 @@ class CraftApp extends ApplicationV2 {
 <p><strong>Hod:</strong> ${esc(Crafting.checkLabel(r))}, SO ${r.dc} · <strong>Doba:</strong> ${esc(r.time)}</p>
 ${r.requires ? `<p><strong>Podmínka:</strong> ${esc(r.requires)}</p>` : ""}
 <ul class="rup-parts">${gold}${parts || (gold ? "" : "<li>Bez surovin.</li>")}</ul>
+${Crafting.spellSelect(actor, r, this.spellId)}
 ${r.risk ? `<p class="rup-warn"><i class="fa-solid fa-biohazard"></i> ${esc(r.risk.text)} (SO ${r.risk.dc})</p>` : ""}
 ${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}
 </div>
@@ -678,15 +755,21 @@ ${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}
     });
     el.querySelector('select[name="craftRecipe"]')?.addEventListener("change", (ev) => {
       this.recipeId = ev.target.value;
+      this.spellId = null;
       this.render();
     });
+    const sp = el.querySelector('select[name="craftSpell"]');
+    if (sp) {
+      this.spellId = sp.value;
+      sp.addEventListener("change", (ev) => (this.spellId = ev.target.value));
+    }
   }
 
   static async #onCraft() {
     const actor = game.actors.get(this.actorId);
     const r = Crafting.recipes().find((x) => x.id === this.recipeId);
     if (!actor || !r) return;
-    await Crafting.craft(actor, r);
+    await Crafting.craft(actor, r, { spellId: this.spellId });
     this.render();
   }
   static #onRecipes() {
@@ -1018,6 +1101,7 @@ class PJPanel extends ApplicationV2 {
   tab = "overview";
   craftActor = null;
   craftRecipe = null;
+  craftSpell = null;
   showHidden = false;
 
   static DEFAULT_OPTIONS = {
@@ -1053,6 +1137,7 @@ class PJPanel extends ApplicationV2 {
       openCraft: () => CraftApp.open(),
       openRealm: () => game.modules.get("rise-upira-panstvi")?.api?.open?.(),
       harvest: PJPanel.#onHarvest,
+      harvestToken: PJPanel.#onHarvestToken,
       bundleCheck: PJPanel.#onBundleCheck,
       bundleApply: PJPanel.#onBundleApply,
       bundleUndo: PJPanel.#onBundleUndo,
@@ -1393,6 +1478,7 @@ ${game.modules.get("gm-screen")?.active ? `<button type="button" data-action="gm
 <p><strong>Hod:</strong> ${esc(Crafting.checkLabel(r))}, SO ${r.dc} · <strong>Doba:</strong> ${esc(r.time)}</p>
 ${r.requires ? `<p><strong>Podmínka:</strong> ${esc(r.requires)}</p>` : ""}
 <ul class="rup-parts">${gold}${parts || (gold ? "" : "<li>Bez surovin.</li>")}</ul>
+${Crafting.spellSelect(actor, r, this.craftSpell)}
 ${r.risk ? `<p class="rup-warn"><i class="fa-solid fa-biohazard"></i> ${esc(r.risk.text)} (SO ${r.risk.dc})</p>` : ""}
 ${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}
 </div>
@@ -1400,8 +1486,10 @@ ${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}
 ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><i class="fa-solid fa-book"></i> Recepty pro hráče</button>` : ""}</div>
 <p class="rup-hint">Úspěch: spotřebuje suroviny a peníze, předmět dá postavě a výdaj zapíše do pokladny. Neúspěch: ztráta poloviny peněz, o 5 a víc i surovin. Hráči mají vlastní okno Výroba (kladivo na levé liště).</p>
 <h3>Sběr surovin z nestvůr</h3>
+<div class="rup-buttons"><button type="button" data-action="harvestToken"><i class="fa-solid fa-crosshairs"></i> Sběr ze zaměřené nestvůry (hází vybraná postava)</button></div>
+<p class="rup-hint">Zaměř tělo nestvůry (T nebo pravé tlačítko → cíl). Druh, SO a suroviny se poznají samy a z jednoho těla jde sbírat jen jednou. Ruční výběr níže je pro výjimky.</p>
 <div class="rup-form rup-grid">
-<label>Nestvůra <select name="harvest">${HARVEST.map((h) => `<option value="${h.id}">${esc(h.name)}</option>`).join("")}</select></label>
+<label>Nestvůra <select name="harvest">${harvestList().map((h) => `<option value="${h.id}">${esc(h.name)}</option>`).join("")}</select></label>
 <label>Nebezpečnost (ND) <select name="harvestCr"><option value="1">0–2 (SO 12)</option><option value="4">3–6 (SO 15)</option><option value="8">7 a víc (SO 18)</option></select></label>
 </div>
 <div class="rup-buttons"><button type="button" data-action="harvest"><i class="fa-solid fa-skull"></i> Sběr (hází vybraná postava)</button></div>
@@ -1417,8 +1505,14 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
     });
     el.querySelector('select[name="craftRecipe"]')?.addEventListener("change", (ev) => {
       this.craftRecipe = ev.target.value;
+      this.craftSpell = null;
       this.render();
     });
+    const sp = el.querySelector('select[name="craftSpell"]');
+    if (sp) {
+      this.craftSpell = sp.value;
+      sp.addEventListener("change", (ev) => (this.craftSpell = ev.target.value));
+    }
     for (const sel of el.querySelectorAll("select[data-front-tempo]"))
       sel.addEventListener("change", async (ev) => {
         await Fronts.setTempo(sel.dataset.frontTempo, ev.target.value);
@@ -1557,9 +1651,15 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
   }
   static async #onHarvest() {
     const actor = game.actors.get(this.craftActor);
-    const h = HARVEST.find((x) => x.id === this.val("harvest"));
+    const h = harvestList().find((x) => x.id === this.val("harvest"));
     if (!actor || !h) return;
     await Harvest.run(actor, h, Number(this.val("harvestCr")) || 1);
+    this.render();
+  }
+  static async #onHarvestToken() {
+    const actor = game.actors.get(this.craftActor);
+    if (!actor) return;
+    await Harvest.fromToken(actor, Harvest.targetToken());
     this.render();
   }
   static bundleText() {
@@ -1613,7 +1713,7 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
     const actor = game.actors.get(this.craftActor);
     const r = Crafting.recipes().find((x) => x.id === this.craftRecipe);
     if (!actor || !r) return;
-    await Crafting.craft(actor, r);
+    await Crafting.craft(actor, r, { spellId: this.craftSpell });
     this.render();
   }
 }
@@ -1747,7 +1847,7 @@ Hooks.once("ready", async () => {
       const r = Crafting.recipes().find((x) => x.id === msg.recipeId);
       const user = game.users.get(msg.userId);
       if (!actor || !r || !user || !actor.testUserPermission(user, "OWNER")) return;
-      await Crafting.apply(actor, r, Number(msg.total));
+      await Crafting.apply(actor, r, Number(msg.total), { spellId: msg.spellId ?? null });
     }
   });
   if (!game.user.isGM || !game.users.activeGM?.isSelf) return;

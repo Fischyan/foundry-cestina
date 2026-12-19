@@ -1,6 +1,7 @@
 // Výchozí recepty. Svět je může přepsat vlajkou world.recipes na deníku s rolí "recipes".
 // check: {tool:"herb"} nebo {skill:"arc"}; parts: suroviny podle názvu předmětu v inventáři;
 // result: {pack, name} = zdrojový předmět, czName = český název vytvořeného předmětu.
+// scroll: úroveň kouzla = svitek z kouzla, které si postava vybere (dnd5e createScrollFromSpell).
 // Vzácné předměty z delerium: vstupy (peníze + delerium) ≈ polovina knižní ceny výrobku.
 // risk: SO záchrany na Odolnost proti kontaminaci při práci s nestabilním deleriem.
 
@@ -120,6 +121,73 @@ export const DEFAULT_RECIPES = [
     parts: [{ name: "Zkřivená chitinová šupina", qty: 4 }],
     result: { pack: "world.zbozi-rise-upira", name: "Chitinové pláty", czName: "Chitinové pláty", qty: 1 },
     note: "Střední zbroj, OČ 14 + Obr (max 2), bez nevýhody na Nenápadnost. Odolnost proti kontaminaci z dotyku delerium."
+  },
+
+  {
+    id: "pohrebni-kadidlo", cat: "Z nestvůr", name: "Pohřební kadidlo",
+    check: { skill: "rel" }, dc: 13, gold: 5, days: 1, time: "1 den (modlitba za mrtvé)",
+    parts: [{ name: "Kadidlo (svazek)", qty: 1 }, { name: "Hrobový prach", qty: 2 }],
+    result: { pack: "world.zbozi-rise-upira", name: "Pohřební kadidlo", czName: "Pohřební kadidlo", qty: 1 },
+    note: "1 hodinu kruh 3 m, slabí nemrtví (ND 1 a nižší) do něj vstoupí jen po záchraně na Moudrost SO 12. Hrobový prach je ze sběru u kostlivců a zombií."
+  },
+  {
+    id: "kozesinova-prikryvka", cat: "Z nestvůr", name: "Kožešinová přikrývka",
+    check: { skill: "sur" }, dc: 12, gold: 0.5, days: 1, time: "1 den",
+    parts: [{ name: "Zvířecí kůže", qty: 2 }],
+    result: { pack: "world.zbozi-rise-upira", name: "Kožešinová přikrývka", czName: "Kožešinová přikrývka", qty: 1 },
+    note: "Kůže ze sběru u zvířat. Kdo pod ní spí venku, má výhodu na záchrany proti mrazu."
+  },
+  {
+    id: "kozene-rukavice", cat: "Z nestvůr", name: "Těžké kožené rukavice",
+    check: { tool: "leatherworker" }, dc: 10, gold: 0.5, days: 1, time: "1 den",
+    parts: [{ name: "Zvířecí kůže", qty: 1 }],
+    result: { pack: "world.zbozi-rise-upira", name: "Těžké kožené rukavice", czName: "Těžké kožené rukavice", qty: 1 },
+    note: "Chrání před dotykem delerium. Bez koženických nástrojů jde i hod Obratností."
+  },
+
+  // --- Písař (kaligrafické potřeby) ---
+  {
+    id: "delerijni-inkoust", cat: "Písař", name: "Delerijní inkoust",
+    check: { tool: "calligrapher" }, dc: 13, gold: 5, days: 1, time: "1 den",
+    parts: [{ name: "Zrnko delerium", qty: 1 }],
+    risk: { dc: 10, text: "Drcení zrnka: záchrana na Odolnost, jinak stupeň kontaminace." },
+    result: { pack: "world.zbozi-rise-upira", name: "Delerijní inkoust", czName: "Delerijní inkoust", qty: 1 },
+    note: "Nutný na svitky kouzel 2. a 3. úrovně. Ametystová akademie ho vykoupí za 15 zl."
+  },
+  {
+    id: "padelana-pecet", cat: "Písař", name: "Padělaná pečeť čistoty",
+    check: { tool: "calligrapher" }, dc: 12, gold: 1, days: 1, time: "1 den",
+    parts: [{ name: "Svíce desátku", qty: 1 }],
+    result: { pack: "world.zbozi-rise-upira", name: "Padělaná pečeť čistoty", czName: "Padělaná pečeť čistoty", qty: 1 },
+    note: "Vosk ze svíce, opsaný verš. Nemá žádný účinek. Kněz nebo sestra Inkvizice ji pozná (Vhled SO 15) a padělání je hřích, za který se platí krví."
+  },
+  {
+    id: "svitek-trik", cat: "Písař", name: "Svitek kouzla – trik",
+    check: { tool: "calligrapher" }, dc: 10, gold: 15, days: 1, time: "1 den",
+    parts: [], scroll: 0,
+    requires: "Kouzlo musí postava znát a mít připravené.",
+    note: "Vybereš trik, který postava zná. Svitek pak sešle kdokoli, kdo umí kouzlit."
+  },
+  {
+    id: "svitek-1", cat: "Písař", name: "Svitek kouzla – 1. úroveň",
+    check: { tool: "calligrapher" }, dc: 12, gold: 25, days: 1, time: "1 den",
+    parts: [], scroll: 1,
+    requires: "Kouzlo musí postava znát a mít připravené.",
+    note: "Vybereš kouzlo 1. úrovně, které postava zná."
+  },
+  {
+    id: "svitek-2", cat: "Písař", name: "Svitek kouzla – 2. úroveň",
+    check: { tool: "calligrapher" }, dc: 14, gold: 100, days: 3, time: "3 dny",
+    parts: [{ name: "Delerijní inkoust", qty: 1 }], scroll: 2,
+    requires: "Kouzlo musí postava znát a mít připravené.",
+    note: "Opar v inkoustu drží silnější magii."
+  },
+  {
+    id: "svitek-3", cat: "Písař", name: "Svitek kouzla – 3. úroveň",
+    check: { tool: "calligrapher" }, dc: 15, gold: 150, days: 5, time: "5 dní",
+    parts: [{ name: "Delerijní inkoust", qty: 1 }], scroll: 3,
+    requires: "Kouzlo musí postava znát a mít připravené.",
+    note: "Opar v inkoustu drží silnější magii."
   },
 
   // --- Magické předměty (obecně, PJ vybere předmět) ---
