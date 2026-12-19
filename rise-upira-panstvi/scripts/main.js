@@ -1,102 +1,13 @@
 // Říše upíra – Základna družiny (Foundry v14, dnd5e 6.x)
 // Společná základna družiny: stavby, příkazy, týdenní tahy, události, pokladna a sklad.
 // Data: world setting "rise-upira-panstvi.state". Změny dělá jen aktivní PJ; hráči posílají žádosti přes socket.
-import { RANKS, FACILITIES, EVENTS, KRAJE_FALLBACK, MORALE } from "./data.js";
+import { RANKS, FACILITIES, EVENTS, MORALE } from "./data.js";
+import { MOD, SOCKET, Who, warn, esc, num, daySeconds, period, gameDate, partyActors, roll, purseCp, changeMoney, kraje, GMNotes } from "./util.js";
+import { Realm, RealmViews } from "./realm.js";
 
-const MOD = "rise-upira-panstvi";
-const SOCKET = `module.${MOD}`;
 const { ApplicationV2 } = foundry.applications.api;
 
-/* ------------------------------------------------------------------ */
-/* Pomocné funkce                                                       */
-/* ------------------------------------------------------------------ */
-
-const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
-const num = (n, d = 2) => {
-  const v = Math.round(Number(n || 0) * 10 ** d) / 10 ** d;
-  return v.toLocaleString("cs-CZ", { maximumFractionDigits: d });
-};
 const FAC = Object.fromEntries(FACILITIES.map((f) => [f.id, f]));
-
-function daySeconds() {
-  const d = game.time.calendar?.days ?? {};
-  return (d.hoursPerDay ?? 24) * (d.minutesPerHour ?? 60) * (d.secondsPerMinute ?? 60);
-}
-const period = () => (Number(game.settings.get(MOD, "turnDays")) || 7) * daySeconds();
-
-function gameDate(t = game.time.worldTime) {
-  try {
-    const c = game.time.calendar.timeToComponents(t);
-    return `${c.dayOfMonth + 1}. ${c.month + 1}. ${c.year}`;
-  } catch (e) {
-    return String(t);
-  }
-}
-
-function partyActors() {
-  return game.actors
-    .filter((a) => a.type === "character" && a.hasPlayerOwner)
-    .sort((a, b) => a.name.localeCompare(b.name, "cs"));
-}
-
-async function roll(formula) {
-  const r = await new Roll(String(formula)).evaluate();
-  return r.total;
-}
-
-/* --- Peníze (stejně jako PJ panel) --- */
-
-const RATE = { pp: 1000, gp: 100, ep: 50, sp: 10, cp: 1 };
-function purseCp(actor) {
-  const c = actor.system.currency ?? {};
-  return Object.entries(RATE).reduce((s, [k, r]) => s + (Number(c[k]) || 0) * r, 0);
-}
-async function changeMoney(actor, gp) {
-  const delta = Math.round(gp * 100);
-  if (!delta) return true;
-  const c = foundry.utils.deepClone(actor.system.currency ?? {});
-  for (const k of Object.keys(RATE)) c[k] = Number(c[k]) || 0;
-  if (delta > 0) {
-    c.gp += Math.floor(delta / 100);
-    c.sp += Math.floor((delta % 100) / 10);
-    c.cp += delta % 10;
-  } else {
-    const need = -delta;
-    const total = purseCp(actor);
-    if (total < need) return false;
-    const loose = c.gp * 100 + c.ep * 50 + c.sp * 10 + c.cp;
-    let rest;
-    if (loose >= need) rest = loose - need;
-    else {
-      rest = total - need;
-      c.pp = 0;
-    }
-    c.gp = Math.floor(rest / 100);
-    c.ep = 0;
-    c.sp = Math.floor((rest % 100) / 10);
-    c.cp = rest % 10;
-  }
-  await actor.update({ "system.currency": c });
-  return true;
-}
-
-/* --- Kraje z hlavní mapy (regiony s vlajkou world.rupKraj) --- */
-
-function kraje() {
-  const out = foundry.utils.deepClone(KRAJE_FALLBACK);
-  for (const sc of game.scenes) {
-    for (const r of sc.regions ?? []) {
-      const kod = r.getFlag("world", "rupKraj");
-      const info = r.getFlag("world", "rupInfo");
-      if (!kod) continue;
-      out[kod] = {
-        nazev: info?.nazev ?? out[kod]?.nazev ?? kod,
-        nasobek: Number(info?.nasobek) || out[kod]?.nasobek || 1
-      };
-    }
-  }
-  return out;
-}
 
 /* ------------------------------------------------------------------ */
 /* Základna – stav a pravidla                                           */
@@ -155,7 +66,7 @@ const Base = {
 
   async found({ name, kraj, place }) {
     const st = this.state();
-    if (st.base) return ui.notifications.warn("Základna už existuje.");
+    if (st.base) return warn("Základna už existuje.");
     const store = await this.ensureStore(name);
     st.base = {
       name: name || "Základna družiny",
@@ -198,10 +109,10 @@ const Base = {
     const f = FAC[type];
     if (!st.base || !f) return;
     const rank = this.rank(st.base);
-    if (f.rank > rank.rank) return ui.notifications.warn(`${f.name}: základna musí být aspoň ${RANKS[f.rank - 1].name}.`);
-    if ((st.facilities ?? []).length >= rank.slots) return ui.notifications.warn("Základna nemá volné místo pro další stavbu.");
+    if (f.rank > rank.rank) return warn(`${f.name}: základna musí být aspoň ${RANKS[f.rank - 1].name}.`);
+    if ((st.facilities ?? []).length >= rank.slots) return warn("Základna nemá volné místo pro další stavbu.");
     const cost = this.buildCost(st, type);
-    if (st.base.treasury < cost) return ui.notifications.warn(`Na stavbu chybí peníze (${num(cost)} zl).`);
+    if (st.base.treasury < cost) return warn(`Na stavbu chybí peníze (${num(cost)} zl).`);
     st.base.treasury = Math.round((st.base.treasury - cost) * 100) / 100;
     st.facilities.push({
       id: foundry.utils.randomID(),
@@ -244,7 +155,7 @@ const Base = {
     const user = game.users.get(userId) ?? game.user;
     gp = Math.round(Number(gp) * 100) / 100;
     if (!st.base || !actor || !(gp > 0) || !actor.testUserPermission(user, "OWNER")) return;
-    if (!(await changeMoney(actor, -gp))) return ui.notifications.warn(`${actor.name} nemá ${num(gp)} zl.`);
+    if (!(await changeMoney(actor, -gp))) return warn(`${actor.name} nemá ${num(gp)} zl.`);
     st.base.treasury = Math.round((st.base.treasury + gp) * 100) / 100;
     this.log(st, `${actor.name} vložil(a) do pokladny základny ${num(gp)} zl.`);
     await this.save(st);
@@ -256,7 +167,7 @@ const Base = {
     const user = game.users.get(userId) ?? game.user;
     gp = Math.round(Number(gp) * 100) / 100;
     if (!st.base || !actor || !(gp > 0) || !actor.testUserPermission(user, "OWNER")) return;
-    if (st.base.treasury < gp) return ui.notifications.warn("V pokladně základny tolik není.");
+    if (st.base.treasury < gp) return warn("V pokladně základny tolik není.");
     st.base.treasury = Math.round((st.base.treasury - gp) * 100) / 100;
     await changeMoney(actor, gp);
     this.log(st, `${actor.name} vybral(a) z pokladny základny ${num(gp)} zl.`);
@@ -272,8 +183,9 @@ const Base = {
     if (patch.morale) b.morale = Math.max(0, Math.min(5, b.morale + Number(patch.morale)));
     for (const k of ["name", "place", "kraj"]) if (patch[k] !== undefined) b[k] = patch[k];
     if (patch.rankOverride !== undefined) b.rankOverride = Number(patch.rankOverride) || 0;
-    if (patch.note) this.log(st, patch.note, !!patch.gm);
+    if (patch.note && !patch.gm) this.log(st, patch.note);
     await this.save(st);
+    if (patch.note && patch.gm) await GMNotes.add(patch.note);
     if (patch.name || patch.place || patch.kraj) await Journal.update();
   },
 
@@ -474,8 +386,8 @@ const Base = {
     const head = `${esc(b.name)} – týden ${b.turnNo} (${gameDate(now)})`;
     const summary = pub.length ? pub : ["Klidný týden, všechno běží."];
     this.log(st, `<strong>Týden ${b.turnNo}:</strong> ${summary.join(" ")}`);
-    if (gm.length) this.log(st, `<strong>Týden ${b.turnNo} (jen PJ):</strong> ${gm.join(" ")}`, true);
     await this.save(st);
+    if (gm.length) await GMNotes.add(`<strong>Základna, týden ${b.turnNo}:</strong> ${gm.join(" ")}`, b.turnNo);
 
     const stat = `Pokladna ${num(b.treasury)} zl · obránců ${b.defenders} · nálada ${MORALE[b.morale]}`;
     if (game.settings.get(MOD, "announce")) {
@@ -518,14 +430,30 @@ const Base = {
     data.userId = game.user.id;
     data.userName = game.user.name;
     if (game.users.activeGM?.isSelf) return this.handle(type, data);
-    if (!game.users.activeGM) return ui.notifications.warn("Změny v základně potřebují přihlášeného PJ.");
+    if (!game.users.activeGM) return warn("Změny v základně potřebují přihlášeného PJ.");
     game.socket.emit(SOCKET, { type, data });
   },
 
   async handle(type, data) {
     const user = game.users.get(data.userId);
-    const gmOnly = ["found", "demolish", "adjust", "turn"];
+    const gmOnly = ["found", "demolish", "adjust", "turn", "realmFound", "unclaim", "terrain", "unblock", "role", "radjust", "rturn", "redraw"];
     if (gmOnly.includes(type) && !user?.isGM) return;
+    Who.userId = data.userId ?? null;
+    try {
+      return await this._dispatch(type, data);
+    } finally {
+      Who.userId = null;
+    }
+  },
+
+  async _dispatch(type, data) {
+    const realmTypes = ["realmFound", "claim", "unclaim", "improve", "settle", "rbuild", "rturn", "radjust"];
+    const out = await this._run(type, data);
+    if (realmTypes.includes(type)) await Journal.update();
+    return out;
+  },
+
+  async _run(type, data) {
     switch (type) {
       case "found": return this.found(data);
       case "build": return this.build(data);
@@ -535,6 +463,20 @@ const Base = {
       case "withdraw": return this.withdraw(data);
       case "adjust": return this.adjust(data);
       case "turn": return this.runTurn({ manual: true });
+      case "realmFound": return Realm.found(data);
+      case "claim": return Realm.claim(data);
+      case "unclaim": return Realm.unclaim(data);
+      case "improve": return Realm.improve(data);
+      case "terrain": return Realm.setTerrain(data);
+      case "unblock": return Realm.unblock(data);
+      case "settle": return Realm.foundSettlement(data);
+      case "rbuild": return Realm.build(data);
+      case "role": return Realm.setRole(data);
+      case "queue": return Realm.queue(data);
+      case "unqueue": return Realm.unqueue(data);
+      case "radjust": return Realm.adjust(data);
+      case "rturn": return Realm.runTurn({ manual: true });
+      case "redraw": return Realm.redrawAll();
     }
   }
 };
@@ -559,7 +501,7 @@ const Journal = {
         flags: { world: { rupRole: "zakladna" } }
       });
     }
-    const html = Views.overview(st, { journal: true }) + `<h2>Kronika základny</h2><ul>${(st.log ?? [])
+    const html = Views.overview(st, { journal: true }) + RealmViews.journal(st) + `<h2>Kronika</h2><ul>${(st.log ?? [])
       .filter((l) => !l.gm)
       .slice(0, 40)
       .map((l) => `<li>${gameDate(l.t)}: ${l.text}</li>`)
@@ -604,6 +546,9 @@ const TABS = [
   ["prehled", "Přehled", "fa-house-flag"],
   ["stavby", "Stavby a příkazy", "fa-trowel-bricks"],
   ["pokladna", "Pokladna a sklad", "fa-coins"],
+  ["kralovstvi", "Království", "fa-crown"],
+  ["uzemi", "Území", "fa-map"],
+  ["osady", "Osady", "fa-city"],
   ["kronika", "Kronika", "fa-scroll"]
 ];
 
@@ -614,8 +559,8 @@ class ZakladnaApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "rup-zakladna",
     classes: ["rup-panel", "rup-zakladna"],
-    window: { title: "Základna družiny", icon: "fa-solid fa-house-flag", resizable: true },
-    position: { width: 720, height: 640 },
+    window: { title: "Panství družiny", icon: "fa-solid fa-house-flag", resizable: true },
+    position: { width: 860, height: 700 },
     actions: {
       rupPage: ZakladnaApp.#onPage,
       found: ZakladnaApp.#onFound,
@@ -627,7 +572,20 @@ class ZakladnaApp extends ApplicationV2 {
       turn: ZakladnaApp.#onTurn,
       saveBase: ZakladnaApp.#onSaveBase,
       openStore: ZakladnaApp.#onOpenStore,
-      openJournal: ZakladnaApp.#onOpenJournal
+      openJournal: ZakladnaApp.#onOpenJournal,
+      realmFound: ZakladnaApp.#onRealmFound,
+      realmClaim: ZakladnaApp.#onRealmClaim,
+      realmUnclaim: ZakladnaApp.#onRealm,
+      realmImprove: ZakladnaApp.#onRealmImprove,
+      realmUnblock: ZakladnaApp.#onRealm,
+      realmSettle: ZakladnaApp.#onRealmSettle,
+      realmBuild: ZakladnaApp.#onRealmBuild,
+      realmQueue: ZakladnaApp.#onRealmQueue,
+      realmUnqueue: ZakladnaApp.#onRealm,
+      realmTurn: ZakladnaApp.#onRealm,
+      realmAdj: ZakladnaApp.#onRealmAdj,
+      realmRedraw: ZakladnaApp.#onRealm,
+      realmSave: ZakladnaApp.#onRealmSave
     }
   };
 
@@ -656,6 +614,28 @@ class ZakladnaApp extends ApplicationV2 {
 
   _replaceHTML(result, content) {
     content.innerHTML = result;
+  }
+
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    if (this._changeBound) return;
+    this._changeBound = true;
+    this.element.addEventListener("change", (ev) => {
+      const el = ev.target.closest("[data-change]");
+      if (!el) return;
+      if (el.dataset.change === "realmRole") Base.request("role", { role: el.dataset.role, actorId: el.value });
+      if (el.dataset.change === "realmTerrain") Base.request("terrain", { key: el.dataset.key, terrain: el.value });
+    });
+  }
+
+  async _page_kralovstvi(st) {
+    return RealmViews.page_kralovstvi(st, game.user.isGM);
+  }
+  async _page_uzemi(st) {
+    return RealmViews.page_uzemi(st, game.user.isGM);
+  }
+  async _page_osady(st) {
+    return RealmViews.page_osady(st, game.user.isGM);
   }
 
   _noBase() {
@@ -751,8 +731,8 @@ ${game.user.isGM ? `<div class="rup-buttons"><button type="button" data-action="
 
   async _page_kronika(st) {
     const gm = game.user.isGM;
-    const rows = (st.log ?? [])
-      .filter((l) => gm || !l.gm)
+    const rows = [...(st.log ?? []).filter((l) => !l.gm), ...(gm ? GMNotes.list() : [])]
+      .sort((a, b) => b.t - a.t)
       .map((l) => `<li class="${l.gm ? "rup-warn" : ""}">${gameDate(l.t)}: ${l.text}</li>`)
       .join("");
     return `<ul>${rows || "<li>Zatím nic.</li>"}</ul>${gm ? `<p class="rup-hint">Oranžové řádky vidíš jen ty.</p>` : ""}`;
@@ -814,6 +794,54 @@ ${game.user.isGM ? `<div class="rup-buttons"><button type="button" data-action="
   static #onOpenJournal() {
     Journal.find()?.sheet.render(true);
   }
+  static #q(app, sel) {
+    return app.element.querySelector(sel);
+  }
+  static async #onRealm(ev, el) {
+    const map = { realmUnclaim: "unclaim", realmUnblock: "unblock", realmUnqueue: "unqueue", realmTurn: "rturn", realmRedraw: "redraw" };
+    const type = map[el.dataset.action];
+    if (type === "unclaim") {
+      const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: "Odebrat hex" }, content: "<p>Odebrat hex z panství (i s osadou)?</p>" });
+      if (!ok) return;
+    }
+    await Base.request(type, { key: el.dataset.key, id: el.dataset.id });
+  }
+  static async #onRealmFound() {
+    const t = RealmViews.partyToken();
+    if (!t) return warn("Vyber token družiny na mapě.");
+    await Base.request("realmFound", { ...t, name: ZakladnaApp.#val(this, "rname").trim(), capital: ZakladnaApp.#val(this, "rcapital").trim(), terrain: ZakladnaApp.#val(this, "rterrain") });
+  }
+  static async #onRealmClaim() {
+    const t = RealmViews.partyToken();
+    if (!t) return warn("Vyber token družiny na mapě.");
+    await Base.request("claim", { ...t, terrain: ZakladnaApp.#val(this, "cterrain") });
+  }
+  static async #onRealmImprove(ev, el) {
+    const key = el.dataset.key;
+    const imp = ZakladnaApp.#q(this, `select[name="imp"][data-key="${key}"]`)?.value;
+    if (imp) await Base.request("improve", { key, imp });
+  }
+  static async #onRealmSettle(ev, el) {
+    const key = el.dataset.key;
+    const name = ZakladnaApp.#q(this, `input[name="sname"][data-key="${key}"]`)?.value?.trim();
+    if (!name) return warn("Napište název osady.");
+    await Base.request("settle", { key, name });
+  }
+  static async #onRealmBuild(ev, el) {
+    const sid = el.dataset.sid;
+    const type = ZakladnaApp.#q(this, `select[name="bld"][data-sid="${sid}"]`)?.value;
+    if (type) await Base.request("rbuild", { settlementId: sid, type });
+  }
+  static async #onRealmQueue() {
+    await Base.request("queue", { act: ZakladnaApp.#val(this, "ract"), factionId: ZakladnaApp.#val(this, "rfaction") });
+  }
+  static async #onRealmAdj(ev, el) {
+    if (el.dataset.k === "res") await Base.request("radjust", { res: { [el.dataset.r]: Number(el.dataset.v) } });
+    else await Base.request("radjust", { [el.dataset.k]: Number(el.dataset.v) });
+  }
+  static async #onRealmSave() {
+    await Base.request("radjust", { name: ZakladnaApp.#val(this, "rname2").trim(), color: ZakladnaApp.#val(this, "rcolor") });
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -843,6 +871,13 @@ Hooks.once("init", () => {
     type: Number,
     default: 7
   });
+  game.settings.register(MOD, "realmDays", {
+    name: "Délka tahu království (dny)",
+    scope: "world",
+    config: true,
+    type: Number,
+    default: 30
+  });
   game.settings.register(MOD, "announce", {
     name: "Oznamovat tahy hráčům",
     hint: "Shrnutí tahu se pošle do chatu všem. Poznámky jen pro PJ jdou vždy šeptem.",
@@ -858,7 +893,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
   if (!tokens?.tools) return;
   tokens.tools.rupZakladna = {
     name: "rupZakladna",
-    title: "Základna družiny",
+    title: "Panství a základna družiny",
     icon: "fa-solid fa-house-flag",
     order: Object.keys(tokens.tools).length + 1,
     button: true,
@@ -871,19 +906,34 @@ let turnBusy = false;
 Hooks.on("updateWorldTime", async (worldTime, dt) => {
   if (!game.users.activeGM?.isSelf || turnBusy || !(dt > 0)) return;
   if (!game.settings.get(MOD, "auto")) return;
-  const b = Base.state().base;
-  if (!b) return;
-  const due = Math.floor((worldTime - (b.lastTurn ?? worldTime)) / period());
-  if (due < 1) return;
+  const st0 = Base.state();
+  if (!st0.base) return;
+  const due = Math.floor((worldTime - (st0.base.lastTurn ?? worldTime)) / period());
+  const rdue = st0.realm ? Math.floor((worldTime - (st0.realm.lastTurn ?? worldTime)) / Realm.period()) : 0;
+  if (due < 1 && rdue < 1) return;
   turnBusy = true;
   try {
-    const runs = Math.min(due, 4);
-    for (let i = 0; i < runs; i++) await Base.runTurn();
-    if (due > runs) {
-      const st = Base.state();
-      st.base.lastTurn += (due - runs) * period();
-      await Base.save(st);
+    const runs = Math.min(Math.max(due, 0), 4);
+    for (let i = 0; i < runs; i++) {
+      try {
+        await Base.runTurn();
+      } catch (e) {
+        console.error(MOD, e);
+      }
     }
+    const rruns = Math.min(Math.max(rdue, 0), 2);
+    for (let i = 0; i < rruns; i++) {
+      try {
+        await Realm.runTurn();
+      } catch (e) {
+        console.error(MOD, e);
+      }
+    }
+    const st = Base.state();
+    if (due > runs) st.base.lastTurn += (due - runs) * period();
+    if (rdue > rruns) st.realm.lastTurn += (rdue - rruns) * Realm.period();
+    if (due > runs || rdue > rruns) await Base.save(st);
+    if (rruns) await Journal.update();
   } catch (e) {
     console.error(MOD, e);
   } finally {
@@ -892,8 +942,12 @@ Hooks.on("updateWorldTime", async (worldTime, dt) => {
 });
 
 Hooks.once("ready", () => {
-  game.modules.get(MOD).api = { open: () => ZakladnaApp.open(), Base, Journal, FACILITIES, EVENTS };
+  game.modules.get(MOD).api = { open: () => ZakladnaApp.open(), Base, Realm, Journal, GMNotes, FACILITIES, EVENTS };
   game.socket.on(SOCKET, async (msg) => {
+    if (msg?.type === "warn") {
+      if (msg.to === game.user.id) ui.notifications.warn(msg.text);
+      return;
+    }
     if (!game.users.activeGM?.isSelf || !msg?.type) return;
     try {
       await Base.handle(msg.type, msg.data ?? {});
@@ -903,4 +957,4 @@ Hooks.once("ready", () => {
   });
 });
 
-export { Base, ZakladnaApp };
+export { Base, Realm, ZakladnaApp };

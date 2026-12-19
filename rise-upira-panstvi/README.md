@@ -1,14 +1,21 @@
-# Říše upíra – Základna družiny
+# Říše upíra – Panství
 
-Modul pro Foundry VTT v14 a D&D 5e 6.x. Společná základna družiny (dům, hostinec, tvrz…), která roste s úrovní postav. Vlastní zjednodušená pravidla inspirovaná Bastiony z D&D 2024.
+Modul pro Foundry VTT v14 a D&D 5e 6.x. Vlastní česká náhrada „Kingdom Manageru“ (ten je jen pro Pathfinder). Dvě vrstvy, obě v jednom okně (tlačítko s domečkem a vlajkou na levé liště, vidí ho všichni):
 
-- **Tlačítko** s domečkem a vlajkou na levé liště (Tokeny) vidí všichni. Hráči vidí stav, nastavují příkazy, staví a vkládají/vybírají peníze; změny provede přihlášený PJ.
-- **Velikost:** Útočiště (2 stavby) → Tvrz od 5. úrovně (4) → Pevnost od 9. (6) → Panství od 13. (8). Podle průměrné úrovně družiny, PJ může přepsat.
-- **Stavby:** 16 druhů (ubytovna, kuchyně, dílna, kovárna, bylinkářská zahrada, strážnice, palisáda, úkryt před Oparem, šenk, kaple, stáje, laboratoř, archiv, síť zvědů, cvičiště, obchodní sklad). Ceny a údržba × násobek kraje z hlavní mapy (regiony s vlajkou `world.rupKraj`).
-- **Tah základny** každých 7 herních dní (proběhne sám při posunu času): dokončí stavby, zaplatí výplaty, splní příkazy (peníze, předměty do skladu, obránci, zvěsti, inspirace) a hodí na událost (útok, zloději, kupec, oslava…).
-- **Tresty jen za opravdové zanedbání:** když dvakrát nejsou peníze na výplaty, klesá nálada; při nejhorší náladě služebnictvo nepracuje.
-- **Sklad** = skupinová postava „Sklad – …“, předměty se přetahují na postavy. **Deník** „Základna družiny“ (vidí hráči) se aktualizuje sám.
+## Základna družiny (týdny)
+- Společné útočiště družiny, roste s úrovní: Útočiště (2 stavby) → Tvrz od 5. úrovně (4) → Pevnost od 9. (6) → Panství od 13. (8).
+- 16 staveb (kuchyně, dílna, kovárna, bylinkářská zahrada, strážnice, palisáda, úkryt před Oparem, šenk, kaple, stáje, laboratoř, archiv, síť zvědů, cvičiště, obchodní sklad…), každá s příkazy.
+- Tah základny každých 7 herních dní (sám při posunu času): stavby, výplaty, příkazy (peníze, předměty do skladu, obránci, zvěsti, inspirace), událost.
 
-Data jsou ve world nastavení `rise-upira-panstvi.state`. API: `game.modules.get("rise-upira-panstvi").api`.
+## Království (měsíce)
+- **Území:** hexy na hlavní mapě. Token družiny na hex → „Zabrat hex“. Hex se obarví barvou panství, osady mají na mapě jméno. Kraj (a jeho cenový násobek) se pozná z regionů s vlajkou `world.rupKraj`; hex na území cizí frakce jí sníží reputaci (přes PJ panel).
+- **Terén a vylepšení:** pole, les, kopce, hory, bažina, řeka, pustina; statek, pila, lom, důl, cesta, strážní věž.
+- **Osady a budovy:** Ves → Městečko → Město → Velkoměsto; 15 budov (tržiště, chrám, kasárna, hradby, radnice, kovárna, dílny, palác…).
+- **Suroviny:** jídlo, dřevo, kámen, ruda, luxus. Peníze jsou společné se základnou.
+- **Úřady:** Panovník, Velekněz, Kancléř, Pokladník, Maršál, Vyzvědač. Ukazatele Hospodářství, Stabilita, Věrnost = nejlepší dovednost držitele + budovy + vylepšení − neklid.
+- **Tah království** každých 30 dní: příjem a kontrola Hospodářství, spotřeba jídla, naplánované činnosti (slavnosti, daně, potlačení nepokojů, posel k frakci, obchodní výprava, hlídky, osadníci), kontrola Stability, událost. Kontroly: k20 + ukazatel proti DC 10 + hexy/4.
+- **Neklid** 0–20: každých 5 = −1 ke kontrolám; od 15 se odtrhne hex. Tresty jen za dlouhé zanedbání.
 
-Připraveno na další vrstvu: vliv družiny v krajích (napojení na frakce a fronty).
+Poznámky jen pro PJ (zvěsti, hrozby) se ukládají do skrytého deníku „Panství – poznámky PJ“, ne do nastavení světa, které hráči umí přečíst. Hráčský deník „Základna družiny“ se aktualizuje sám.
+
+Data: world nastavení `rise-upira-panstvi.state`. API: `game.modules.get("rise-upira-panstvi").api` (Base, Realm, Journal, GMNotes).
