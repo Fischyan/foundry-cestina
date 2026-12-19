@@ -986,12 +986,13 @@ function suppliesOf(actor) {
 }
 
 function weatherText() {
+  // Simple Weather ukládá teplotu ve °F (lastWeatherData.temperature); zobrazíme °C.
   try {
     const d = game.settings.get("simple-weather", "lastWeatherData");
-    if (!d) return "";
-    const t = d.temperature;
-    const desc = d.climate ?? "";
-    return [typeof t === "number" ? `${t} °C` : "", typeof desc === "string" ? desc : ""].filter(Boolean).join(", ");
+    if (typeof d?.temperature !== "number") return "";
+    const c = Math.round(((d.temperature - 32) * 5) / 9);
+    const feel = c <= -10 ? "krutý mráz" : c <= 0 ? "mráz" : c <= 8 ? "chladno" : c <= 18 ? "mírně" : c <= 27 ? "teplo" : "horko";
+    return `${c} °C, ${feel}`;
   } catch (e) {
     return "";
   }
