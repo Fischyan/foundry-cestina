@@ -191,7 +191,7 @@
       "instruction": "Popis",
       "required": "Potřeba",
       "result": "Výsledek",
-      "pass": "úspěch",
+      "pass": "potřebné úspěchy:",
       "before": "dřív než",
       "inARow": "za sebou",
       "pickCheck": "klikni a házej tímhle",
@@ -226,11 +226,11 @@
     },
     "knowledge": {
       "kind": {
-        "recipe": "Recept",
+        "recipe": "Dílo",
         "blueprint": "Plán"
       },
       "kindHint": {
-        "recipe": "Vyrobit ho může každý, kdo ho vidí",
+        "recipe": "Začít ho může každý, kdo ho vidí",
         "blueprint": "Nejdřív se ho musíš naučit"
       },
       "known": "Naučeno",
