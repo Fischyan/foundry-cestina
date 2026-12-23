@@ -1,8 +1,8 @@
 // Okno „Plány a díla“ (Beaver's Crafting): české SO místo „dc“, čitelné české písmo a na začátku všechny plány.
-Hooks.once("ready", () => {
-  if (game.i18n.lang !== "cs" || !game.modules.get("beavers-crafting")?.active) return;
-
-  // Modul má „:dc 12“ napsané přímo v kódu, překladem se změnit nedá.
+// Modul má „:dc 12“ napsané přímo v kódu, překladem se změnit nedá. Druhy hodů se
+// zaregistrují až po načtení hry, proto se úprava opakuje i při otevření okna. Vrací, zda něco změnila.
+function ceskeSO() {
+  let zmena = false;
   for (const druh of Object.values(globalThis.beaversSystemInterface?.testClasses ?? {})) {
     if (typeof druh?.create !== "function" || druh.ceskyPopis) continue;
     const create = druh.create;
@@ -12,8 +12,16 @@ Hooks.once("ready", () => {
       if (typeof render === "function") hod.render = (...a) => String(render.apply(hod, a)).replace(/\s*:\s*dc\s*/i, " SO ");
       return hod;
     };
-    druh.ceskyPopis = true;
+    druh.ceskyPopis = zmena = true;
   }
+  return zmena;
+}
+
+Hooks.once("ready", () => {
+  if (game.i18n.lang !== "cs" || !game.modules.get("beavers-crafting")?.active) return;
+
+  ceskeSO();
+  for (const ms of [1000, 5000, 15000]) setTimeout(ceskeSO, ms);
 
   const styl = document.createElement("style");
   styl.textContent = `
@@ -27,7 +35,11 @@ const otevrena = new WeakSet();
 Hooks.on("render_CraftingApp", (app) => {
   if (game.i18n.lang !== "cs" || otevrena.has(app)) return;
   otevrena.add(app);
-  if (Number(app.data?.filter) !== 1) return;
-  app.data.filter = 2;
-  app.render();
+  let znovu = ceskeSO();
+  if (Number(app.data?.filter) === 1) {
+    app.data.filter = 2;
+    znovu = true;
+  }
+  // Během vykreslování by se další vykreslení ztratilo, proto až po něm.
+  if (znovu) setTimeout(() => app.render(), 50);
 });
