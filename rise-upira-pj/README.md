@@ -2,7 +2,7 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
-## Novinky 1.8.0: přehlednější panel
+## Novinky 1.8: přehlednější panel
 - **Sezení** (dřív Stůl): vlevo je celý obsah večera, vpravo text. Hlavní tlačítko a zápisník „Dořešit po sezení“ zůstávají při čtení na očích.
 - Pod otevřenou scénou jsou její části, kliknutím na ně text skočí. Nadpis začínající „Navíc:“ označuje část, kterou jde vynechat, a je barevně odlišený. Sbalená část pod ním se skokem rozbalí.
 - Při nahlédnutí na jinou stránku vede nahoře tlačítko zpět do hrané scény.

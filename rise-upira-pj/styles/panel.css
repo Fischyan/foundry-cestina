@@ -730,7 +730,7 @@ body.rup-phone .rup-nahled button { min-height: 44px; }
 
 .rup-panel .rup-toc-toggle,
 .rup-panel .rup-end { display: none; }
-.rup-panel .rup-toc h4 { margin: 10px 0 3px; padding: 0 0 0 8px; border: none; font-size: 0.85em; font-weight: normal; letter-spacing: 0.04em; color: var(--rup-gold); }
+.rup-panel .rup-toc h4 { font-family: inherit; font-variant: normal; text-transform: none; margin: 10px 0 3px; padding: 0 0 0 8px; border: none; font-size: 0.85em; font-weight: normal; letter-spacing: 0.04em; color: var(--rup-gold); }
 .rup-panel .rup-toc h4:first-child { margin-top: 0; }
 .rup-panel .rup-toc .rup-step { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; width: 100%; min-height: 30px; margin: 0 0 1px; padding: 4px 8px; text-align: left; white-space: normal; line-height: 1.3; border-radius: 5px; border-color: transparent; background: none; }
 .rup-panel .rup-toc .rup-step > i { flex: 0 0 16px; font-size: 0.85em; text-align: center; color: var(--rup-text-dim); }
@@ -771,7 +771,7 @@ body.rup-phone .rup-nahled button { min-height: 44px; }
   .rup-panel .rup-side { display: contents; }
   .rup-panel .rup-read { order: 2; }
   .rup-panel .rup-side-foot { order: 3; }
-  .rup-panel .rup-side > .rup-toc { flex: none; margin: 0 0 10px; overflow: visible; }
+  .rup-panel .rup-side > .rup-toc { flex: none; min-height: 0; margin: 0 0 10px; overflow: visible; }
   .rup-panel .rup-side-foot .rup-checks { max-height: none; }
   .rup-panel .rup-toc-toggle { display: flex; align-items: center; gap: 12px; width: 100%; height: auto; min-height: 48px; padding: 6px 14px; text-align: left; white-space: normal; line-height: 1.3; border-color: var(--rup-gold); }
   .rup-panel .rup-toc-toggle span { flex: 1; }
