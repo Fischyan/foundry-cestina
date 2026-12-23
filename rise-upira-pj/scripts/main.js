@@ -3,6 +3,7 @@ import { DEFAULT_RECIPES } from "./recipes.js";
 import { card, CARD_ACTIONS } from "./ui.js";
 import { initAutomation, snapshot, Bundle } from "./automation.js";
 import { Notes, Phone } from "./notes.js";
+import { Nahled } from "./nahled.js";
 import { registerShopSettings, initShop } from "./obchod.js";
 import { Stul, initStul } from "./stul.js";
 import { Pravidla } from "./pravidla.js";
@@ -1625,12 +1626,15 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
           if (doc && ["JournalEntry", "JournalEntryPage"].includes(doc.documentName)) {
             ev.preventDefault();
             ev.stopPropagation();
-            this.showNote(doc);
+            // Rozcestník slouží k přecházení. Jinde se odkaz ukáže v náhledu a rozečtená stránka zůstane otevřená.
+            if (this.tab === "notes" && game.journal.get(this.note.j)?.getFlag(W, "rupRole") === "hub") this.showNote(doc);
+            else Nahled.open(a, { pin: true, go: (d) => this.showNote(d) });
           }
         },
         true
       );
     }
+    Nahled.listen(el.ownerDocument);
     const key = `${this.tab}/${this.note.j}/${this.note.p}/${this.note.q}`;
     if (this.tab === "notes" && this._noteKey !== key) el.querySelector(".rup-body")?.scrollTo(0, 0);
     this._noteKey = key;
@@ -2040,10 +2044,11 @@ Hooks.once("ready", async () => {
     open: () => PJPanel.open(), craft: () => CraftApp.open(),
     Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate,
     // Pro Clauda: celý stav kampaně jedním voláním a balíček změn po sezení (jde vrátit).
-    Notes, Phone, Stul, Pravidla, Boj, Kontrola,
+    Notes, Phone, Nahled, Stul, Pravidla, Boj, Kontrola,
     snapshot, Bundle, applyBundle: (b, o) => Bundle.apply(b, o), undoBundle: () => Bundle.undo()
   };
   initShop();
+  if (game.user.isGM) Nahled.listen(document);
   // Simple Weather měří podle nastavení každého prohlížeče: vždy chceme stupně Celsia.
   if (game.settings.settings.has("simple-weather.useCelsius") && !game.settings.get("simple-weather", "useCelsius")) {
     await game.settings.set("simple-weather", "useCelsius", true);

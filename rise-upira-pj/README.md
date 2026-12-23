@@ -2,6 +2,11 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.7.4: náhled
+- **Náhled odkazu:** najetí myší na odkaz na deník nebo postavu ukáže text v kartě u myši, v panelu i v běžném deníku.
+- Kliknutí v panelu kartu připne a rozečtená stránka zůstane otevřená. Zavře ji Esc, křížek nebo kliknutí vedle. Na telefonu funguje ťuknutí.
+- Odkazy uvnitř karty se otevírají v ní, s tlačítkem Zpět. Kartu vidí jen PJ.
+
 ## Novinky 1.7.2
 - „Ukázat hráčům“: vlastní jednoduché okno. Nikdo není zaškrtnutý předem, stránka zůstane vybraným hráčům v deníku a ostatní stránky zůstanou skryté.
 - Nadpisy všech deníků mají písmo s českými znaky.
