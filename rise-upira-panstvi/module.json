@@ -1,8 +1,8 @@
 {
   "id": "rise-upira-panstvi",
-  "title": "Říše upíra – Panství",
-  "description": "Panství družiny pro D&D 5e: základna (stavby, příkazy, týdenní tahy) a království (hexy na mapě, osady, suroviny, úřady, neklid, měsíční tahy, činnosti, napojení na frakce). Česky.",
-  "version": "0.2.3",
+  "title": "Říše upíra – Panství a frakce",
+  "description": "Frakce a cechy s pověstí a hodnostmi, Stůl se záležitostmi a lhůtami, dění na pozadí a panství družiny (základna, osady, území) pro D&D 5e. Česky.",
+  "version": "0.3.0",
   "authors": [
     {
       "name": "Yancho"
@@ -17,7 +17,8 @@
     "scripts/vykon.js"
   ],
   "styles": [
-    "styles/zakladna.css"
+    "styles/zakladna.css",
+    "styles/rise.css"
   ],
   "socket": true,
   "relationships": {

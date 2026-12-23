@@ -1,6 +1,7 @@
 // Říše upíra – Království: území (hexy na mapě), osady, suroviny, úřady, neklid, měsíční tahy a činnosti.
 // Vlastní pravidla pro D&D 5e. Kontroly: k20 + ukazatel proti DC 10 + hexy/4.
 import { STATS, ROLES, RESOURCES, REALM_SIZES, TERRAIN, IMPROVEMENTS, SETTLEMENT_SIZES, BUILDINGS, ACTIVITIES, REALM_EVENTS } from "./data.js";
+import { renderPanorama } from "./panorama.js";
 import { MOD, warn, esc, num, daySeconds, gameDate, partyActors, roll, kraje, GMNotes } from "./util.js";
 
 const BLD = Object.fromEntries(BUILDINGS.map((b) => [b.id, b]));
@@ -762,7 +763,7 @@ export const RealmViews = {
       .join("");
     const prod = Realm.production(R);
     return `<h2>${esc(R.name)}</h2>
-<p>${size.name} · ${R.hexes.length} hexů · ${R.settlements.length} osad · DC kontrol <strong>${Realm.dc(R)}</strong> · neklid <strong>${R.unrest}</strong>/20</p>
+<p>${size.name} · ${R.hexes.length} hexů · ${R.settlements.length} osad · SO kontrol <strong>${Realm.dc(R)}</strong> · neklid <strong>${R.unrest}</strong>/20</p>
 <p>Pokladna (společná se základnou) <strong>${num(st.base.treasury)} zl</strong> · ${Object.entries(R.res).map(([k, v]) => `${RESOURCES[k]} <strong>${v}</strong>`).join(" · ")}</p>
 <p class="rup-hint">Za měsíc zhruba: +${prod.gold} zl daní, ${Object.entries(prod.res).filter(([, v]) => v).map(([k, v]) => `${RESOURCES[k].toLowerCase()} +${v}`).join(", ") || "žádné suroviny"}; spotřeba jídla ${Realm.consumption(R)}. Další tah: ${gameDate((R.lastTurn ?? 0) + realmPeriod())}.</p>
 <table class="rup-table"><thead><tr><th>Ukazatel</th><th>Bonus</th><th>Z čeho</th></tr></thead><tbody>${stats}</tbody></table>`;
@@ -816,7 +817,7 @@ ${Object.keys(RESOURCES).map((k) => `<button type="button" data-action="realmAdj
 
   page_uzemi(st, gm) {
     const R = st.realm;
-    if (!R) return `<p>Nejdřív vyhlaste panství (záložka Království).</p>`;
+    if (!R) return `<p>Nejdřív vyhlaste panství (záložka Vláda).</p>`;
     const K = kraje();
     const t = partyToken();
     const terr = Object.entries(TERRAIN).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join("");
@@ -844,7 +845,7 @@ ${gm ? `<a data-action="realmUnclaim" data-key="${h.key}" data-tooltip="Odebrat 
 
   page_osady(st, gm) {
     const R = st.realm;
-    if (!R) return `<p>Nejdřív vyhlaste panství (záložka Království).</p>`;
+    if (!R) return `<p>Nejdřív vyhlaste panství (záložka Vláda).</p>`;
     if (!R.settlements.length) return `<p>Panství nemá žádnou osadu. Založte ji v záložce Území.</p>`;
     const K = kraje();
     return R.settlements.map((S) => {
@@ -853,8 +854,9 @@ ${gm ? `<a data-action="realmUnclaim" data-key="${h.key}" data-tooltip="Odebrat 
       const nas = K[h?.kraj]?.nasobek ?? 1;
       const blds = S.buildings.map((b) => `<li>${esc(BLD[b.type]?.name)}${b.status === "stavba" ? ` <em>(staví se do ${gameDate(b.readyAt)})</em>` : ""}</li>`).join("");
       const opts = BUILDINGS.map((d) => `<option value="${d.id}">${esc(d.name)} – ${Math.round(d.cost * nas)} zl, ${Realm.matText(d.mat)}: ${esc(d.text)}</option>`).join("");
-      return `<div class="rup-recipe"><div class="rup-row"><strong>${esc(S.name)}</strong><span>${sz.name} · ${S.buildings.length}/${sz.slots} budov · hex ${S.hexKey}</span></div>
-<ul>${blds || "<li>Zatím nic.</li>"}</ul>
+      return `<div class="rup-recipe rise-osada"><h3>${R.settlements[0] === S ? `<i class="fa-solid fa-crown"></i> ` : ""}${esc(S.name)} <small>${sz.name}</small></h3>${renderPanorama(S, h?.terrain)}
+<p class="rise-meta"><span><i class="fa-solid fa-trowel-bricks"></i> ${S.buildings.length} z ${sz.slots} budov</span><span><i class="fa-solid fa-wheat-awn"></i> jídlo ${sz.food} za měsíc</span></p>
+<ul class="rise-budovy">${blds || "<li>Zatím nic.</li>"}</ul>
 <div class="rup-form"><select name="bld" data-sid="${S.id}" style="max-width:480px">${opts}</select><button type="button" data-action="realmBuild" data-sid="${S.id}" style="width:auto">Postavit</button></div></div>`;
     }).join("") + `<p class="rup-hint">Osada roste podle počtu hotových budov: Ves → Městečko (4) → Město (8) → Velkoměsto (14). Budovy dohromady dávají nejvýš +4 na ukazatel.</p>`;
   },

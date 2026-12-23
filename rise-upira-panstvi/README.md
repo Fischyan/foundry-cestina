@@ -1,6 +1,15 @@
-# Říše upíra – Panství
+# Říše upíra – Panství a frakce
 
-Modul pro Foundry VTT v14 a D&D 5e 6.x. Vlastní česká náhrada „Kingdom Manageru“ (ten je jen pro Pathfinder). Dvě vrstvy, obě v jednom okně (tlačítko s domečkem a vlajkou na levé liště, vidí ho všichni):
+Modul pro Foundry VTT v14 a D&D 5e 6.x. Jedno okno (věž na levé liště, vidí ho všichni) se záložkami Stůl, Frakce, Panství, Kronika a PJ.
+
+Vzhled a nápad se Stolem vycházejí z modulu [Ultimate Kingdom Manager](https://github.com/Drxogs/ultimate-kingdom-manager) od Drxogs (MIT, jen pro Pathfinder 2e). Obrázky osad v `styles/osady` jsou převzaté odtud, licence je v `styles/osady/LICENSE-ultimate-kingdom-manager.txt`.
+
+## Stůl, frakce a cechy (0.3.0)
+- **Stůl:** záležitosti s lhůtou. Nabídka, problém, nebo slyšení (volba bez hodu). Každá postava vyřeší jednu za herní týden vlastní dovedností, jednou týdně může družina někoho poslat (k20 + 2, bez odměny). Výsledek sám změní pověst, peníze i plány frakcí. PJ může poslední věc vrátit.
+- **Frakce a cechy:** pověst, výhody, u cechů hodnosti s jednorázovým poplatkem. Body pověsti vede PJ panel. Nová frakce je skrytá, dokud ji PJ neukáže.
+- **Dění na pozadí:** každých 7 herních dní se pohnou plány frakcí (k6: 1 stojí, 2–5 jeden dílek, 6 dva). Splněný plán čeká na PJ: Stalo se, nebo Odložit.
+- **Tajemství:** hlavní data jsou v deníku jen pro PJ (`rupRole` „frakce-pj“). Hráčům se do nastavení `rise-upira-panstvi.frakce` posílá jen vyčištěná kopie.
+- **Obsah kampaně** v modulu není. Nahrává se přes `game.modules.get("rise-upira-panstvi").api.Frakce.nahraj(obsah, { nanecisto: true })`.
 
 ## Základna družiny (týdny)
 - Společné útočiště družiny, roste s úrovní: Útočiště (2 stavby) → Tvrz od 5. úrovně (4) → Pevnost od 9. (6) → Panství od 13. (8).
@@ -18,7 +27,7 @@ Modul pro Foundry VTT v14 a D&D 5e 6.x. Vlastní česká náhrada „Kingdom Man
 
 Poznámky jen pro PJ (zvěsti, hrozby) se ukládají do skrytého deníku „Panství – poznámky PJ“, ne do nastavení světa, které hráči umí přečíst. Hráčský deník „Základna družiny“ se aktualizuje sám.
 
-Data: world nastavení `rise-upira-panstvi.state`. API: `game.modules.get("rise-upira-panstvi").api` (Base, Realm, Journal, GMNotes).
+Data panství: world nastavení `rise-upira-panstvi.state`. API: `game.modules.get("rise-upira-panstvi").api` (Base, Realm, Journal, GMNotes).
 
 ## Výkon mapy (0.2.1)
 Na mapách s více než 500 dílky (Hexlands) se ovládací prvky dílků kreslí jen ve vrstvě Dílky a dílky mimo obrazovku se nekreslí. Mapa vypadá stejně, ale pohyb po ní je plynulejší.
