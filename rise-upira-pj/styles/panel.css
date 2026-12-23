@@ -641,3 +641,6 @@ body.rup-phone .rup-panel .rup-front { flex-wrap: wrap; }
 /* Okna se čtyřmi a více tlačítky: pod sebou, aby se dlouhé české popisky nepřekrývaly. */
 .application.dialog .form-footer:has(> button:nth-child(4)) { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .application.dialog .form-footer:has(> button:nth-child(4)) > button { width: 100%; flex: none; height: auto; min-height: 38px; white-space: normal; }
+
+/* Výběr hráčů, kterým se ukáže stránka do ruky. */
+.application.dialog .rup-pick { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }

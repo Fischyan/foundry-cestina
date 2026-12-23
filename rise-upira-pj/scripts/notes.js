@@ -86,14 +86,45 @@ export const Notes = {
     const j = p?.parent;
     return !!j && (j.getFlag(W, "rupRole") === "doruky" || /do ruky/i.test(j.name)) && !["prep", "prep-draft", "prep-old"].includes(j.getFlag(W, "rupRole")) && !/\bPJ\b/.test(p.name);
   },
-  /** Otevře okno Foundry, ve kterém PJ vybere, komu stránku ukáže. */
+  /** Zeptá se, komu stránku ukázat. Nikdo není zaškrtnutý předem, aby tajný dopis neviděli omylem všichni. */
   async show(uuid) {
     const p = fromUuidSync(uuid);
     if (!this.isHandout(p)) return;
+    const players = game.users.filter((u) => !u.isGM && u.character);
+    if (!players.length) return ui.notifications.warn("Žádný hráč nemá přiřazenou postavu.");
+    const rows = players
+      .map((u) => `<label class="rup-pick"><input type="checkbox" name="u-${u.id}"> <span><b>${esc(u.character.name)}</b> <small>(${esc(u.name)}${u.active ? "" : ", není připojený"})</small></span></label>`)
+      .join("");
+    const pick = (all) => (_ev, button) => players.filter((u) => all || button.form.elements[`u-${u.id}`]?.checked);
+    const users = await foundry.applications.api.DialogV2.wait({
+      window: { title: `Ukázat: ${p.name}`, icon: "fa-solid fa-eye" },
+      position: { width: 380 },
+      content: `<p>Komu to ukázat? Vybraným se stránka hned otevře a zůstane jim v deníku. Ostatní ji neuvidí.</p>${rows}`,
+      buttons: [
+        { action: "some", label: "Ukázat vybraným", icon: "fa-solid fa-eye", default: true, callback: pick(false) },
+        { action: "all", label: "Ukázat všem", icon: "fa-solid fa-users", callback: pick(true) }
+      ],
+      rejectClose: false
+    });
+    if (!Array.isArray(users)) return;
+    if (!users.length) return ui.notifications.warn("Nikdo nebyl vybraný, nic se neukázalo.");
     try {
-      await foundry.documents.collections.Journal.showDialog(p);
+      const { OBSERVER, NONE, INHERIT } = CONST.DOCUMENT_OWNERSHIP_LEVELS;
+      const j = p.parent;
+      // Hráč musí vidět i deník. Napřed proto zamknout všechny stránky, které práva dědí, až pak deník otevřít.
+      const lock = j.pages.filter((x) => (x.ownership.default ?? INHERIT) === INHERIT).map((x) => ({ _id: x.id, "ownership.default": NONE }));
+      if (lock.length) await j.updateEmbeddedDocuments("JournalEntryPage", lock);
+      const give = (doc) => Object.fromEntries(users.filter((u) => (doc.ownership[u.id] ?? NONE) < OBSERVER).map((u) => [`ownership.${u.id}`, OBSERVER]));
+      for (const doc of [p, j]) {
+        const own = give(doc);
+        if (Object.keys(own).length) await doc.update(own);
+      }
+      const online = users.filter((u) => u.active);
+      if (online.length) await foundry.documents.collections.Journal.show(p, { force: true, users: online.map((u) => u.id) });
+      ui.notifications.info(`Ukázáno: ${users.map((u) => u.character.name).join(", ")}.`);
     } catch (e) {
       console.error(MOD, e);
+      ui.notifications.error("Ukázat se to nepovedlo. Stránku otevřu tady, přečti ji nahlas.");
       p.sheet?.render(true);
     }
   },

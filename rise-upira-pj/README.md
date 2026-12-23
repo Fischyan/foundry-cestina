@@ -2,6 +2,9 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.7.2
+- „Ukázat hráčům“: vlastní jednoduché okno. Nikdo není zaškrtnutý předem, stránka zůstane vybraným hráčům v deníku a ostatní stránky zůstanou skryté.
+
 ## Novinky 1.7.1
 
 - **Věci do ruky:** stránka z deníku, který má v názvu „do ruky“ (nebo vlajku `world.rupRole = "doruky"`), má v panelu tlačítko „Ukázat hráčům“. U ostatních stránek se nenabízí.
