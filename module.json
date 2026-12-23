@@ -1,28 +1,67 @@
 {
   "id": "cestina-fvtt",
   "title": "Čeština pro Foundry a D&D 5e",
-  "description": "Kompletní český překlad rozhraní Foundry VTT (v14) a systému D&D 5e (6.x). Navazuje na překlad Lethrendise (MIT), doplňuje chybějící texty a sjednocuje pojmy s českou příručkou hráče. Překládá i okna modulu Augur: Nexus a modul Simple Weather.",
-  "version": "1.5.0",
+  "description": "Kompletní český překlad rozhraní Foundry VTT (v14) a systému D&D 5e (6.x). Navazuje na překlad Lethrendise (MIT), doplňuje chybějící texty a sjednocuje pojmy s českou příručkou hráče. Překládá i okna modulu Augur: Nexus, moduly Simple Weather a Easy Loot a jména běžného zboží.",
+  "version": "1.6.0",
   "authors": [
-    { "name": "Yancho" },
-    { "name": "Lethrendis", "url": "https://github.com/Lethrendis" }
+    {
+      "name": "Yancho"
+    },
+    {
+      "name": "Lethrendis",
+      "url": "https://github.com/Lethrendis"
+    }
   ],
   "compatibility": {
     "minimum": "14",
     "verified": "14.370"
   },
   "languages": [
-    { "lang": "cs", "name": "Čeština", "path": "lang/cs.json" },
-    { "lang": "cs", "name": "Čeština", "path": "lang/dnd5e/cs.json", "system": "dnd5e" },
-    { "lang": "cs", "name": "Čeština", "path": "lang/simple-weather/cs.json", "module": "simple-weather" }
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/cs.json"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/dnd5e/cs.json",
+      "system": "dnd5e"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/simple-weather/cs.json",
+      "module": "simple-weather"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/easy-loot/cs.json",
+      "module": "easy-loot"
+    }
   ],
-  "esmodules": ["scripts/babele.js", "scripts/nexus-cs.js"],
+  "esmodules": [
+    "scripts/babele.js",
+    "scripts/nexus-cs.js",
+    "scripts/zbozi-cs.js"
+  ],
   "relationships": {
     "systems": [
-      { "id": "dnd5e", "type": "system", "compatibility": { "minimum": "6.0.0" } }
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.0"
+        }
+      }
     ],
     "recommends": [
-      { "id": "babele", "type": "module", "reason": "Překlad kompendií (glosář pravidel)." }
+      {
+        "id": "babele",
+        "type": "module",
+        "reason": "Překlad kompendií (glosář pravidel)."
+      }
     ]
   },
   "url": "https://github.com/Fischyan/foundry-cestina",

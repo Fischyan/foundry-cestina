@@ -216,7 +216,7 @@
     },
     "Breaking Objects": {
      "name": "Rozbíjení předmětů",
-     "text": "<p>Předměty lze poškodit útoky a některými kouzly podle pravidel níže. Pokud je předmět mimořádně křehký, může GM dovolit bytosti rozbít ho automaticky akcí @UUID[.f4fZHwBvpbpzRyn4]{Útok} nebo @UUID[.UDlogfdiT2uYEZz4]{Použití}.</p><p><em><strong>Obranné číslo.</strong></em> Tabulka Obranné číslo předmětů navrhuje OČ různých materiálů.</p><table><caption>Obranné číslo předmětů</caption><thead><tr><th><p>OČ</p></th><th><p>Materiál</p></th></tr></thead><tbody><tr><td><p>11</p></td><td><p>Látka, papír, provaz</p></td></tr><tr><td><p>13</p></td><td><p>Krystal, sklo, led</p></td></tr><tr><td><p>15</p></td><td><p>Dřevo</p></td></tr><tr><td><p>17</p></td><td><p>Kámen</p></td></tr><tr><td><p>19</p></td><td><p>Železo, ocel</p></td></tr><tr><td><p>21</p></td><td><p>Mithril</p></td></tr><tr><td><p>23</p></td><td><p>Adamantin</p></td></tr></tbody></table><p><em><strong>Životy.</strong></em> Předmět je zničen, když má 0 životů. Tabulka Životy předmětů navrhuje životy křehkých a odolných předmětů velikosti velká nebo menších. U obrovského nebo gigantického předmětu ho rozděl na části velikosti velká nebo menší a životy každé části sleduj zvlášť. GM rozhodne, zda zničení části předmětu způsobí zhroucení celku.</p><table><caption>Životy předmětů</caption><thead><tr><th><p>Velikost</p></th><th><p>Křehký</p></th><th><p>Odolný</p></th></tr></thead><tbody><tr><td><p>Drobná (láhev, zámek)</p></td><td><p>2 (1k4)</p></td><td><p>5 ([[/r 2d4]])</p></td></tr><tr><td><p>Malá (truhla, loutna)</p></td><td><p>3 (1k6)</p></td><td><p>10 ([[/r 3d6]])</p></td></tr><tr><td><p>Střední (sud, lustr)</p></td><td><p>4 (1k8)</p></td><td><p>18 ([[/r 4d8]])</p></td></tr><tr><td><p>Velká (vůz, jídelní stůl)</p></td><td><p>5 (1k10)</p></td><td><p>27 ([[/r 5d10]])</p></td></tr></tbody></table><p><em><strong>Typy zranění a předměty.</strong></em> Předměty mají imunitu vůči jedovému a psychickému zranění. GM může rozhodnout, že některé typy zranění jsou proti předmětu více či méně účinné. Například drtivé zranění se hodí k rozbíjení, ale ne k řezání. Papírové nebo látkové předměty mohou být zranitelné ohnivým zraněním.</p><p><em><strong>Žádné hodnoty vlastností.</strong></em> Předmět nemá hodnoty vlastností, pokud mu je pravidlo nepřidělí. Bez nich nemůže provádět ověření vlastností a ve všech záchranných hodech neuspěje.</p>"
+     "text": "<p>Předměty lze poškodit útoky a některými kouzly podle pravidel níže. Pokud je předmět mimořádně křehký, může GM dovolit bytosti rozbít ho automaticky akcí @UUID[.f4fZHwBvpbpzRyn4]{Útok} nebo @UUID[.UDlogfdiT2uYEZz4]{Použití}.</p><p><em><strong>Obranné číslo.</strong></em> Tabulka Obranné číslo předmětů navrhuje OČ různých materiálů.</p><table><caption>Obranné číslo předmětů</caption><thead><tr><th><p>OČ</p></th><th><p>Materiál</p></th></tr></thead><tbody><tr><td><p>11</p></td><td><p>Látka, papír, provaz</p></td></tr><tr><td><p>13</p></td><td><p>Krystal, sklo, led</p></td></tr><tr><td><p>15</p></td><td><p>Dřevo</p></td></tr><tr><td><p>17</p></td><td><p>Kámen</p></td></tr><tr><td><p>19</p></td><td><p>Železo, ocel</p></td></tr><tr><td><p>21</p></td><td><p>Mithril</p></td></tr><tr><td><p>23</p></td><td><p>Adamantin</p></td></tr></tbody></table><p><em><strong>Životy.</strong></em> Předmět je zničen, když má 0 životů. Tabulka Životy předmětů navrhuje životy křehkých a odolných předmětů velké nebo menší velikosti. U obrovského nebo gigantického předmětu ho rozděl na části velké nebo menší velikosti a životy každé části sleduj zvlášť. GM rozhodne, zda zničení části předmětu způsobí zhroucení celku.</p><table><caption>Životy předmětů</caption><thead><tr><th><p>Velikost</p></th><th><p>Křehký</p></th><th><p>Odolný</p></th></tr></thead><tbody><tr><td><p>Drobná (láhev, zámek)</p></td><td><p>2 (1k4)</p></td><td><p>5 ([[/r 2d4]])</p></td></tr><tr><td><p>Malá (truhla, loutna)</p></td><td><p>3 (1k6)</p></td><td><p>10 ([[/r 3d6]])</p></td></tr><tr><td><p>Střední (sud, lustr)</p></td><td><p>4 (1k8)</p></td><td><p>18 ([[/r 4d8]])</p></td></tr><tr><td><p>Velká (vůz, jídelní stůl)</p></td><td><p>5 (1k10)</p></td><td><p>27 ([[/r 5d10]])</p></td></tr></tbody></table><p><em><strong>Typy zranění a předměty.</strong></em> Předměty mají imunitu vůči jedovému a psychickému zranění. GM může rozhodnout, že některé typy zranění jsou proti předmětu více či méně účinné. Například drtivé zranění se hodí k rozbíjení, ale ne k řezání. Papírové nebo látkové předměty mohou být zranitelné ohnivým zraněním.</p><p><em><strong>Žádné hodnoty vlastností.</strong></em> Předmět nemá hodnoty vlastností, pokud mu je pravidlo nepřidělí. Bez nich nemůže provádět ověření vlastností a ve všech záchranných hodech neuspěje.</p>"
     },
     "Bright Light": {
      "name": "Jasné světlo",
@@ -252,7 +252,7 @@
     },
     "Climbing": {
      "name": "Šplhání",
-     "text": "<p>Při šplhání tě každý metr pohybu stojí metr navíc (ve @UUID[.9tzB6KQDTIuw1FlZ]{ztíženém terénu} dva metry navíc). Pokud máš rychlost šplhání a šplháš s ní, tuto cenu navíc ignoruješ.</p><p>Podle uvážení GM může šplhání po kluzkém povrchu nebo povrchu s málo chyty vyžadovat úspěšné ověření [[/check dc=15 ath]].</p>"
+     "text": "<p>Při šplhání tě každý metr pohybu stojí metr navíc (v @UUID[.9tzB6KQDTIuw1FlZ]{těžkém terénu} dva metry navíc). Pokud máš rychlost šplhání a šplháš s ní, tuto cenu navíc ignoruješ.</p><p>Podle uvážení GM může šplhání po kluzkém povrchu nebo povrchu s málo chyty vyžadovat úspěšné ověření [[/check dc=15 ath]].</p>"
     },
     "Concentration": {
      "name": "Soustředění"
@@ -316,8 +316,8 @@
      "text": "<p>Hráčská postava si musí hodit záchranný hod proti smrti, pokud začíná svůj tah s 0 životy. <em>Viz také</em> @UUID[Compendium.dnd5e.content24.JournalEntry.phbDamageAndHeal]{Zranění a léčení}.</p>"
     },
     "Difficult Terrain": {
-     "name": "Ztížený terén",
-     "text": "<p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.6tqz947qO8vPyxvD inline]</p><p>Políčko je ztíženým terénem, pokud se v něm nachází cokoli z následujícího nebo něco podobného:</p><ul><li><p>Bytost, která není drobná ani tvým spojencem</p></li><li><p>Nábytek určený pro bytosti tvé velikosti nebo větší</p></li><li><p>Hluboký sníh, led, suť nebo podrost</p></li><li><p>Tekutina hluboká od holení po pás</p></li><li><p>Úzký otvor pro bytost o jednu velikost menší, než jsi ty</p></li><li><p>Svah se sklonem 20 stupňů nebo víc</p></li></ul>"
+     "name": "Těžký terén",
+     "text": "<p>@Embed[Compendium.dnd5e.content24.JournalEntry.phbAppendixDRule.JournalEntryPage.6tqz947qO8vPyxvD inline]</p><p>Políčko je těžkým terénem, pokud se v něm nachází cokoli z následujícího nebo něco podobného:</p><ul><li><p>Bytost, která není drobná ani tvým spojencem</p></li><li><p>Nábytek určený pro bytosti tvé velikosti nebo větší</p></li><li><p>Hluboký sníh, led, suť nebo podrost</p></li><li><p>Tekutina hluboká od holení po pás</p></li><li><p>Úzký otvor pro bytost o jednu velikost menší, než jsi ty</p></li><li><p>Svah se sklonem 20 stupňů nebo víc</p></li></ul>"
     },
     "Difficulty Class": {
      "name": "Stupeň obtížnosti",
@@ -437,7 +437,7 @@
     },
     "Long Jump": {
      "name": "Skok do dálky",
-     "text": "<p>Při skoku do dálky skočíš vodorovně až do vzdálenosti 0,3 m × tvoje hodnota Síly, pokud se těsně před skokem rozběhneš alespoň 3 m. Při skoku do dálky z místa skočíš jen poloviční vzdálenost. V obou případech tě každý metr skoku stojí metr pohybu.</p><p>Pokud dopadneš do &amp;Reference[difficult-terrain]{ztíženého terénu}, musíš uspět v ověření [[/check 10 acr]], jinak budeš ve stavu &amp;Reference[Prone]{ležící}.</p><p>Toto pravidlo předpokládá, že na výšce skoku nezáleží, například při skoku přes potok nebo propast. Podle uvážení GM musíš k překonání nízké překážky (ne vyšší než čtvrtina délky skoku), například živého plotu nebo nízké zídky, uspět v ověření [[/check 10 ath]]. Jinak do překážky narazíš.</p>"
+     "text": "<p>Při skoku do dálky skočíš vodorovně až do vzdálenosti 0,3 m × tvoje hodnota Síly, pokud se těsně před skokem rozběhneš alespoň 3 m. Při skoku do dálky z místa skočíš jen poloviční vzdálenost. V obou případech tě každý metr skoku stojí metr pohybu.</p><p>Pokud dopadneš do &amp;Reference[difficult-terrain]{těžkého terénu}, musíš uspět v ověření [[/check 10 acr]], jinak budeš ve stavu &amp;Reference[Prone]{ležící}.</p><p>Toto pravidlo předpokládá, že na výšce skoku nezáleží, například při skoku přes potok nebo propast. Podle uvážení GM musíš k překonání nízké překážky (ne vyšší než čtvrtina délky skoku), například živého plotu nebo nízké zídky, uspět v ověření [[/check 10 ath]]. Jinak do překážky narazíš.</p>"
     },
     "Knocking Out a Creature": {
      "name": "Omráčení bytosti",
@@ -573,7 +573,7 @@
     },
     "Swimming": {
      "name": "Plavání",
-     "text": "<p>Při plavání tě každý metr pohybu stojí metr navíc (ve @UUID[.9tzB6KQDTIuw1FlZ]{ztíženém terénu} dva metry navíc). Pokud máš rychlost plavání a plaveš s ní, tuto cenu navíc ignoruješ. Podle uvážení GM může pohyb v rozbouřené vodě vyžadovat úspěšné ověření [[/check dc=15 ath]].</p>"
+     "text": "<p>Při plavání tě každý metr pohybu stojí metr navíc (v @UUID[.9tzB6KQDTIuw1FlZ]{těžkém terénu} dva metry navíc). Pokud máš rychlost plavání a plaveš s ní, tuto cenu navíc ignoruješ. Podle uvážení GM může pohyb v rozbouřené vodě vyžadovat úspěšné ověření [[/check dc=15 ath]].</p>"
     },
     "Target": {
      "name": "Cíl",
@@ -760,16 +760,16 @@
      "text": "<p><strong>Usilovný pochod. </strong>Tabulka Cestovní tempo předpokládá, že postavy cestují 8 hodin denně. Mohou pokračovat i déle, ale riskují únavu.</p><p>Za každou hodinu cesty navíc nad 8 hodin urazí postavy vzdálenost uvedenou ve sloupci Hodinu pro své tempo a každá postava si musí na konci hodiny hodit záchranný hod na Odolnost. SO je 10 + 1 za každou hodinu nad 8 hodin. Při neúspěchu postava utrpí jeden stupeň &amp;Reference[Exhaustion]{únavy}.</p>"
     },
     "hFW5BR2yHHwwgurD": {
-     "name": "Ztížený terén",
-     "text": "<p>Každý metr pohybu ve ztíženém terénu tě stojí metr navíc, i když se na políčku jako ztížený terén počítá víc věcí.</p>"
+     "name": "Těžký terén",
+     "text": "<p>Každý metr pohybu v těžkém terénu tě stojí metr navíc, i když se na políčku jako těžký terén počítá víc věcí.</p>"
     },
     "Climbing, Swimming, and Crawling": {
      "name": "Šplhání, plavání a plazení",
-     "text": "<p>Při šplhání nebo plavání tě každý metr pohybu stojí metr navíc (ve ztíženém terénu dva metry navíc), pokud bytost nemá rychlost šplhání nebo plavání.</p><p>Podle uvážení GM může pohyb v rozbouřené vodě nebo šplhání po kluzkém povrchu či povrchu s málo chyty vyžadovat úspěšné ověření [[/check dc=15 ath]].</p>"
+     "text": "<p>Při šplhání nebo plavání tě každý metr pohybu stojí metr navíc (v těžkém terénu dva metry navíc), pokud bytost nemá rychlost šplhání nebo plavání.</p><p>Podle uvážení GM může pohyb v rozbouřené vodě nebo šplhání po kluzkém povrchu či povrchu s málo chyty vyžadovat úspěšné ověření [[/check dc=15 ath]].</p>"
     },
     "Long Jump": {
      "name": "Skok do dálky",
-     "text": "<p><strong>Skok do dálky.</strong> Při skoku do dálky skočíš vodorovně až do vzdálenosti 0,3 m × tvoje hodnota Síly, pokud se těsně před skokem rozběhneš alespoň 3 m. Při skoku do dálky z místa skočíš jen poloviční vzdálenost. V obou případech tě každý metr skoku stojí metr pohybu.</p><p>Pokud dopadneš do &amp;Reference[difficult-terrain]{ztíženého terénu}, musíš uspět v ověření [[/check dc=10 acr]], jinak budeš ve stavu &amp;Reference[prone]{ležící}.</p><p>Toto pravidlo předpokládá, že na výšce skoku nezáleží, například při skoku přes potok nebo propast. Podle uvážení GM musíš k překonání nízké překážky (ne vyšší než čtvrtina délky skoku), například živého plotu nebo nízké zídky, uspět v ověření [[/check dc=10 ath]]. Jinak do překážky narazíš.</p>"
+     "text": "<p><strong>Skok do dálky.</strong> Při skoku do dálky skočíš vodorovně až do vzdálenosti 0,3 m × tvoje hodnota Síly, pokud se těsně před skokem rozběhneš alespoň 3 m. Při skoku do dálky z místa skočíš jen poloviční vzdálenost. V obou případech tě každý metr skoku stojí metr pohybu.</p><p>Pokud dopadneš do &amp;Reference[difficult-terrain]{těžkého terénu}, musíš uspět v ověření [[/check dc=10 acr]], jinak budeš ve stavu &amp;Reference[prone]{ležící}.</p><p>Toto pravidlo předpokládá, že na výšce skoku nezáleží, například při skoku přes potok nebo propast. Podle uvážení GM musíš k překonání nízké překážky (ne vyšší než čtvrtina délky skoku), například živého plotu nebo nízké zídky, uspět v ověření [[/check dc=10 ath]]. Jinak do překážky narazíš.</p>"
     },
     "High Jump": {
      "name": "Skok do výšky",
@@ -844,8 +844,8 @@
      "text": "<p>Reakce je zvláštní akce, kterou provádíš v odpověď na spouštěč určený v jejím popisu. Reakci můžeš provést v tahu jiné bytosti, a pokud ji provedeš ve svém tahu, můžeš tak učinit, i když jsi provedl akci, bonusovou akci nebo obojí. Jakmile reakci provedeš, nemůžeš provést další až do začátku svého příštího tahu. Příležitostný útok je reakce dostupná všem bytostem.</p>"
     },
     "6tqz947qO8vPyxvD": {
-     "name": "Ztížený terén",
-     "text": "<p>Pokud je políčko ztíženým terénem, stojí tě každý metr pohybu v něm metr navíc. Například pohyb o 1,5 m ztíženým terénem tě stojí 3 m pohybu. Ztížený terén se nesčítá; políčko buď ztíženým terénem je, nebo není.</p>"
+     "name": "Těžký terén",
+     "text": "<p>Pokud je políčko těžkým terénem, stojí tě každý metr pohybu v něm metr navíc. Například pohyb o 1,5 m těžkým terénem tě stojí 3 m pohybu. Těžký terén se nesčítá; políčko buď těžkým terénem je, nebo není.</p>"
     },
     "Being Prone": {
      "name": "Ležení",
@@ -857,11 +857,11 @@
     },
     "Crawling": {
      "name": "Plazení",
-     "text": "<p>Při plazení tě každý metr pohybu stojí metr navíc (ve &amp;Reference[Difficult Terrain]{ztíženém terénu} dva metry navíc).</p>"
+     "text": "<p>Při plazení tě každý metr pohybu stojí metr navíc (v &amp;Reference[Difficult Terrain]{těžkém terénu} dva metry navíc).</p>"
     },
     "Moving Around Other Creatures": {
      "name": "Pohyb kolem jiných bytostí",
-     "text": "<p>Během pohybu můžeš projít políčkem spojence, bytosti ve stavu &amp;Reference[Incapacitated]{neschopný}, drobné bytosti nebo bytosti, která je o dvě velikosti větší či menší než ty.</p><p>Políčko jiné bytosti je pro tebe &amp;Reference[Difficult Terrain]{ztíženým terénem}, pokud tato bytost není drobná nebo tvůj spojenec.</p><p>Pohyb nemůžeš dobrovolně ukončit na políčku obsazeném jinou bytostí. Pokud nějak ukončíš tah na políčku s jinou bytostí, jsi ve stavu &amp;Reference[Prone]{ležící}, pokud nejsi drobný nebo větší než ona.</p>"
+     "text": "<p>Během pohybu můžeš projít políčkem spojence, bytosti ve stavu &amp;Reference[Incapacitated]{neschopný}, drobné bytosti nebo bytosti, která je o dvě velikosti větší či menší než ty.</p><p>Políčko jiné bytosti je pro tebe &amp;Reference[Difficult Terrain]{těžkým terénem}, pokud tato bytost není drobná nebo tvůj spojenec.</p><p>Pohyb nemůžeš dobrovolně ukončit na políčku obsazeném jinou bytostí. Pokud nějak ukončíš tah na políčku s jinou bytostí, jsi ve stavu &amp;Reference[Prone]{ležící}, pokud nejsi drobný nebo větší než ona.</p>"
     },
     "Flying Movement": {
      "name": "Pohyb létáním",
@@ -1228,7 +1228,7 @@
      "text": "<p>Pokud touto zbraní zasáhneš bytost hodem na útok na blízko, můžeš si touto zbraní hodit na útok na blízko proti druhé bytosti do 1,5 m od první, která je také ve tvém dosahu. Při zásahu utrpí druhá bytost zranění zbraně, ale nepřičítáš k němu opravu vlastnosti, pokud není záporná. Tento útok navíc můžeš provést jen jednou za tah.</p>"
     },
     "Graze": {
-     "name": "Škrábnutí",
+     "name": "Záludnost",
      "text": "<p>Pokud tvůj hod na útok touto zbraní bytost mine, můžeš jí způsobit zranění rovné opravě vlastnosti, kterou jsi při hodu na útok použil. Toto zranění je stejného typu jako zranění zbraně a lze ho zvýšit jen zvýšením opravy vlastnosti.</p>"
     },
     "Nick": {
@@ -1237,7 +1237,7 @@
     },
     "Push": {
      "name": "Zatlačení",
-     "text": "<p>Pokud touto zbraní zasáhneš bytost velikosti velká nebo menší, můžeš ji odstrčit až o 3 m přímo od sebe.</p>"
+     "text": "<p>Pokud touto zbraní zasáhneš bytost velké nebo menší velikosti, můžeš ji odstrčit až o 3 m přímo od sebe.</p>"
     },
     "Sap": {
      "name": "Oslabení",

@@ -12,7 +12,7 @@ export const DEFAULT_RECIPES = [
     check: { tool: "herb" }, dc: 10, gold: 25, days: 1, time: "1 den",
     parts: [],
     result: { pack: "dnd5e.equipment24", name: "Potion of Healing", czName: "Léčivý lektvar", qty: 1 },
-    note: "Byliny z okolí Emberwoodu. Tržní cena 50 zl."
+    note: "Byliny z okolí Emberwoodu."
   },
   {
     id: "protijed", cat: "Běžné", name: "Protijed",
@@ -57,14 +57,14 @@ export const DEFAULT_RECIPES = [
     parts: [{ name: "Střep delerium", qty: 1 }],
     risk: { dc: 15, text: "Mletí delerium je nebezpečné. Mimo antimagické pole hoď záchranu na Odolnost, jinak získáš stupeň kontaminace." },
     result: { world: "Refined Delerium Dust", czName: "Rafinovaný delerijní prach", qty: 1 },
-    note: "Podle knihy (příloha D) se prach mele z krystalů. Ametystová akademie to umí bezpečně."
+    note: "Ametystová akademie ho umí mlít bezpečně."
   },
   {
     id: "delerijni-sipy", cat: "Delerium", name: "Šíp s kaleným delerijním hrotem",
     check: { tool: "smith" }, dc: 15, gold: 1000, days: 5, time: "5 dní",
     parts: [{ name: "Krystal delerium", qty: 1 }],
-    risk: { dc: 12, text: "Opracování střepu: záchrana na Odolnost, jinak stupeň kontaminace." },
-    result: { world: "Hardened Delerium-tipped Arrows", czName: "Šíp s kaleným delerijním hrotem", qty: 1 },
+    risk: { dc: 12, text: "Opracování krystalu: záchrana na Odolnost, jinak stupeň kontaminace." },
+    result: { world: "Hardened Delerium-tipped Arrows", czName: "Šíp s kaleným delerijním hrotem", qty: 10 },
     note: ""
   },
   {
@@ -88,7 +88,7 @@ export const DEFAULT_RECIPES = [
     id: "delerijni-cepel", cat: "Delerium", name: "Čepel kovaná deleriem",
     check: { tool: "smith" }, dc: 18, gold: 1000, days: 20, time: "20 dní",
     parts: [{ name: "Krystal delerium", qty: 1 }],
-    requires: "Kovárna (Spokes Smithy v Emberwoodu nebo kovárna frakce).",
+    requires: "Kovárna ve Spokes v Drakkenheimu nebo kovárna frakce.",
     result: { world: "Delerium-Forged Blade", czName: "Čepel kovaná deleriem", qty: 1 },
     note: ""
   },
@@ -152,7 +152,7 @@ export const DEFAULT_RECIPES = [
     parts: [{ name: "Zrnko delerium", qty: 1 }],
     risk: { dc: 10, text: "Drcení zrnka: záchrana na Odolnost, jinak stupeň kontaminace." },
     result: { pack: "world.zbozi-rise-upira", name: "Delerijní inkoust", czName: "Delerijní inkoust", qty: 1 },
-    note: "Nutný na svitky kouzel 2. a 3. úrovně. Ametystová akademie ho vykoupí za 15 zl."
+    note: "Nutný na svitky kouzel 2. a 3. úrovně."
   },
   {
     id: "padelana-pecet", cat: "Písař", name: "Padělaná pečeť čistoty",
@@ -195,28 +195,28 @@ export const DEFAULT_RECIPES = [
     id: "magicky-neobvykly", cat: "Magické předměty", name: "Neobvyklý magický předmět",
     check: { skill: "arc" }, dc: 15, gold: 100, days: 10, time: "10 dní",
     parts: [{ name: "Úlomek delerium", qty: 1 }],
-    requires: "Sesílatel kouzel 5. úrovně (na uvážení PJ). Delerium nahradí polovinu ceny.",
+    requires: "Sesílatel kouzel 5. úrovně. Delerium ušetří dvojnásobek své ceny, nejvýš polovinu ceny předmětu.",
     result: null, note: "PJ po úspěchu přidá vybraný předmět ručně."
   },
   {
     id: "magicky-vzacny", cat: "Magické předměty", name: "Vzácný magický předmět",
     check: { skill: "arc" }, dc: 18, gold: 1000, days: 50, time: "50 dní",
     parts: [{ name: "Střep delerium", qty: 1 }],
-    requires: "Sesílatel kouzel 5. úrovně. Delerium nahradí polovinu ceny.",
+    requires: "Sesílatel kouzel 5. úrovně. Delerium ušetří dvojnásobek své ceny, nejvýš polovinu ceny předmětu.",
     result: null, note: "PJ po úspěchu přidá vybraný předmět ručně."
   },
   {
     id: "magicky-velmi-vzacny", cat: "Magické předměty", name: "Velmi vzácný magický předmět",
     check: { skill: "arc" }, dc: 21, gold: 10000, days: 125, time: "125 dní",
-    parts: [{ name: "Krystal delerium", qty: 1 }],
-    requires: "Sesílatel kouzel 5. úrovně. Delerium nahradí polovinu ceny.",
+    parts: [{ name: "Geoda delerium", qty: 1 }],
+    requires: "Sesílatel kouzel 5. úrovně. Delerium ušetří dvojnásobek své ceny, nejvýš polovinu ceny předmětu.",
     result: null, note: "PJ po úspěchu přidá vybraný předmět ručně."
   },
   {
     id: "magicky-legendarni", cat: "Magické předměty", name: "Legendární magický předmět",
     check: { skill: "arc" }, dc: 25, gold: 50000, days: 250, time: "250 dní",
-    parts: [{ name: "Geoda delerium", qty: 1 }],
-    requires: "Sesílatel kouzel 5. úrovně a souhlas PJ. Delerium nahradí polovinu ceny.",
+    parts: [{ name: "Geoda delerium", qty: 5 }],
+    requires: "Sesílatel kouzel 5. úrovně a souhlas PJ. Delerium ušetří dvojnásobek své ceny, nejvýš polovinu ceny předmětu.",
     result: null, note: "PJ po úspěchu přidá vybraný předmět ručně."
   }
 ];

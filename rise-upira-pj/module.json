@@ -1,15 +1,34 @@
 {
   "id": "rise-upira-pj",
   "title": "Říše upíra – PJ panel",
-  "description": "Český přehled pro vypravěče (dashboard): sezení, čas a počasí, fronty, reputace, pokladna, výroba, automatický nový den a balíček změn po sezení. Jednotný vzhled Říše upíra pro okna, chat a deníky. Data ukládá do deníků světa.",
-  "version": "1.6.0",
-  "authors": [{ "name": "Yancho" }],
-  "compatibility": { "minimum": "14", "verified": "14.370" },
-  "esmodules": ["scripts/main.js"],
-  "styles": ["styles/panel.css"],
+  "description": "Český panel pro vypravěče. Stůl (list, další scéna s mapou a hudbou, tajemství), družina, hledání v pravidlech, poznámky, síla boje, kontrola přípravy, výroba, pokladna, fronty a reputace. Data ukládá do deníků světa.",
+  "version": "1.7.0",
+  "authors": [
+    {
+      "name": "Yancho"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.370"
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/panel.css"
+  ],
   "socket": true,
   "relationships": {
-    "systems": [{ "id": "dnd5e", "type": "system", "compatibility": { "minimum": "6.0.0" } }]
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.0"
+        }
+      }
+    ]
   },
   "url": "https://github.com/Fischyan/foundry-cestina/tree/main/rise-upira-pj",
   "manifest": "https://raw.githubusercontent.com/Fischyan/foundry-cestina/main/rise-upira-pj/module.json",

@@ -14,7 +14,7 @@ const HISTORY_MAX = 10;
 /* ------------------------------------------------------------------ */
 
 export function snapshot() {
-  const { Session, Fronts, Renown, partyActors, gameDate, purseGp, deleriumOf, suppliesOf, currentKraj, nexusFactions, level, findJournal, W } = D;
+  const { Stul, Session, Fronts, Renown, partyActors, gameDate, purseGp, deleriumOf, suppliesOf, currentKraj, nexusFactions, level, findJournal, W } = D;
   const st = Renown.state();
   const prep = findJournal("prep");
   return {
@@ -36,6 +36,7 @@ export function snapshot() {
       supplies: suppliesOf(a)
     })),
     fronts: Fronts.list(),
+    stul: Stul.summary(),
     reputation: nexusFactions().map((fj) => ({ id: fj.id, name: fj.name, value: st.f[fj.id]?.value ?? 0, level: level(st.f[fj.id]?.value ?? 0), known: !!st.f[fj.id]?.known })),
     prep: prep ? { id: prep.id, name: prep.name } : null,
     quests: game.journal
@@ -350,7 +351,7 @@ async function onWorldTime(worldTime, delta) {
   lastDayCard = Date.now();
   const { esc } = D;
   const frontHtml = moved.length
-    ? `<h4>Fronty se posunuly</h4><ul>${moved.map((m) => `<li${m.full ? ' class="rup-err"' : ""}>${esc(m.name)}: +${m.n} → ${m.value}/${m.max}${m.full ? " – <strong>nastává její událost!</strong>" : ""}</li>`).join("")}</ul>`
+    ? `<h4>Ve světě se něco pohnulo</h4><ul>${moved.map((m) => `<li${m.full ? ' class="rup-err"' : ""}>${esc(m.name)}: +${m.n} → ${m.value}/${m.max}${m.full ? " – <strong>nastává její událost!</strong>" : ""}</li>`).join("")}</ul>`
     : "";
   const low = D.partyActors().filter((a) => {
     const s = D.suppliesOf(a);
@@ -363,10 +364,10 @@ async function onWorldTime(worldTime, delta) {
       icon: "fa-sun",
       title: days > 1 ? `Uplynulo ${days} dní` : "Nový den",
       sub: D.gameDate(),
-      body: `${frontHtml}${low.length ? `<p class="rup-warn">Bez jídla nebo vody: ${low.map((a) => esc(a.name)).join(", ")}</p>` : ""}<p>Nezapomeň na jídlo a vodu za uplynulý den.</p>`,
+      body: `${frontHtml}${low.length ? `<p class="rup-warn">Bez jídla nebo vody: ${low.map((a) => esc(a.name)).join(", ")}</p>` : ""}<p>Jídlo a voda za včerejšek: ťukni, jen jestli jsi to neudělal už večer.</p>`,
       buttons: [
         { label: "Konec dne – jídlo a voda", icon: "fa-bowl-food", action: "macro", arg: "Konec dne – přežití" },
-        { label: "Přehled", icon: "fa-chess-rook", action: "panel", arg: "overview" }
+        { label: "Družina", icon: "fa-users", action: "panel", arg: "overview" }
       ]
     })
   });

@@ -71,7 +71,7 @@ SUBS = [
     (r'\bNP\b', 'CP'),  # glossary: nonplayer character = cizí postava (CP)
 ]
 DND_OVERRIDES = {
-    'DND5E.WEAPON.Mastery.Graze': 'Škrábnutí',
+    'DND5E.WEAPON.Mastery.Graze': 'Záludnost',
     'DND5E.ConBlinded': 'Slepý/á',
     'DND5E.ConDeafened': 'Hluchý/á',
     'DND5E.ConExhaustion': 'Unavený/á',

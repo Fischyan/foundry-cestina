@@ -2,6 +2,23 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.7.0
+
+- **Stůl:** nová první záložka. List na stůl z aktuální přípravy, „Minule jste“, tajemství k odškrtnutí, text scén a rezerva. Velké tlačítko **Další scéna** otevře text, přepne hráčům mapu a pustí hudbu. Chybějící mapa nebo hudba nic nezastaví. Neodškrtnutá tajemství se nabídnou v další přípravě.
+- **Pravidla:** hledání v českých pravidlech i v domácích pravidlech (deník s vlajkou `world.rupRole = "pravidla"`), tabulka obtížností a seznam „Dořešit po sezení“.
+- **Síla boje:** odhad podle rozpočtu 2024 pro skutečný počet postav a jejich úrovně.
+- **Kontrola přípravy:** najde mrtvé odkazy, hody bez obtížnosti, chybějící nestvůry a místa, která by viděli hráči. Jen čte.
+- **Méně tlačítek:** pět záložek, vše ostatní je pod „Více“.
+- **Výroba:** upravené recepty, poznámky už neukazují ceny.
+
+### Jak má vypadat příprava
+
+- Deník s vlajkou `world.rupRole = "prep"`.
+- Stránka „List na stůl“. Seznam pod větou s „tajemství“ nebo položky začínající ☐ se berou jako tajemství.
+- Stránka „Minule jste“ (nepovinná).
+- Scény jsou stránky začínající číslem, třeba „1. Název (40 min)“. Ostatní stránky jsou rezerva.
+- Mapa a hudba scény: vlajka stránky `world.rupScena = { scene, playlist, sound }`, `playlist: "ticho"` hudbu vypne. Odhalení uprostřed scény: `pozdeji: { scene, playlist, sound, text }` přidá nad text tlačítko. Bez vlajky platí první odkaz na mapu a playlist v textu.
+
 ## Novinky 1.6.0
 
 - **Obchody bez cen:** hráči v obchodech Augur Nexus ceny nevidí. Když chtějí koupit nebo prodat, PJ dostane okno s cenou z ceníku a může ji přepsat, nebo obchod odmítnout. Jde vypnout v nastavení modulu.
@@ -37,9 +54,9 @@ Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny)
 - **Vzhled Říše upíra:** tmavá okna (panel, Výroba, Panství), karty v chatu a deníky modulu.
 - Fronty se ukládají do deníku jen pro PJ (dřív v nastavení světa, které dostávají i hráči).
 
-## Záložky
+## Co je pod „Více“
 
-- **Sezení:** přehled družiny (životy, únava, kontaminace, peníze), začátek a konec sezení se shrnutím změn, rychlé přepínání scén.
+- **Sezení a mapy:** číslo sezení, začátek a konec, rychlé přepínání map.
 - **Čas a počasí:** posun času (+10 min, +1 h, +8 h, do rána, +1 den), nové počasí (Simple Weather), makra pro přežití a Opar.
 - **Fronty:** hodiny velkého příběhu (jen pro PJ), +1/−1, nové fronty. Nahrazují modul Global Progress Clocks (data se převedou samy).
 - **Reputace:** frakce z Nexusu; standardně jen ty, které družina zná, ostatní na tlačítko. Hráči na stránce *Přehled* vidí jen frakce, které družina zná.

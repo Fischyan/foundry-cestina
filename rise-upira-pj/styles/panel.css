@@ -279,9 +279,6 @@
 .rup-panel .rup-hp em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 0.8em; line-height: 15px; color: #fff; text-shadow: 0 1px 2px #000; }
 .rup-panel .rup-pc-row { display: flex; align-items: center; gap: 3px; font-size: 0.9em; }
 .rup-panel .rup-pc-row > i { width: 18px; color: var(--rup-silver-dim); }
-.rup-panel .rup-pip { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--rup-silver-dim); transform: rotate(45deg); margin: 0 2px; }
-.rup-panel .rup-pip.on.exh { background: var(--rup-warn); border-color: var(--rup-warn); }
-.rup-panel .rup-pip.on.con { background: #7a4fc2; border-color: #a07ae0; }
 .rup-panel .rup-pc-stats { justify-content: space-between; margin-top: 2px; }
 
 .rup-panel .rup-fronts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
@@ -437,7 +434,7 @@ body.rup-phone #rup-pj-panel {
   border-radius: 0;
   transform: none !important;
 }
-body.rup-phone #rup-pj-panel .window-header { padding-top: env(safe-area-inset-top); }
+body.rup-phone #rup-pj-panel .window-header { padding-top: max(6px, env(safe-area-inset-top)); }
 body.rup-phone #rup-pj-panel .window-resize-handle,
 body.rup-phone #rup-pj-panel .window-header [data-action="close"] { display: none; }
 body.rup-phone .rup-panel .rup-phone-only { display: inline-block; margin-left: 0; }
@@ -489,3 +486,154 @@ body.rup-phone .rup-panel .rup-hero-main { min-width: 0; }
 .rup-offer .rup-offer-table { width: 100%; margin: 0.5rem 0; }
 .rup-offer .rup-offer-table input { width: 6.5rem; min-height: 2.4rem; font-size: 1.1rem; text-align: right; }
 .rup-offer .rup-offer-total { font-size: 1.15rem; font-weight: bold; }
+
+/* ==================================================================
+   Verze 1.7: Stůl, Pravidla, Síla boje, Kontrola, Další
+   ================================================================== */
+
+.rup-panel .rup-top { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; }
+.rup-panel .rup-top > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.rup-panel .rup-top strong { font-family: var(--rup-title-font); font-size: 1.45em; font-weight: normal; color: var(--rup-parchment); }
+.rup-panel .rup-top small { color: var(--rup-silver); font-size: 0.9em; }
+
+.rup-panel .rup-big {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  height: auto;
+  min-height: 58px;
+  padding: 8px 16px;
+  margin: 0 0 10px;
+  text-align: left;
+  font-size: 1.15em;
+  border-radius: 8px;
+  white-space: normal;
+}
+.rup-panel .rup-big > i { font-size: 1.4em; }
+.rup-panel .rup-big small,
+.rup-panel .rup-menu small { display: block; font-size: 0.78em; font-weight: normal; opacity: 0.85; line-height: 1.3; }
+
+.rup-panel .rup-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.rup-panel .rup-step { flex: 0 0 auto; width: auto; height: auto; min-height: 30px; padding: 4px 12px; border-radius: 16px; }
+.rup-panel .rup-step.shown { border-color: var(--rup-gold); color: #fff; background: rgba(184, 150, 90, 0.28); }
+.rup-panel .rup-step.now > i { color: var(--rup-blood-hi); }
+.rup-panel .rup-step.done:not(.shown) { color: var(--rup-text-dim); }
+
+.rup-panel .rup-sheet,
+.rup-panel .rup-rule {
+  padding: 10px 16px 12px;
+  border: 1px solid var(--rup-line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  font-size: 1.05em;
+}
+.rup-panel .rup-note-page h2 { font-size: 1.6em; }
+.rup-panel .rup-note-page p { margin: 0.5em 0; }
+.rup-panel .rup-note-page blockquote {
+  margin: 10px 0;
+  padding: 8px 14px;
+  border-left: 3px solid var(--rup-gold);
+  background: rgba(233, 223, 201, 0.09);
+  color: var(--rup-parchment);
+  font-size: 1.08em;
+}
+.rup-panel .rup-note-page table { border-collapse: collapse; background: none; border: none; }
+.rup-panel .rup-note-page th { text-align: left; color: var(--rup-gold); background: rgba(0, 0, 0, 0.3); padding: 4px 8px; }
+.rup-panel .rup-note-page td { text-align: left; vertical-align: top; padding: 5px 8px; border-top: 1px solid var(--rup-line); }
+.rup-panel .rup-note-page thead { background: none; border: none; color: inherit; }
+.rup-panel .rup-note-page a.content-link,
+.rup-panel .rup-note-page a.inline-roll,
+.rup-panel .rup-note-page .roll-link-group,
+.rup-panel .rup-note-page a.roll-action { background: rgba(255, 255, 255, 0.08); color: var(--rup-parchment); border-color: #4a383d; }
+.rup-panel tr.rup-now td { background: rgba(142, 27, 34, 0.35); }
+
+.rup-panel h3 small { text-transform: none; letter-spacing: 0; font-size: 0.7em; color: var(--rup-text-dim); }
+.rup-panel .rup-checks { list-style: none; margin: 0; padding: 0; }
+.rup-panel .rup-checks li { display: flex; gap: 4px; margin: 0 0 3px; }
+.rup-panel .rup-check {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 10px;
+  flex: 1 1 auto;
+  width: auto;
+  height: auto;
+  min-height: 32px;
+  padding: 5px 10px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.35;
+  background: rgba(0, 0, 0, 0.25);
+  border-color: var(--rup-line);
+}
+.rup-panel .rup-check > i { color: var(--rup-silver); }
+.rup-panel .rup-check.on { color: var(--rup-text-dim); }
+.rup-panel .rup-check.on > i { color: var(--rup-ok); }
+.rup-panel .rup-check.on > span { text-decoration: line-through; text-decoration-color: rgba(127, 174, 106, 0.7); }
+.rup-panel .rup-x { flex: 0 0 auto; width: 36px; height: auto; background: none; border-color: transparent; }
+
+.rup-panel .rup-inline { display: flex; gap: 6px; margin: 6px 0; }
+.rup-panel .rup-inline > input,
+.rup-panel .rup-inline > select { flex: 1 1 auto; min-width: 0; height: 34px; }
+.rup-panel .rup-inline > button { flex: 0 0 auto; width: auto; height: 34px; padding: 0 14px; }
+.rup-panel input[type="search"] { height: 38px; padding: 0 12px; font-size: 1.1em; background: rgba(0, 0, 0, 0.45); color: var(--rup-text); border: 1px solid var(--rup-gold); border-radius: 6px; }
+
+.rup-panel .rup-more { margin: 10px 0; }
+.rup-panel .rup-more > summary { cursor: pointer; padding: 8px 2px; color: var(--rup-gold); }
+.rup-panel .rup-note-item.shown { border-color: var(--rup-gold); }
+.rup-panel .rup-note-item.own { background: rgba(184, 150, 90, 0.12); }
+.rup-panel .rup-note-item span { display: block; }
+.rup-panel .rup-note-item span em { display: block; }
+
+.rup-panel .rup-dcs td small { display: block; color: var(--rup-text-dim); }
+.rup-panel .rup-dcs td:first-child { font-size: 1.25em; }
+
+.rup-panel .rup-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.rup-panel .rup-menu button { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: auto; min-height: 54px; padding: 8px 14px; text-align: left; white-space: normal; }
+.rup-panel .rup-menu button > i { width: 24px; font-size: 1.3em; text-align: center; color: var(--rup-gold); }
+
+.rup-panel .rup-verdict { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; padding: 12px 16px; border: 1px solid var(--rup-line); border-left: 6px solid var(--rup-silver-dim); border-radius: 8px; background: rgba(0, 0, 0, 0.3); }
+.rup-panel .rup-verdict strong { font-family: var(--rup-title-font); font-size: 1.7em; font-weight: normal; line-height: 1.1; color: var(--rup-parchment); }
+.rup-panel .rup-verdict small { color: var(--rup-text-dim); }
+.rup-panel .rup-verdict.warm, .rup-panel .rup-verdict.low { border-left-color: var(--rup-ok); }
+.rup-panel .rup-verdict.mid { border-left-color: var(--rup-warn); }
+.rup-panel .rup-verdict.high, .rup-panel .rup-verdict.over { border-left-color: var(--rup-bad); }
+.rup-panel .rup-meter { position: relative; height: 12px; margin: 4px 0; border-radius: 6px; background: #2a1a1e; }
+.rup-panel .rup-meter i { display: block; height: 100%; border-radius: 6px; background: var(--rup-silver); }
+.rup-panel .rup-meter b { position: absolute; top: -3px; width: 2px; height: 18px; background: var(--rup-gold); }
+.rup-panel .rup-foes { list-style: none; margin: 8px 0; padding: 0; }
+.rup-panel .rup-foes li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--rup-line); }
+.rup-panel .rup-foes li > b { min-width: 28px; text-align: center; }
+.rup-panel .rup-foes li small { display: block; color: var(--rup-text-dim); }
+.rup-panel .rup-foes .rup-btns button { width: 34px; height: 30px; font-size: 1.1em; }
+.rup-panel .rup-alerts li { display: flex; gap: 6px; align-items: baseline; }
+.rup-panel .rup-alerts li > i { flex: 0 0 18px; }
+.rup-panel .rup-tile { height: auto; min-height: 62px; white-space: normal; }
+
+/* Telefon: pět záložek se vejde vedle sebe, tlačítka na palec. */
+body.rup-phone .rup-panel .rup-nav { gap: 0; padding: 4px 2px 0; }
+body.rup-phone .rup-panel .rup-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1 1 0; min-width: 0; padding: 7px 1px 6px; font-size: 11.5px; }
+body.rup-phone .rup-panel .rup-tab i { font-size: 17px; }
+body.rup-phone .rup-panel .rup-nav .rup-refresh { flex: 0 0 34px; margin: 0; padding: 14px 0; text-align: center; }
+body.rup-phone .rup-panel .rup-step { min-height: 44px; border-radius: 22px; }
+body.rup-phone .rup-panel .rup-check { min-height: 48px; align-items: center; }
+body.rup-phone .rup-panel .rup-sheet,
+body.rup-phone .rup-panel .rup-rule { padding: 8px 10px; }
+body.rup-phone .rup-panel .rup-menu { grid-template-columns: 1fr; }
+body.rup-phone .rup-panel .rup-inline > input,
+body.rup-phone .rup-panel .rup-inline > select,
+body.rup-phone .rup-panel input[type="search"] { min-height: 44px; font-size: 16px; }
+body.rup-phone .rup-panel .rup-foes .rup-btns button,
+body.rup-phone .rup-panel .rup-front .rup-btns button { width: 48px; height: 44px; }
+body.rup-phone .rup-panel .rup-note-page table { font-size: 0.92em; }
+body.rup-phone .rup-panel .rup-front { flex-wrap: wrap; }
+
+.rup-panel .rup-buttons button { min-height: 32px; }
+.rup-panel .rup-pc-state { gap: 8px; font-size: 0.9em; }
+.rup-panel .rup-pc-state b { padding: 1px 8px; border-radius: 10px; }
+.rup-panel .rup-pc-state b.exh { background: rgba(224, 160, 67, 0.25); color: #f6cf95; }
+.rup-panel .rup-pc-state b.con { background: rgba(122, 79, 194, 0.35); color: #d6c1ff; }
+.rup-panel .rup-big.calm { background: transparent; border: 1px solid var(--rup-silver-dim); box-shadow: none; }
+.rup-panel .window-header { flex-shrink: 0; }

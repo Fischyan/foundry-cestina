@@ -21,6 +21,7 @@ export const Notes = {
     };
     const role = (r) => game.journal.find((j) => j.getFlag(W, "rupRole") === r);
     add(role("prep"), "Příprava sezení");
+    add(role("pravidla"), "Naše pravidla");
     add(role("hub"), "Rozcestník PJ");
     const cenik = game.journal.find((j) => j.pages.some((p) => p.name?.startsWith("Ceník")));
     add(cenik);
@@ -68,10 +69,14 @@ export const Notes = {
     return out.sort((a, b) => b.score - a.score).slice(0, 30);
   },
 
+  enrich(html, relativeTo) {
+    return TE().enrichHTML(html ?? "", { secrets: game.user.isGM, relativeTo, documents: true, links: true, rolls: true });
+  },
+
   async pageHtml(p) {
     if (p.type === "image") return `<img class="rup-note-img" src="${esc(p.src)}" alt="${esc(p.name)}">${p.image?.caption ? `<p>${esc(p.image.caption)}</p>` : ""}`;
     if (p.type === "text") {
-      return TE().enrichHTML(p.text?.content ?? "", { secrets: game.user.isGM, relativeTo: p, documents: true, links: true, rolls: true });
+      return this.enrich(p.text?.content, p);
     }
     return `<p class="rup-hint">Tuhle stránku (${esc(p.type)}) jde otevřít jen v deníku.</p><button type="button" data-action="noteSheet" data-uuid="${p.uuid}"><i class="fa-solid fa-book-open"></i> Otevřít v deníku</button>`;
   },

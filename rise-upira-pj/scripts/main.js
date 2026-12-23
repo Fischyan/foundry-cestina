@@ -4,6 +4,10 @@ import { card, CARD_ACTIONS } from "./ui.js";
 import { initAutomation, snapshot, Bundle } from "./automation.js";
 import { Notes, Phone } from "./notes.js";
 import { registerShopSettings, initShop } from "./obchod.js";
+import { Stul, initStul } from "./stul.js";
+import { Pravidla } from "./pravidla.js";
+import { Boj, initBoj } from "./boj.js";
+import { Kontrola } from "./kontrola.js";
 
 const MOD = "rise-upira-pj";
 const W = "world";
@@ -15,6 +19,8 @@ const { ApplicationV2 } = foundry.applications.api;
 /* ------------------------------------------------------------------ */
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
+/** 1 den, 2 dny, 5 dní. */
+const dny = (n) => `${n} ${n === 1 ? "den" : n >= 2 && n <= 4 ? "dny" : "dní"}`;
 const num = (n, d = 2) => {
   const v = Math.round(Number(n || 0) * 10 ** d) / 10 ** d;
   return v.toLocaleString("cs-CZ", { maximumFractionDigits: d });
@@ -818,12 +824,7 @@ const Session = {
         })
       });
     if (game.settings.get(MOD, "weatherOnStart")) await Weather.regenerate();
-    try {
-      const gm = game.modules.get("gm-screen");
-      if (gm?.active) gm.api?.toggleGmScreenVisibility?.(true);
-    } catch (e) {
-      /* nic */
-    }
+    await Stul.sync();
   },
   async end() {
     const s = foundry.utils.deepClone(this.get());
@@ -838,6 +839,10 @@ const Session = {
     const exp = lg.filter((l) => l.amt < 0).reduce((a, l) => a - l.amt, 0);
     s.active = false;
     await this.set(s);
+    await Stul.sync({ end: true });
+    const table = Stul.summary();
+    const list = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    const tableHtml = `${table.nezaznelo?.length ? `<h4>Tajemství, která nezazněla (${table.nezaznelo.length})</h4><p>Nabídnou se příště.</p>` : ""}${table.doresit.length ? `<h4>Dořešit</h4>${list(table.doresit)}` : ""}`;
     await ChatMessage.create({
       whisper: ChatMessage.getWhisperRecipients("GM"),
       content: card({
@@ -845,8 +850,8 @@ const Session = {
         icon: "fa-flag-checkered",
         title: `Konec sezení ${s.no || ""}`,
         sub: gameDate(),
-        body: `<h4>Reputace</h4>${rnHtml}<h4>Pokladna</h4><p>Příjmy ${num(inc)} zl, výdaje ${num(exp)} zl (${lg.length} záznamů).</p><h4>Fronty</h4><p>${Fronts.list().map((c) => `${esc(c.name)} ${c.value}/${c.max}`).join(" · ") || "–"}</p><p><em>Zápis a aktualizaci všeho udělá Claude z nahrávky. Fronty, kterým družina nezabránila, můžeš posunout tady:</em></p>`,
-        buttons: [{ label: "Otevřít fronty", icon: "fa-clock", action: "panel", arg: "fronts" }]
+        body: `${tableHtml}<h4>Reputace</h4>${rnHtml}<h4>Pokladna</h4><p>Příjmy ${num(inc)} zl, výdaje ${num(exp)} zl (${lg.length} záznamů).</p><h4>Co se blíží ve světě</h4><p>${Fronts.list().map((c) => `${esc(c.name)} ${c.value}/${c.max}`).join(" · ") || "–"}</p><p><em>Zápis a aktualizaci všeho udělá Claude z nahrávky. Události, kterým družina nezabránila, můžeš posunout tady:</em></p>`,
+        buttons: [{ label: "Co se blíží ve světě", icon: "fa-clock", action: "panel", arg: "fronts" }]
       })
     });
   }
@@ -1083,25 +1088,49 @@ function weatherText() {
   }
 }
 
+/** Denní doba, počasí a kraj jednou větou. */
+function around() {
+  const kraj = currentKraj();
+  return [partOfDay(), weatherText(), kraj ? `${kraj.nazev} (ceny ×${num(kraj.nasobek ?? 1)})` : ""].filter(Boolean).join(" · ");
+}
+
 /* ------------------------------------------------------------------ */
 /* Panel                                                                */
 /* ------------------------------------------------------------------ */
 
+/** Co je při hře pořád po ruce. Zbytek je pod „Více“. */
 const TABS = [
-  ["overview", "Přehled", "fa-chess-rook"],
+  ["stul", "Stůl", "fa-scroll"],
+  ["overview", "Družina", "fa-users"],
+  ["rules", "Pravidla", "fa-scale-balanced"],
   ["notes", "Poznámky", "fa-book-open"],
-  ["session", "Sezení", "fa-users"],
-  ["time", "Čas a počasí", "fa-cloud-sun"],
-  ["fronts", "Fronty", "fa-clock"],
-  ["renown", "Reputace", "fa-flag"],
-  ["ledger", "Pokladna", "fa-coins"],
-  ["craft", "Výroba", "fa-hammer"],
-  ["auto", "Automatizace", "fa-gears"]
+  ["more", "Více", "fa-ellipsis"]
 ];
+
+const MORE = [
+  ["Při hře", [
+    ["fight", "Síla boje", "fa-skull-crossbones", "Zvládne to družina?"],
+    ["time", "Čas a počasí", "fa-cloud-sun", "Posunout den, nové počasí"],
+    ["craft", "Výroba", "fa-hammer", "Recepty a sběr z nestvůr"],
+    ["ledger", "Pokladna", "fa-coins", "Kdo má kolik, příjmy a výdaje"]
+  ]],
+  ["Mezi sezeními", [
+    ["check", "Kontrola přípravy", "fa-clipboard-check", "Je všechno připravené?"],
+    ["fronts", "Co se blíží ve světě", "fa-clock", "Události, které běží i bez hráčů"],
+    ["renown", "Reputace", "fa-flag", "Co si o družině myslí frakce"],
+    ["session", "Sezení a mapy", "fa-map", "Číslo sezení, všechny mapy"],
+    ["auto", "Zápis po sezení", "fa-gears", "Sem zapisuje Claude, jde vrátit"]
+  ]]
+];
+const MORE_TABS = new Map(MORE.flatMap(([, tabs]) => tabs.map((t) => [t[0], t])));
 
 class PJPanel extends ApplicationV2 {
   static instance;
-  tab = "overview";
+  tab = "stul";
+  stul = { prep: null, page: null };
+  rule = { q: "", id: null };
+  boj = { items: [], q: "" };
+  check = { id: null };
   craftActor = null;
   craftRecipe = null;
   craftSpell = null;
@@ -1111,10 +1140,14 @@ class PJPanel extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "rup-pj-panel",
     classes: ["rup-panel"],
-    window: { title: "Říše upíra – Přehled PJ", icon: "fa-solid fa-chess-rook", resizable: true },
+    window: { title: "Říše upíra – panel vypravěče", icon: "fa-solid fa-chess-rook", resizable: true },
     position: { width: 820, height: 760 },
     actions: {
       rupTab: PJPanel.#onTab,
+      stul: PJPanel.guard((panel, t) => Stul.action(panel, t)),
+      rule: PJPanel.guard((panel, t) => Pravidla.action(panel, t)),
+      boj: PJPanel.guard((panel, t) => Boj.action(panel, t)),
+      check: PJPanel.guard((panel, t) => Kontrola.action(panel, t)),
       sessionStart: PJPanel.#onSessionStart,
       sessionEnd: PJPanel.#onSessionEnd,
       sceneView: PJPanel.#onSceneView,
@@ -1160,6 +1193,22 @@ class PJPanel extends ApplicationV2 {
     }
   };
 
+  /** Dvojklik nesmí přeskočit scénu: dokud akce běží, další se nespustí. */
+  static guard(fn) {
+    return async function (ev, target) {
+      if (this.busy) return;
+      this.busy = true;
+      try {
+        await fn(this, target);
+      } catch (e) {
+        console.error(MOD, e);
+        ui.notifications.error(`Nepovedlo se: ${e.message}`);
+      } finally {
+        this.busy = false;
+      }
+    };
+  }
+
   static open() {
     if (!game.user?.isGM) {
       ui.notifications.warn("Tenhle panel je jen pro PJ.");
@@ -1171,9 +1220,10 @@ class PJPanel extends ApplicationV2 {
   }
 
   async _renderHTML() {
+    const sub = MORE_TABS.get(this.tab);
     const nav = TABS.map(
       ([id, label, icon]) =>
-        `<a class="rup-tab ${this.tab === id ? "active" : ""}" data-action="rupTab" data-tab="${id}"><i class="fa-solid ${icon}"></i> ${label}</a>`
+        `<a class="rup-tab ${this.tab === id || (id === "more" && sub) ? "active" : ""}" data-action="rupTab" data-tab="${id}"><i class="fa-solid ${icon}"></i> <span>${label}</span></a>`
     ).join("");
     let body = "";
     try {
@@ -1182,17 +1232,65 @@ class PJPanel extends ApplicationV2 {
       console.error(MOD, e);
       body = `<p class="rup-err">Chyba: ${esc(e.message)}</p>`;
     }
-    const phone = document.body.classList.contains("rup-phone")
-      ? `<a class="rup-refresh rup-phone-only" data-action="phoneZoom" data-d="-1" data-tooltip="Menší písmo"><i class="fa-solid fa-magnifying-glass-minus"></i></a><a class="rup-refresh rup-phone-only" data-action="phoneZoom" data-d="1" data-tooltip="Větší písmo"><i class="fa-solid fa-magnifying-glass-plus"></i></a><a class="rup-refresh rup-phone-only" data-action="phoneFull" data-tooltip="Schovat panel (věž vpravo dole ho vrátí)"><i class="fa-solid fa-chevron-down"></i></a>`
-      : "";
-    return `<nav class="rup-nav">${nav}<a class="rup-refresh" data-action="refresh" data-tooltip="Obnovit"><i class="fa-solid fa-rotate"></i></a>${phone}</nav><section class="rup-body">${body}</section>`;
+    if (sub) body = `<div class="rup-note-crumbs"><a data-action="rupTab" data-tab="more"><i class="fa-solid fa-chevron-left"></i> Zpět</a></div>${body}`;
+    const tail = document.body.classList.contains("rup-phone")
+      ? `<a class="rup-refresh" data-action="phoneFull" aria-label="Schovat panel"><i class="fa-solid fa-chevron-down"></i></a>`
+      : `<a class="rup-refresh" data-action="refresh" data-tooltip="Obnovit"><i class="fa-solid fa-rotate"></i></a>`;
+    return `<nav class="rup-nav">${nav}${tail}</nav><section class="rup-body" data-tab="${this.tab}">${body}</section>`;
   }
 
+  /** Překreslení nesmí odskočit nahoru ani zavřít, co je rozbalené, ani smazat rozepsaný text. */
   _replaceHTML(result, content) {
+    const old = content.querySelector(".rup-body");
+    const same = old?.dataset.tab === this.tab;
+    const top = same ? old.scrollTop : 0;
+    const open = same ? [...old.querySelectorAll("details[open][data-keep]")].map((d) => d.dataset.keep) : [];
+    const typed = same ? (old.querySelector('input[name="todo"]')?.value ?? "") : "";
     content.innerHTML = result;
+    const body = content.querySelector(".rup-body");
+    if (!body) return;
+    for (const d of body.querySelectorAll("details[data-keep]")) if (open.includes(d.dataset.keep)) d.open = true;
+    const todo = body.querySelector('input[name="todo"]');
+    if (todo && typed) todo.value = typed;
+    const goal = this.scrollTo;
+    this.scrollTo = null;
+    if (goal === "top") body.scrollTop = 0;
+    else if (goal) {
+      body.scrollTop = top;
+      const el = body.querySelector(goal);
+      if (el) body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
+    } else body.scrollTop = top;
   }
 
   /* --- Záložky --- */
+
+  async _tab_stul() {
+    return Stul.render(this);
+  }
+  async _tab_rules() {
+    return Pravidla.render(this);
+  }
+  async _tab_fight() {
+    return Boj.render(this);
+  }
+  async _tab_check() {
+    return Kontrola.render(this);
+  }
+
+  async _tab_more() {
+    const groups = MORE.map(
+      ([title, tabs]) =>
+        `<h3>${title}</h3><div class="rup-menu">${tabs.map(([id, label, icon, hint]) => `<button type="button" data-action="rupTab" data-tab="${id}"><i class="fa-solid ${icon}"></i><span>${label}<small>${hint}</small></span></button>`).join("")}</div>`
+    ).join("");
+    const extra = [
+      game.modules.get("rise-upira-panstvi")?.active ? `<button type="button" data-action="openRealm"><i class="fa-solid fa-house-flag"></i> Panství</button>` : "",
+      game.modules.get("gm-screen")?.active ? `<button type="button" data-action="gmScreen"><i class="fa-solid fa-table-columns"></i> Zástěna (GM Screen)</button>` : ""
+    ].join("");
+    const phone = document.body.classList.contains("rup-phone")
+      ? `<h3>Telefon</h3><div class="rup-buttons"><button type="button" data-action="phoneZoom" data-d="-1"><i class="fa-solid fa-magnifying-glass-minus"></i> Menší písmo</button><button type="button" data-action="phoneZoom" data-d="1"><i class="fa-solid fa-magnifying-glass-plus"></i> Větší písmo</button><button type="button" data-action="refresh"><i class="fa-solid fa-rotate"></i> Obnovit</button></div>`
+      : "";
+    return `${groups}${extra ? `<h3>Jiná okna</h3><div class="rup-buttons">${extra}</div>` : ""}${phone}`;
+  }
 
   async _tab_notes() {
     return Notes.render(this.note);
@@ -1201,6 +1299,13 @@ class PJPanel extends ApplicationV2 {
   /** Otevřít v Poznámkách deník nebo stránku – používá se i z odkazů v textu. */
   showNote(doc) {
     if (!doc) return false;
+    // Stránka dnešní přípravy se otevře rovnou na Stole.
+    if (doc.documentName === "JournalEntryPage" && doc.parent === Stul.prep() && this.tab === "stul") {
+      this.stul.page = doc.id;
+      this.scrollTo = ".rup-steps";
+      this.render({ force: true });
+      return true;
+    }
     if (doc.documentName === "JournalEntryPage") this.note = { j: doc.parent.id, p: doc.id, q: this.note.q };
     else if (doc.documentName === "JournalEntry")
       this.note = { j: doc.id, p: doc.pages.size === 1 ? doc.pages.contents[0].id : null, q: this.note.q };
@@ -1211,9 +1316,6 @@ class PJPanel extends ApplicationV2 {
   }
 
   async _tab_overview() {
-    const s = Session.get();
-    const kraj = currentKraj();
-    const weather = weatherText();
     const party = partyActors()
       .map((a) => {
         const hp = a.system.attributes.hp;
@@ -1221,94 +1323,61 @@ class PJPanel extends ApplicationV2 {
         const exh = a.system.attributes.exhaustion ?? 0;
         const con = Number(a.getFlag(W, "contam") ?? 0);
         const sup = suppliesOf(a);
-        const pips = (n, max, cls) =>
-          Array.from({ length: max }, (_, i) => `<i class="rup-pip ${i < n ? `on ${cls}` : ""}"></i>`).join("");
+        const state = [exh ? `<b class="exh">Únava ${exh}</b>` : "", con ? `<b class="con">Kontaminace ${con}</b>` : ""].filter(Boolean).join(" ") || `<span class="rup-ok">bez únavy i kontaminace</span>`;
         return `<div class="rup-pc">
 <a class="rup-pc-name" data-action="openSheet" data-uuid="${a.uuid}"><img src="${esc(a.img)}" alt=""> ${esc(a.name)}</a>
 <div class="rup-hp ${pct <= 25 ? "low" : ""}"><span style="width:${pct}%"></span><em>${hp.value}/${hp.max}</em></div>
-<div class="rup-pc-row" data-tooltip="Únava (6 = smrt)"><i class="fa-solid fa-bed"></i> ${pips(exh, 6, "exh")}</div>
-<div class="rup-pc-row" data-tooltip="Kontaminace"><i class="fa-solid fa-biohazard"></i> ${pips(con, 6, "con")}</div>
-<div class="rup-pc-row rup-pc-stats"><span data-tooltip="Peníze"><i class="fa-solid fa-coins"></i> ${num(purseGp(a))} zl</span>
-<span class="${sup.food < 2 ? "rup-warn" : ""}" data-tooltip="Jídlo na dny"><i class="fa-solid fa-bread-slice"></i> ${sup.food}</span>
-<span class="${sup.water < 2 ? "rup-warn" : ""}" data-tooltip="Voda na dny"><i class="fa-solid fa-droplet"></i> ${sup.water}</span></div>
+<div class="rup-pc-row rup-pc-state">${state}</div>
+<div class="rup-pc-row rup-pc-stats"><span>${num(purseGp(a))} zl</span><span class="${sup.food < 2 ? "rup-warn" : ""}">jídlo: ${dny(sup.food)}</span><span class="${sup.water < 2 ? "rup-warn" : ""}">voda: ${dny(sup.water)}</span></div>
 </div>`;
       })
       .join("");
-    const alerts = this.alerts();
+    const alerts = this.alerts().filter((a) => a.lvl !== "info");
     const fronts = Fronts.list()
       .sort((a, b) => b.value / b.max - a.value / a.max)
+      .slice(0, 3)
       .map(
         (c) => `<div class="rup-front ${c.value >= c.max ? "full" : ""}" data-tooltip="${esc(c.note || c.name)}">${Fronts.svg(c, 44)}<span>${esc(c.name)}</span><small>${c.value}/${c.max}${c.tempo ? ` · ${c.tempo} d/dílek` : ""}</small>
 <div class="rup-btns"><button type="button" data-action="front" data-id="${c.id}" data-d="-1">−</button><button type="button" data-action="front" data-id="${c.id}" data-d="1">+</button></div></div>`
       )
       .join("");
-    const st = Renown.state();
-    const chips = nexusFactions()
-      .filter((fj) => st.f[fj.id]?.known)
-      .map((fj) => {
-        const v = st.f[fj.id].value;
-        const cls = v <= -6 ? "enemy" : v <= -2 ? "rival" : v <= 2 ? "neutral" : v <= 6 ? "ally" : "champion";
-        return `<span class="rup-chip ${cls}" data-tooltip="${v > 0 ? "+" : ""}${v} bodů">${esc(fj.name)} · ${level(v)}</span>`;
-      })
-      .join("");
-    const prep = findJournal("prep");
     const tile = (action, icon, label, extra = "") =>
       `<button type="button" class="rup-tile" data-action="${action}" ${extra}><i class="fa-solid ${icon}"></i><span>${label}</span></button>`;
-    const scenes = game.scenes
-      .filter((sc) => sc.navigation || sc.active)
-      .sort((a, b) => (a.navOrder ?? 0) - (b.navOrder ?? 0))
-      .map(
-        (sc) =>
-          `<span class="rup-scene ${sc.active ? "active" : ""}"><a data-action="sceneView" data-id="${sc.id}" data-tooltip="Podívat se (jen já)">${esc(sc.navName || sc.name)}</a><a data-action="sceneActivate" data-id="${sc.id}" data-tooltip="Přepnout všem hráčům"><i class="fa-solid fa-bullseye"></i></a></span>`
-      )
-      .join("");
     return `
-<div class="rup-hero">
-<div class="rup-hero-main"><span class="rup-hero-kicker">Sezení ${(s.no || 0) + (s.active ? 0 : 1)} ${s.active ? "· probíhá" : "· připraveno"}</span>
-<span class="rup-hero-date">${gameDate()}</span>
-<span class="rup-hero-meta"><i class="fa-solid fa-sun"></i> ${partOfDay()}${weather ? ` · <i class="fa-solid fa-cloud"></i> ${esc(weather)}` : ""}${kraj ? ` · <i class="fa-solid fa-map"></i> ${esc(kraj.nazev)} (ceny ×${num(kraj.nasobek ?? 1)})` : ""}</span></div>
-<div class="rup-hero-actions">
-${s.active ? `<button type="button" data-action="sessionEnd"><i class="fa-solid fa-flag-checkered"></i> Konec sezení</button>` : `<button type="button" class="rup-primary" data-action="sessionStart"><i class="fa-solid fa-play"></i> Začít sezení</button>`}
-${prep ? `<button type="button" data-action="openPrep"><i class="fa-solid fa-scroll"></i> Příprava sezení</button>` : ""}
-</div></div>
+${Phone.needsPassword() ? `<p class="rup-alerts"><button type="button" class="rup-primary" data-action="phonePassword"><i class="fa-solid fa-lock"></i> Zamknout tenhle účet heslem (hráči ho pak nevyberou)</button></p>` : ""}
+<div class="rup-top"><div><strong>${gameDate()}</strong><small>${esc(around())}</small></div></div>
 <div class="rup-tiles">
 ${tile("advance", "fa-clock", "+1 hodina", 'data-s="3600"')}
-${tile("advance", "fa-campground", "+8 hodin", 'data-s="28800"')}
-${tile("morning", "fa-sun", "Do rána")}
-${tile("advance", "fa-forward", "+1 den", 'data-s="86400" data-w="1"')}
-${tile("weather", "fa-cloud-showers-heavy", "Nové počasí")}
-${tile("macro", "fa-bowl-food", "Jídlo a voda", 'data-name="Konec dne – přežití"')}
+${tile("macro", "fa-bowl-food", "Konec dne: jídlo a voda", 'data-name="Konec dne – přežití"')}
+${tile("morning", "fa-sun", "Přespat do rána")}
 ${tile("macro", "fa-biohazard", "Opar a kontaminace", 'data-name="Kontaminace a Opar"')}
-${tile("openCraft", "fa-hammer", "Výroba")}
-${game.modules.get("rise-upira-panstvi")?.active ? tile("openRealm", "fa-house-flag", "Panství") : ""}
-${game.modules.get("gm-screen")?.active ? tile("gmScreen", "fa-book-open", "GM Screen") : ""}
-${tile("rupTab", "fa-flag", "Reputace", 'data-tab="renown"')}
-${tile("rupTab", "fa-coins", "Pokladna", 'data-tab="ledger"')}
 </div>
-${Phone.needsPassword() ? `<p class="rup-alerts"><button type="button" class="rup-primary" data-action="phonePassword"><i class="fa-solid fa-lock"></i> Zamknout tenhle účet heslem (hráči ho pak nevyberou)</button></p>` : ""}
-${alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lvl}"><i class="fa-solid ${a.icon}"></i> ${a.text}</li>`).join("")}</ul>` : `<p class="rup-hint rup-ok"><i class="fa-solid fa-check"></i> Vše v pořádku, nic nehoří.</p>`}
-<h3>Družina</h3><div class="rup-party">${party || "<p>Žádná hráčská postava.</p>"}</div>
-<h3>Fronty</h3><div class="rup-fronts">${fronts || '<p class="rup-hint">Žádné fronty.</p>'}</div>
-<h3>Známé frakce</h3><div class="rup-chips">${chips || '<p class="rup-hint">Družina zatím žádnou frakci nezná.</p>'}</div>
-<h3>Scény</h3><div class="rup-scene-chips">${scenes}</div>`;
+<p class="rup-hint">Jdou spát? Nejdřív Konec dne, potom Přespat do rána.</p>
+${alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lvl}"><i class="fa-solid ${a.icon}"></i> ${a.text}</li>`).join("")}</ul>` : ""}
+<div class="rup-party">${party || "<p>Žádná hráčská postava.</p>"}</div>
+<h3>Co se blíží ve světě</h3><div class="rup-fronts">${fronts || '<p class="rup-hint">Zatím nic.</p>'}</div>`;
   }
 
   /** Upozornění, na které by PJ neměl zapomenout. Počítají se samy. */
   alerts() {
     const out = [];
     for (const c of Fronts.list()) {
-      if (c.value >= c.max) out.push({ lvl: "bad", icon: "fa-skull", text: `Fronta <strong>${esc(c.name)}</strong> je naplněná – její událost nastává.` });
-      else if (c.max && c.max - c.value === 1) out.push({ lvl: "warn", icon: "fa-hourglass-end", text: `Fronta <strong>${esc(c.name)}</strong>: zbývá poslední dílek.` });
+      if (c.value >= c.max) out.push({ lvl: "bad", icon: "fa-skull", text: `<strong>${esc(c.name)}</strong>: právě se to děje.` });
+      else if (c.max && c.max - c.value === 1) out.push({ lvl: "warn", icon: "fa-hourglass-end", text: `<strong>${esc(c.name)}</strong>: zbývá poslední dílek.` });
     }
+    const hungry = [];
+    const thirsty = [];
     for (const a of partyActors()) {
       const exh = a.system.attributes.exhaustion ?? 0;
       const hp = a.system.attributes.hp;
       const sup = suppliesOf(a);
+      if (sup.food < 1) hungry.push(a.name);
+      if (sup.water < 1) thirsty.push(a.name);
       if (exh >= 3) out.push({ lvl: "bad", icon: "fa-bed", text: `${esc(a.name)} má únavu ${exh}.` });
       if (hp.value <= 0) out.push({ lvl: "bad", icon: "fa-heart-crack", text: `${esc(a.name)} je v bezvědomí.` });
-      if (sup.food < 1 || sup.water < 1)
-        out.push({ lvl: "warn", icon: "fa-bread-slice", text: `${esc(a.name)} nemá ${sup.food < 1 ? "jídlo" : "vodu"} na další den.` });
     }
+    if (hungry.length) out.push({ lvl: "warn", icon: "fa-bread-slice", text: `Bez jídla na další den: ${esc(hungry.join(", "))}.` });
+    if (thirsty.length) out.push({ lvl: "warn", icon: "fa-droplet", text: `Bez vody na další den: ${esc(thirsty.join(", "))}.` });
     const hist = game.modules.get(MOD)?.api?.Bundle?.lastSummary?.();
     if (hist) out.push({ lvl: "info", icon: "fa-gears", text: `Poslední automatická aktualizace: ${esc(hist)}` });
     return out;
@@ -1324,7 +1393,7 @@ ${alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lv
       .map((h) => `<li><strong>${esc(h.title || "Balíček")}</strong> – ${esc(new Date(h.at).toLocaleString("cs-CZ"))}${h.undone ? " <em>(vráceno)</em>" : ""}<br><small>${esc((h.lines ?? []).slice(0, 4).join(" · "))}</small></li>`)
       .join("");
     return `
-<p class="rup-hint">Tady se po sezení použije <strong>balíček změn</strong>, který připraví Claude ze zápisu (reputace, fronty, pokladna, stránky deníků, číslo sezení, nová příprava). Obvykle ho Claude použije sám – sem se díváš jen pro kontrolu. Každý balíček jde vrátit.</p>
+<p class="rup-hint">Tady se po sezení použije <strong>balíček změn</strong>, který připraví Claude ze zápisu (reputace, události ve světě, pokladna, stránky deníků, číslo sezení, nová příprava). Obvykle ho Claude použije sám – sem se díváš jen pro kontrolu. Každý balíček jde vrátit.</p>
 <textarea name="bundle" rows="8" placeholder='{"title":"Po sezení 2","reputation":[{"faction":"Zakuklení lucerníci","delta":1,"reason":"…"}]}'></textarea>
 <div class="rup-buttons">
 <button type="button" data-action="bundleCheck"><i class="fa-solid fa-magnifying-glass"></i> Zkontrolovat</button>
@@ -1336,8 +1405,8 @@ ${alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lv
 <h3>Automaticky běží</h3>
 <ul>
 <li>Nový herní den: karta pro PJ v chatu s tlačítky (konec dne – jídlo a voda, nové počasí) ${game.settings.get(MOD, "dayCard") ? "✔" : "– vypnuto v nastavení"}</li>
-<li>Fronty s tempem se posouvají samy s herním časem ${game.settings.get(MOD, "frontsAuto") ? "✔" : "– vypnuto v nastavení"}</li>
-<li>Upozornění v Přehledu: plné fronty, únava, hlad a žízeň, bezvědomí ✔</li>
+<li>Události s tempem se posouvají samy s herním časem ${game.settings.get(MOD, "frontsAuto") ? "✔" : "– vypnuto v nastavení"}</li>
+<li>Upozornění na Stole a u Družiny: plné kruhy událostí, únava, hlad a žízeň, bezvědomí ✔</li>
 <li>Deníky panelu ve vzhledu Říše ${game.settings.get(MOD, "themeJournals") ? "✔" : "– vypnuto v nastavení"}</li>
 </ul>
 <h3>Historie balíčků</h3><ul>${rows || "<li>Zatím žádný.</li>"}</ul>`;
@@ -1345,14 +1414,6 @@ ${alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lv
 
   async _tab_session() {
     const s = Session.get();
-    const party = partyActors()
-      .map((a) => {
-        const hp = a.system.attributes.hp;
-        const exh = a.system.attributes.exhaustion ?? 0;
-        const con = a.getFlag(W, "contam") ?? 0;
-        return `<tr><td><a data-action="openSheet" data-uuid="${a.uuid}">${esc(a.name)}</a></td><td>${hp.value}/${hp.max}</td><td>${exh}</td><td>${con}</td><td>${num(purseGp(a))} zl</td></tr>`;
-      })
-      .join("");
     const scenes = game.scenes
       .filter((sc) => sc.navigation || sc.active)
       .sort((a, b) => (a.navOrder ?? 0) - (b.navOrder ?? 0))
@@ -1369,12 +1430,9 @@ ${alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lv
 <button type="button" data-action="sessionEnd"><i class="fa-solid fa-flag-checkered"></i> Konec sezení</button></div></div>
 <div class="rup-form"><label>Poslední odehrané sezení <input type="number" name="sessionNo" min="0" step="1" value="${s.no || 0}" style="width:60px"></label>
 <button type="button" data-action="sessionNo" style="width:auto">Uložit číslo</button></div>
-<div class="rup-buttons">${findJournal("prep") ? `<button type="button" data-action="openPrep"><i class="fa-solid fa-scroll"></i> Příprava sezení</button>` : ""}
-${game.modules.get("gm-screen")?.active ? `<button type="button" data-action="gmScreen"><i class="fa-solid fa-book-open"></i> GM Screen</button>` : ""}</div>
-<p class="rup-hint">„Začít sezení“ zvýší číslo o 1, oznámí herní čas, vygeneruje počasí a otevře GM Screen. „Konec sezení“ ti pošle shrnutí změn reputace a pokladny.</p>
-<h3>Družina</h3>
-<table class="rup-table"><thead><tr><th>Postava</th><th>Životy</th><th>Únava</th><th>Kontaminace</th><th>Peníze</th></tr></thead><tbody>${party}</tbody></table>
-<h3>Scény</h3><ul class="rup-scenes">${scenes}</ul>`;
+<p class="rup-hint">„Začít sezení“ zvýší číslo o 1, oznámí hráčům datum a vygeneruje počasí. „Konec sezení“ ti pošle shrnutí a zbylá tajemství schová na příště.</p>
+${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-action="openPrep"><i class="fa-solid fa-scroll"></i> Otevřít přípravu jako deník</button></div>` : ""}
+<h3>Mapy</h3><p class="rup-hint">Oko: podíváš se jen ty. Terč: přepneš všechny hráče.</p><ul class="rup-scenes">${scenes}</ul>`;
   }
 
   async _tab_time() {
@@ -1409,10 +1467,10 @@ ${game.modules.get("gm-screen")?.active ? `<button type="button" data-action="gm
       )
       .join("");
     return `
-<p class="rup-hint">Hodiny velkého příběhu. Vidíš je jen ty. Na konci každého sezení posuň o 1 ty fronty, kterým družina nezabránila. Plná hodina = událost proběhne (popis v deníku Tajemství PJ, stránka Fronty a hodiny).</p>
-<table class="rup-table"><thead><tr><th></th><th>Fronta</th><th>Stav</th><th>Tempo</th><th>Změna</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Žádné fronty.</td></tr>'}</tbody></table>
-<p class="rup-hint">Tempo: fronta se sama posune o 1 dílek za zvolený počet herních dní (když běží čas). „Ručně“ = jen tlačítky nebo po sezení.</p>
-<h3>Nová fronta</h3>
+<p class="rup-hint">Hodiny velkého příběhu. Vidíš je jen ty. Na konci každého sezení posuň o 1 dílek ty události, kterým družina nezabránila. Plný kruh = událost proběhne (popis v deníku Tajemství PJ, stránka Fronty a hodiny).</p>
+<table class="rup-table"><thead><tr><th></th><th>Událost</th><th>Stav</th><th>Tempo</th><th>Změna</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Zatím nic.</td></tr>'}</tbody></table>
+<p class="rup-hint">Tempo: událost se sama posune o 1 dílek za zvolený počet herních dní (když běží čas). „Ručně“ = jen tlačítky nebo po sezení.</p>
+<h3>Nová událost</h3>
 <div class="rup-form"><label>Název <input type="text" name="frontName" placeholder="např. Bandité chystají přepad"></label>
 <label>Dílků <select name="frontMax"><option>4</option><option selected>6</option><option>8</option></select></label>
 <button type="button" data-action="frontAdd" style="width:auto"><i class="fa-solid fa-plus"></i> Přidat</button></div>`;
@@ -1538,6 +1596,15 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
   _onRender(context, options) {
     super._onRender?.(context, options);
     const el = this.element;
+    if (this.tab === "stul") Stul.bind(el);
+    else if (this.tab === "rules") Pravidla.bind(el, this);
+    else if (this.tab === "fight") Boj.bind(el, this);
+    else if (this.tab === "check") Kontrola.bind(el, this);
+    el.querySelector('input[name="todo"]')?.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      el.querySelector('[data-do="todoAdd"]')?.click();
+    });
     // Poznámky: Enter v hledání, odkazy na deníky zůstanou v panelu, nová stránka začne nahoře.
     el.querySelector('input[name="noteQ"]')?.addEventListener("keydown", (ev) => {
       if (ev.key !== "Enter") return;
@@ -1545,13 +1612,12 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
       this.note = { j: null, p: null, q: ev.target.value };
       this.render();
     });
-    const page = el.querySelector(".rup-note-page");
-    if (page) {
+    for (const page of el.querySelectorAll(".rup-note-page")) {
       page.addEventListener(
         "click",
         (ev) => {
           const a = ev.target.closest("a.content-link[data-uuid]");
-          if (!a) return;
+          if (!a || a.dataset.uuid.startsWith("Compendium.")) return;
           const doc = fromUuidSync(a.dataset.uuid);
           if (doc && ["JournalEntry", "JournalEntryPage"].includes(doc.documentName)) {
             ev.preventDefault();
@@ -1595,7 +1661,15 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
   /* --- Akce --- */
 
   static #onTab(ev, target) {
-    this.tab = target.dataset.tab;
+    const tab = target.dataset.tab;
+    // Druhé ťuknutí na otevřenou záložku ji vrátí na začátek.
+    if (tab === this.tab) {
+      if (tab === "stul") this.stul.page = null;
+      if (tab === "rules") this.rule = { q: "", id: null };
+      if (tab === "notes") this.note = { j: null, p: null, q: "" };
+      this.scrollTo = "top";
+    }
+    this.tab = tab;
     this.render();
   }
   static #onRefresh() {
@@ -1627,6 +1701,14 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
     this.render();
   }
   static async #onSessionEnd() {
+    const sure = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "Ukončit sezení?" },
+      content: "<p>Dohráli jste pro dnešek? Přijde ti shrnutí a nevyřčená tajemství se schovají na příště.</p>",
+      yes: { label: "Ano, dohráli jsme" },
+      no: { label: "Ještě hrajeme", default: true },
+      rejectClose: false
+    });
+    if (!sure) return;
     await Session.end();
     this.render();
   }
@@ -1721,7 +1803,7 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
   }
   static async #onFrontAdd() {
     const name = String(this.val("frontName") || "").trim();
-    if (!name) return ui.notifications.warn("Zadej název fronty.");
+    if (!name) return ui.notifications.warn("Zadej název události.");
     await Fronts.add(name, Number(this.val("frontMax")) || 6);
     this.render();
   }
@@ -1778,7 +1860,7 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
   static async #onBundleUndo() {
     const ok = await foundry.applications.api.DialogV2.confirm({
       window: { title: "Vrátit poslední balíček" },
-      content: "<p>Vrátit reputaci, fronty, pokladnu, číslo sezení a upravené stránky do stavu před posledním balíčkem?</p>"
+      content: "<p>Vrátit reputaci, události ve světě, pokladnu, číslo sezení a upravené stránky do stavu před posledním balíčkem?</p>"
     });
     if (!ok) return;
     const r = await game.modules.get(MOD).api.Bundle.undo();
@@ -1813,8 +1895,22 @@ export {
   nexusFactions, currentKraj, partOfDay, suppliesOf, secondsPerDay, weatherText, runMacro, advance, MOD, W
 };
 
+initStul({ findJournal, ensureJournal, gameDate, around, session: () => Session.get(), sessionNo: () => (Session.get().no || 0) + (Session.get().active ? 0 : 1) });
+initBoj({ partyActors });
+
+// Odškrtnutí na telefonu se hned ukáže i na počítači (a naopak).
+let redraw = null;
+Hooks.on("updateJournalEntry", (j) => {
+  if (!["stul", "prep"].includes(j.getFlag(W, "rupRole"))) return;
+  clearTimeout(redraw);
+  redraw = setTimeout(() => {
+    const p = PJPanel.instance;
+    if (p?.rendered && !p.busy && ["stul", "rules"].includes(p.tab) && !p.element.contains(document.activeElement?.closest?.("input"))) p.render();
+  }, 250);
+});
+
 initAutomation({
-  PJPanel, Renown, Ledger, Session, Fronts, changeMoney, findJournal, ensureJournal, setPage, partyActors, gameDate,
+  Stul, PJPanel, Renown, Ledger, Session, Fronts, changeMoney, findJournal, ensureJournal, setPage, partyActors, gameDate,
   esc, num, level, purseGp, deleriumOf, suppliesOf, currentKraj, nexusFactions, secondsPerDay, MOD, W
 });
 
@@ -1849,8 +1945,8 @@ Hooks.once("init", () => {
     default: true
   });
   game.settings.register(MOD, "frontsAuto", {
-    name: "Fronty se posouvají s časem",
-    hint: "Fronty s nastaveným tempem se samy posunou o 1 dílek za zvolený počet herních dní.",
+    name: "Události ve světě se posouvají s časem",
+    hint: "Události s nastaveným tempem se samy posunou o 1 dílek za zvolený počet herních dní.",
     scope: "world",
     config: true,
     type: Boolean,
@@ -1865,8 +1961,8 @@ Hooks.once("init", () => {
     default: true
   });
   game.settings.register(MOD, "openOnStart", {
-    name: "Otevřít Přehled po načtení hry",
-    hint: "PJ uvidí po načtení světa rovnou Přehled (dashboard) PJ panelu.",
+    name: "Otevřít panel po načtení hry",
+    hint: "PJ uvidí po načtení světa rovnou záložku Stůl.",
     scope: "client",
     config: true,
     type: Boolean,
@@ -1941,7 +2037,7 @@ Hooks.once("ready", async () => {
     open: () => PJPanel.open(), craft: () => CraftApp.open(),
     Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate,
     // Pro Clauda: celý stav kampaně jedním voláním a balíček změn po sezení (jde vrátit).
-    Notes, Phone,
+    Notes, Phone, Stul, Pravidla, Boj, Kontrola,
     snapshot, Bundle, applyBundle: (b, o) => Bundle.apply(b, o), undoBundle: () => Bundle.undo()
   };
   initShop();
@@ -1970,8 +2066,11 @@ Hooks.once("ready", async () => {
     await Ledger.journal();
     await Crafting.ensureJournal();
     await Fronts.migrate();
-    if (game.settings.get(MOD, "openOnStart")) PJPanel.open();
+    await Stul.ensureJournal();
+    await Stul.sync();
   } catch (e) {
     console.error(MOD, e);
   }
+  // Panel se otevře, i kdyby se něco z přípravy nepovedlo.
+  if (game.settings.get(MOD, "openOnStart")) PJPanel.open();
 });
