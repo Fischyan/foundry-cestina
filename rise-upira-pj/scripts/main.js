@@ -11,6 +11,7 @@ import { Pravidla } from "./pravidla.js";
 import { Boj, initBoj } from "./boj.js";
 import { Kontrola } from "./kontrola.js";
 import "./skryta-jmena.js";
+import "./korist.js";
 
 const MOD = "rise-upira-pj";
 const W = "world";
@@ -607,14 +608,16 @@ const Harvest = {
   dc(cr) {
     return cr <= 2 ? 12 : cr <= 6 ? 15 : 18;
   },
-  /** Podle druhu a jména bytosti vybere, co se z ní dá získat. */
+  /** Podle vlajky world.sber, druhu a jména bytosti vybere, co se z ní dá získat. */
   guess(actor) {
     if (!actor) return null;
-    const name = `${actor.name} ${actor.prototypeToken?.name ?? ""}`.toLowerCase();
-    const type = String(actor.system.details?.type?.value ?? "").toLowerCase();
     const list = harvestList();
     const by = (id) => list.find((h) => h.id === id) ?? null;
-    if (/krys|rat\b|ratling/.test(name)) return by("krysan");
+    const rucne = actor.getFlag(W, "sber");
+    if (rucne) return by(rucne); // „nic“ v seznamu není, takže vrátí null
+    const name = `${actor.name} ${actor.prototypeToken?.name ?? ""}`.toLowerCase();
+    const type = String(actor.system.details?.type?.value ?? "").toLowerCase();
+    if (/krysán|krysí|ratling/.test(name)) return by("krysan");
     if (/up[ií]r|vampir|hnusokrev|spawn/.test(name)) return by("upir");
     if (/opar|haze|husk|m[aá]toha|schr[aá]nka|kolos/.test(name)) return by("opar");
     if (/vyvrhel|delerium|deleri/.test(name)) return by("vyvrhel");
@@ -638,7 +641,7 @@ const Harvest = {
     const h = this.guess(target);
     if (!h) return ui.notifications.warn(`Z ${tokenDoc.name} se nedá nic použitelného získat (nebo vyber druh ručně).`);
     const cr = Number(target.system.details?.cr) || 0;
-    const ok = await this.run(actor, h, cr, tokenDoc.name);
+    const ok = await this.run(actor, h, cr, [30, 50].includes(tokenDoc.displayName) ? tokenDoc.name : "");
     if (ok !== null) await tokenDoc.setFlag(W, "rupHarvested", true);
   },
   async run(actor, h, cr, from = null) {
@@ -680,7 +683,8 @@ const Harvest = {
       content: card({
         kind: total >= dc ? "harvest" : "fail",
         icon: "fa-skull",
-        title: `Sběr surovin: ${esc(from ?? h.name)}`,
+        // Karta je v chatu pro všechny: skryté jméno nestvůry do ní nepatří.
+        title: from === "" ? "Sběr surovin" : `Sběr surovin: ${esc(from ?? h.name)}`,
         sub: `Hod ${total} proti SO ${dc} – ${total >= dc ? "úspěch" : "neúspěch"}`,
         body: lines.length ? `<p>Získáno: ${lines.join(", ")}.</p>` : total >= dc ? "<p>Tentokrát nic použitelného.</p>" : "<p>Suroviny se znehodnotily.</p>"
       })

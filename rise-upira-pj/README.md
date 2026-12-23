@@ -2,6 +2,11 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.8.3
+
+- **Kořist:** nová truhla se jmenuje „Kořist“, prázdná truhla sama zmizí a dvojklik na truhlu otevře okno s kořistí. Hláška o smrti hráčům neukáže jméno cizí postavy. Platí pro moduly Easy Loot 5e a Oh You Dead!.
+- **Sběr surovin:** obyčejná krysa už nedává žlázu krysána. Vlajka `world.sber` na kartě bytosti určí sběr ručně (id ze seznamu, nebo „nic“). Skryté jméno se neukáže ani v kartě sběru.
+
 ## Novinky 1.8.2
 
 - **Skrytá jména:** hráč vidí v pořadí boje a ve zprávě o iniciativě u cizích postav „Neznámá bytost“. Výjimkou jsou figurky, které mají jméno zobrazené všem. PJ vidí vše jako dřív.
