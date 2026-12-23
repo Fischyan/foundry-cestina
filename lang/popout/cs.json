@@ -1,0 +1,6 @@
+{
+  "POPOUT.PopOut": "Do okna",
+  "POPOUT.PopIn": "Zpět do hry",
+  "POPOUT.electronWarning": "V samostatné aplikaci Foundry to nejde. Otevři hru v běžném prohlížeči.",
+  "POPOUT.failureWarning": "Okno se nepodařilo otevřít. Povol prohlížeči vyskakovací okna. Najdeš to pod ikonou <i class='fas fa-info-circle'></i> vlevo od adresy stránky."
+}

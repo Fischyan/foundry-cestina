@@ -1,0 +1,9 @@
+{
+  "torch.help.turnOffAllLights": "Zhasne všechna světla žetonu.",
+  "torch.help.holdCtrlOnClick": "Při kliknutí drž <span class=\"key\">Ctrl</span>",
+  "torch.help.supplyExhausted.title": "Došla zásoba",
+  "torch.help.supplyExhausted.body": "<p>Tvůj zdroj světla se spotřeboval a žádný další nemáš. Abys mohl rozsvítit nový, musíš si ho nejdřív pořídit.</p>",
+  "torch.help.setupSources.title": "Zdroje světla",
+  "torch.help.setupSources.body": "<p>Postava teď u sebe nemá žádný zdroj světla, ani jako předmět, ani jako kouzlo.</p><p>Jakmile bude mít v inventáři třeba pochodeň nebo svíčku, nabídne se tady. Pochodně a svíčky se používáním spotřebují.</p><p>Když máš zdrojů víc, vybereš si z nich pravým tlačítkem na ikoně pochodně, dokud nic nesvítí.</p>",
+  "torch.hud.tooltip": "Pochodeň"
+}

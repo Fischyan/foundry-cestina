@@ -2,7 +2,7 @@
   "id": "cestina-fvtt",
   "title": "Čeština pro Foundry a D&D 5e",
   "description": "Kompletní český překlad rozhraní Foundry VTT (v14) a systému D&D 5e (6.x). Navazuje na překlad Lethrendise (MIT), doplňuje chybějící texty a sjednocuje pojmy s českou příručkou hráče. Překládá i okna modulu Augur: Nexus, moduly Simple Weather a Easy Loot a jména běžného zboží.",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "authors": [
     {
       "name": "Yancho"
@@ -39,6 +39,72 @@
       "name": "Čeština",
       "path": "lang/easy-loot/cs.json",
       "module": "easy-loot"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/oh-you-dead/cs.json",
+      "module": "oh-you-dead"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/torch/cs.json",
+      "module": "torch"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/popout/cs.json",
+      "module": "popout"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/party-overview/cs.json",
+      "module": "party-overview"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/hexploration/cs.json",
+      "module": "hexploration"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/narrator-tools/cs.json",
+      "module": "narrator-tools"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/plutonium/cs.json",
+      "module": "plutonium"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/combat-tracker-dock/cs.json",
+      "module": "combat-tracker-dock"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/token-action-hud-dnd5e/cs.json",
+      "module": "token-action-hud-dnd5e"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/token-action-hud-core/cs.json",
+      "module": "token-action-hud-core"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/monks-tokenbar/cs.json",
+      "module": "monks-tokenbar"
     }
   ],
   "esmodules": [

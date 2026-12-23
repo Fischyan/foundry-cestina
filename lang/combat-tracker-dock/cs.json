@@ -1,0 +1,15 @@
+{
+  "combat-tracker-dock.configureCarousel": "Nastavit lištu boje",
+  "combat-tracker-dock.combat-dock.title": "Lišta boje",
+  "combat-tracker-dock.combat-dock.close": "Zavřít",
+  "combat-tracker-dock.contextMenu.setAsCurrent": "Dát na tah",
+  "combat-tracker-dock.customResources.group": "Vlastní",
+  "combat-tracker-dock.hotkeys.combatPrev.name": "Předchozí tah",
+  "combat-tracker-dock.hotkeys.combatNext.name": "Další tah",
+  "combat-tracker-dock.add-event.title": "Přidat událost",
+  "combat-tracker-dock.add-event.duration": "Trvání události (kola)",
+  "combat-tracker-dock.add-event.error": "Událost musí mít jméno, obrázek a iniciativu.",
+  "combat-tracker-dock.add-event.expired": "Událost %n skončila.",
+  "combat-tracker-dock.deleteEffectTitle": "Smazat účinek",
+  "combat-tracker-dock.deleteEffectContent": "Opravdu smazat účinek "
+}

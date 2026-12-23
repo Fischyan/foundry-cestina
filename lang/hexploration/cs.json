@@ -1,0 +1,4 @@
+{
+  "HEXPLORATION.FIELDS.enabled.label": "Odkrývání po jednom hexu",
+  "HEXPLORATION.FIELDS.enabled.hint": "Žetony odkrývají jen jeden hex nebo všechny sousední, podle toho, jak daleko vidí."
+}

@@ -1,0 +1,19 @@
+{
+  "oh-you-dead.title": "Padlí v boji",
+  "oh-you-dead.settings.hpPath.name": "Cesta k životům",
+  "oh-you-dead.settings.autoAttribution.name": "Připsat zásluhu automaticky",
+  "oh-you-dead.settings.autoAttribution.hint": "Když je na tahu postava hráče a zemře nepřítel, zásluhu dostane rovnou ona.",
+  "oh-you-dead.chat.killedBy": "Skolil(a)",
+  "oh-you-dead.chat.unattributed": "Neurčeno",
+  "oh-you-dead.chat.attribute": "Připsat zásluhu",
+  "oh-you-dead.chat.reattribute": "Změnit zásluhu",
+  "oh-you-dead.chat.death": "Padl v boji",
+  "oh-you-dead.chat.revived": "Zpátky na nohou",
+  "oh-you-dead.chat.attribution": "Kdo ho skolil",
+  "oh-you-dead.chat.details": "Podrobnosti",
+  "oh-you-dead.dialog.title": "Kdo ho skolil?",
+  "oh-you-dead.dialog.intro": "Vyber postavu, které zásluha patří.",
+  "oh-you-dead.dialog.pc": "Postava hráče",
+  "oh-you-dead.dialog.save": "Uložit",
+  "oh-you-dead.dialog.cancel": "Zrušit"
+}
