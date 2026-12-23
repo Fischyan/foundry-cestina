@@ -10,6 +10,7 @@ import { Stul, initStul } from "./stul.js";
 import { Pravidla } from "./pravidla.js";
 import { Boj, initBoj } from "./boj.js";
 import { Kontrola } from "./kontrola.js";
+import "./skryta-jmena.js";
 
 const MOD = "rise-upira-pj";
 const W = "world";
