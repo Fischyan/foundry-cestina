@@ -2,10 +2,26 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
-## Novinky 1.7.4: náhled
+## Novinky 1.8.0: přehlednější panel
+- **Sezení** (dřív Stůl): vlevo je celý obsah večera, vpravo text. Hlavní tlačítko a zápisník „Dořešit po sezení“ zůstávají při čtení na očích.
+- Pod otevřenou scénou jsou její části, kliknutím na ně text skočí. Nadpis začínající „Navíc:“ označuje část, kterou jde vynechat, a je barevně odlišený. Sbalená část pod ním se skokem rozbalí.
+- Při nahlédnutí na jinou stránku vede nahoře tlačítko zpět do hrané scény.
+- **Poznámky:** hledají už při psaní, deník má stránky vlevo a text vpravo. Dnešní příprava se čte jen v Sezení.
+- **Nástroje** (dřív Více). U Družiny jsou kroky pro spaní pod sebou.
+- Telefon a úzké okno: obsah je pod jedním tlačítkem, další scéna je i pod textem.
+
+## Novinky 1.7.5: náhled
 - **Náhled odkazu:** najetí myší na odkaz na deník nebo postavu ukáže text v kartě u myši, v panelu i v běžném deníku.
 - Kliknutí v panelu kartu připne a rozečtená stránka zůstane otevřená. Zavře ji Esc, křížek nebo kliknutí vedle. Na telefonu funguje ťuknutí.
 - Odkazy uvnitř karty se otevírají v ní, s tlačítkem Zpět. Kartu vidí jen PJ.
+
+## Novinky 1.7.3
+
+- Názvy tlačítek říkají, co se stane (třeba „Posunout čas do rána“, „Potvrdit obchod“, mapa „Jen mně“ a „Všem“).
+- V Sezení a mapy je vždy jen jedno z tlačítek Začít sezení a Konec sezení.
+- Vypnutý režim telefonu na zařízení zase zapne mapu, pokud ji předtím vypnul panel.
+- Telefon: Pokladna a Výroba už nepřetékají z obrazovky.
+- Odhalení uprostřed scény (`pozdeji`) umí `playlist: "ticho"` a změnu hudby bez změny mapy.
 
 ## Novinky 1.7.2
 - „Ukázat hráčům“: vlastní jednoduché okno. Nikdo není zaškrtnutý předem, stránka zůstane vybraným hráčům v deníku a ostatní stránky zůstanou skryté.
@@ -67,9 +83,9 @@ Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny)
 - **Vzhled Říše upíra:** tmavá okna (panel, Výroba, Panství), karty v chatu a deníky modulu.
 - Fronty se ukládají do deníku jen pro PJ (dřív v nastavení světa, které dostávají i hráči).
 
-## Co je pod „Více“
+## Co je v Nástrojích
 
-- **Sezení a mapy:** číslo sezení, začátek a konec, rychlé přepínání map.
+- **Mapy a číslo sezení:** číslo sezení, začátek a konec, rychlé přepínání map.
 - **Čas a počasí:** posun času (+10 min, +1 h, +8 h, do rána, +1 den), nové počasí (Simple Weather), makra pro přežití a Opar.
 - **Fronty:** hodiny velkého příběhu (jen pro PJ), +1/−1, nové fronty. Nahrazují modul Global Progress Clocks (data se převedou samy).
 - **Reputace:** frakce z Nexusu; standardně jen ty, které družina zná, ostatní na tlačítko. Hráči na stránce *Přehled* vidí jen frakce, které družina zná.

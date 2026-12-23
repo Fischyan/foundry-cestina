@@ -1,7 +1,8 @@
-// Říše upíra – záložka Stůl: jedna strana přípravy, další scéna, tajemství k odškrtnutí a „Dořešit po sezení“.
+// Říše upíra – záložka Sezení: jedna strana přípravy, další scéna, tajemství k odškrtnutí a „Dořešit po sezení“.
 // Žádné texty z kampaně tu nejsou, vše se čte z deníku přípravy (role "prep"). Stav se ukládá do deníku jen pro PJ.
 
 import { Notes } from "./notes.js";
+import { layout, headings, headingItems } from "./rozvrzeni.js";
 
 const MOD = "rise-upira-pj";
 const W = "world";
@@ -23,6 +24,8 @@ const keyOf = (s) => {
   for (const c of clean(s).toLocaleLowerCase("cs")) h = ((h * 33) ^ c.codePointAt(0)) >>> 0;
   return `t${h.toString(36)}`;
 };
+/** Starší přípravy mají rezervu na vlastních stránkách „R1: …“. */
+const SPARE = /^\s*(R\d+\s*[:.–-]|rezerva)/i;
 const SCENE = /^\s*(?:scéna\s+)?([1-9])(?!\d)\s*[.:)–—-]?\s*(.+)$/i;
 
 export const Stul = {
@@ -37,7 +40,7 @@ export const Stul = {
     return D.ensureJournal(
       "stul",
       "PJ – Stůl (data panelu)",
-      [{ name: "Stůl", content: "<p>Data pro záložku Stůl v PJ panelu: odehrané scény, tajemství a věci k dořešení.</p>", ownership: { default: 0 } }],
+      [{ name: "Stůl", content: "<p>Data pro záložku Sezení v PJ panelu: odehrané scény, tajemství a věci k dořešení.</p>", ownership: { default: 0 } }],
       0
     );
   },
@@ -156,9 +159,18 @@ export const Stul = {
     const f = page?.getFlag(W, "rupScena")?.pozdeji;
     if (!f) return null;
     const scene = game.scenes.get(f.scene) ?? null;
-    const playlist = game.playlists?.get(f.playlist) ?? null;
-    if (!scene && !playlist) return null;
-    return { scene, playlist, sound: playlist?.sounds.get(f.sound ?? "") ?? null, quiet: false, text: f.text || `Ukázat mapu ${scene ? scene.navName || scene.name : ""}` };
+    const quiet = f.playlist === "ticho";
+    const playlist = quiet ? null : (game.playlists?.get(f.playlist) ?? null);
+    if (!scene && !playlist && !quiet) return null;
+    return { scene, playlist, sound: playlist?.sounds.get(f.sound ?? "") ?? null, quiet, text: f.text || `Ukázat mapu ${scene ? scene.navName || scene.name : ""}` };
+  },
+
+  /** Je odhalení už vidět i slyšet? Tlačítko pak zmizí. Mapa může zůstat stejná a změnit se jen hudba. */
+  isOn({ scene, playlist, sound, quiet }) {
+    if (scene && !scene.active) return false;
+    if (quiet) return !this.state().hudba;
+    if (!playlist) return true;
+    return !!(sound ? sound.playing : playlist.playing);
   },
 
   /** Přepne mapu všem a hudbu. Co chybí, to přeskočí. */
@@ -275,7 +287,7 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}`;
     const s = D.session();
     const prep = this.prep();
     const st = this.state();
-    const head = `<div class="rup-top"><div><span class="rup-hero-kicker">Sezení ${(s.no || 0) + (s.active ? 0 : 1)}${s.active ? "" : " · ještě nezačalo"}</span><strong>${D.gameDate()}</strong><small>${esc(D.around())}</small></div></div>`;
+    const head = `<div class="rup-when"><span class="rup-hero-kicker">Sezení ${(s.no || 0) + (s.active ? 0 : 1)}${s.active ? "" : " · ještě nezačalo"}</span><strong>${D.gameDate()}</strong><small>${esc(D.around())}</small></div>`;
     const todo = this.todoBox(st);
     if (!prep) return `${head}<p class="rup-hint">Příprava sezení zatím není. Napiš Claudovi „připrav další sezení“.</p>${todo}`;
 
@@ -283,36 +295,28 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}`;
     const sheet = this.sheetPage(prep);
     if (v.prep !== prep.id) Object.assign(v, { prep: prep.id, page: null });
     const secrets = this.secrets(prep, st);
-    const view = ["tajemstvi", "rezerva"].includes(v.page) ? v.page : null;
+    const view = v.page === "tajemstvi" ? v.page : null;
     const shown = view ? null : (prep.pages.get(v.page) ?? scenes[now]?.page ?? sheet);
+    const short = (x) => x.name.split(":")[0];
 
     // Hlavní tlačítko: vždy jen jedno, a říká, co udělá.
-    const label = (x) => `${x.no}. ${esc(x.name.split(":")[0])}`;
     let main = "";
+    let end = "";
     if (!s.active) {
       main = `<button type="button" class="rup-primary rup-big" data-action="sessionStart"><i class="fa-solid fa-play"></i><span>Začít sezení<small>Oznámí hráčům datum a počasí</small></span></button>`;
     } else if (next >= 0) {
       const { scene, playlist, sound, quiet } = this.setup(scenes[next].page);
       const music = quiet ? "ticho" : playlist ? `hudba ${sound?.name ?? playlist.name}` : scene?.playlist ? "hudba k mapě" : "";
       const does = scene || music ? `Přepne hráčům: ${[scene ? `mapa ${scene.navName || scene.name}` : "", music].filter(Boolean).join(" · ")}` : "Otevře text, mapa hráčům zůstane";
-      main = `<button type="button" class="rup-primary rup-big" data-action="stul" data-do="go" data-id="${scenes[next].page.id}"><i class="fa-solid fa-forward-step"></i><span>${now < 0 ? "První scéna" : "Další scéna"}: ${esc(scenes[next].name.split(":")[0])}<small>${esc(does)}</small></span></button>`;
+      const go = (cls) => `<button type="button" class="rup-primary ${cls}" data-action="stul" data-do="go" data-id="${scenes[next].page.id}"><i class="fa-solid fa-forward-step"></i><span>${now < 0 ? "První scéna" : "Další scéna"}: ${esc(short(scenes[next]))}<small>${esc(does)}</small></span></button>`;
+      main = go("rup-big");
+      // Na telefonu je hlavní tlačítko po dočtení scény daleko nahoře, proto ještě jednou pod textem.
+      if (now >= 0 && shown === scenes[now].page) end = go("rup-end");
     } else {
       main = `<button type="button" class="rup-big calm" data-action="sessionEnd"><i class="fa-solid fa-flag-checkered"></i><span>Konec sezení<small>${left.length ? `Nehrálo se: ${left.map((x) => esc(x.name)).join(", ")}` : "Až dohrajete. Nejdřív se zeptá."}</small></span></button>`;
     }
 
-    const chip = (id, text, cls = "", on = id === (shown?.id ?? view)) =>
-      `<button type="button" class="rup-step ${on ? "shown" : ""} ${cls}" data-action="stul" data-do="read" data-id="${id}">${text}</button>`;
-    const recap = this.pages(prep).find((p) => /^\W*minule/i.test(p.name) && p !== sheet);
-    const known = new Set([sheet?.id, recap?.id, ...scenes.map((x) => x.page.id)]);
-    const rest = this.pages(prep).filter((p) => !known.has(p.id));
-    const steps = [
-      sheet ? chip(sheet.id, `<i class="fa-solid fa-file-lines"></i> Přehled večera`) : "",
-      recap ? chip(recap.id, `<i class="fa-solid fa-book-open"></i> Minule`) : "",
-      secrets.length ? chip("tajemstvi", `<i class="fa-solid fa-key"></i> Tajemství ${secrets.filter((x) => x.done).length}/${secrets.length}`) : "",
-      ...scenes.map((x, i) => chip(x.page.id, `${i === now ? '<i class="fa-solid fa-location-dot"></i> ' : g.hrane[x.page.id] ? '<i class="fa-solid fa-check"></i> ' : ""}${label(x)}`, i === now ? "now" : g.hrane[x.page.id] ? "done" : "")),
-      rest.length ? chip("rezerva", "Rezerva", "", view === "rezerva" || (!!shown && !known.has(shown.id))) : ""
-    ].join("");
-
+    // Text vpravo. Nadpisy z něj se ukážou v obsahu pod otevřenou stránkou.
     const secretHtml = secrets.length
       ? `<h3>Tajemství</h3><ul class="rup-checks">${secrets
           .map((x) => `<li><button type="button" role="checkbox" aria-checked="${x.done}" class="rup-check ${x.done ? "on" : ""}" data-action="stul" data-do="secret" data-id="${x.id}"><i class="fa-${x.done ? "solid fa-square-check" : "regular fa-square"}"></i> <span>${esc(x.text)}</span></button></li>`)
@@ -321,30 +325,51 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}`;
     const old = this.leftovers(prep, st);
     const oldHtml = old.length
       ? `<details class="rup-more" data-keep="old"><summary>Zbylo z minula (${old.length})</summary><ul class="rup-checks">${old
-          .map((x) => `<li><button type="button" class="rup-check" data-action="stul" data-do="today" data-id="${x.id}"><i class="fa-solid fa-plus"></i> <span>${esc(x.text)}</span></button><button type="button" class="rup-x" data-action="stul" data-do="drop" data-id="${x.id}" aria-label="Zahodit" data-tooltip="Zahodit"><i class="fa-solid fa-xmark"></i></button></li>`)
+          .map((x) => `<li><button type="button" class="rup-check" data-action="stul" data-do="today" data-id="${x.id}"><i class="fa-solid fa-plus"></i> <span>${esc(x.text)}</span></button><button type="button" class="rup-x" data-action="stul" data-do="drop" data-id="${x.id}" aria-label="Už nenabízet" data-tooltip="Už nenabízet"><i class="fa-solid fa-xmark"></i></button></li>`)
           .join("")}</ul><p class="rup-hint">Ťuknutím ho přidáš k dnešním.</p></details>`
       : "";
-
-    // Jeden pohled: list (s tajemstvími pod ním), scéna, tajemství, nebo seznam rezervy.
     let body = "";
-    if (view === "tajemstvi") body = secretHtml + oldHtml;
-    else if (view === "rezerva") body = `<div class="rup-note-list">${rest.map((p) => `<a class="rup-note-item" data-action="stul" data-do="read" data-id="${p.id}"><b>${esc(p.name)}</b></a>`).join("")}</div>`;
+    let heads = [];
+    if (view) body = secretHtml + oldHtml;
     else if (shown) {
       const onSheet = shown === sheet && shown.type === "text";
-      const text = onSheet ? await Notes.enrich(this.splitSheet(sheet).html, sheet) : await Notes.pageHtml(shown);
+      const text = headings(onSheet ? await Notes.enrich(this.splitSheet(sheet).html, sheet) : await Notes.pageHtml(shown));
+      heads = text.list;
       const i = scenes.findIndex((x) => x.page.id === shown.id);
-      const jump = s.active && i >= 0 && i !== now && i !== next ? `<div class="rup-buttons"><button type="button" data-action="stul" data-do="go" data-id="${shown.id}"><i class="fa-solid fa-location-dot"></i> Hrát tuhle scénu teď</button></div>` : "";
+      const jump = s.active && i >= 0 && i !== now && i !== next ? `<div class="rup-buttons"><button type="button" data-action="stul" data-do="go" data-id="${shown.id}"><i class="fa-solid fa-location-dot"></i> Hrát tuhle scénu teď (i hráčům)</button></div>` : "";
       const reveal = s.active && i >= 0 && i === now ? this.later(shown) : null;
-      const show = reveal && !(reveal.scene?.active ?? false) ? `<div class="rup-buttons"><button type="button" data-action="stul" data-do="later" data-id="${shown.id}"><i class="fa-solid fa-eye"></i> ${esc(reveal.text)}</button></div>` : "";
-      body = `${jump}${show}<article class="rup-note-page rup-sheet" data-now="${scenes[now]?.no ?? ""}">${onSheet ? "" : `<h2>${esc(shown.name)}</h2>`}${text}</article>${onSheet ? secretHtml + oldHtml : ""}`;
+      const show = reveal && !this.isOn(reveal) ? `<div class="rup-buttons"><button type="button" data-action="stul" data-do="later" data-id="${shown.id}"><i class="fa-solid fa-eye"></i> ${esc(reveal.text)}</button></div>` : "";
+      body = `${jump}${show}<article class="rup-note-page rup-sheet" data-now="${scenes[now]?.no ?? ""}">${onSheet ? "" : `<h2>${esc(shown.name)}</h2>`}${text.html}</article>${end}${onSheet ? secretHtml + oldHtml : ""}`;
     }
+    // Kdo si jen čte jinou stránku, vidí, kde je hra, a vrátí se jedním ťuknutím.
+    if (s.active && now >= 0 && shown !== scenes[now].page)
+      body = `<button type="button" class="rup-return" data-action="stul" data-do="read" data-id="${scenes[now].page.id}"><i class="fa-solid fa-arrow-left"></i> Zpět do hrané scény: ${esc(short(scenes[now]))}</button>${body}`;
+
+    // Obsah večera vlevo.
+    const item = (id, icon, text, cls = "") => {
+      const on = id === (shown?.id ?? view);
+      return `<button type="button" class="rup-step ${on ? "shown" : ""} ${cls}" ${on ? 'aria-current="true"' : ""} data-action="stul" data-do="read" data-id="${id}"><i class="fa-solid ${icon}"></i> <span>${text}</span></button>${on ? headingItems(heads) : ""}`;
+    };
+    const recap = this.pages(prep).find((p) => /^\W*minule/i.test(p.name) && p !== sheet);
+    const known = new Set([sheet?.id, recap?.id, ...scenes.map((x) => x.page.id)]);
+    const rest = this.pages(prep).filter((p) => !known.has(p.id));
+    const spare = rest.filter((p) => SPARE.test(p.name));
+    const other = rest.filter((p) => !SPARE.test(p.name));
+    const group = (title, items) => (items.length ? `<h4>${title}</h4>${items.join("")}` : "");
+    const toc = [
+      group("Večer", [
+        sheet ? item(sheet.id, "fa-file-lines", "Přehled večera") : "",
+        recap ? item(recap.id, "fa-book-open", "Minule") : "",
+        secrets.length ? item("tajemstvi", "fa-key", `Tajemství ${secrets.filter((x) => x.done).length}/${secrets.length}`) : ""
+      ]),
+      group("Scény", scenes.map((x, i) => (i === now ? item(x.page.id, "fa-location-dot", `${x.no}. ${esc(short(x))}`, "now") : g.hrane[x.page.id] ? item(x.page.id, "fa-check", `${x.no}. ${esc(short(x))}`, "done") : item(x.page.id, "fa-circle", `${x.no}. ${esc(short(x))}`, "todo")))),
+      group("Navíc, když zbude čas", spare.map((p) => item(p.id, "fa-plus", esc(p.name)))),
+      group("Po ruce", other.map((p) => item(p.id, "fa-bookmark", esc(p.name))))
+    ].join("");
+    const here = view ? "Tajemství" : shown === sheet ? "Přehled večera" : (shown?.name ?? "").replace(/\s*\(\d+\s*min\)\s*$/i, "");
     const alerts = panel.alerts().filter((a) => a.lvl === "bad");
-    return `${head}
-${main}
-${alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lvl}"><i class="fa-solid ${a.icon}"></i> ${a.text}</li>`).join("")}</ul>` : ""}
-<div class="rup-steps">${steps}</div>
-${body}
-${todo}`;
+    const alertHtml = alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lvl}"><i class="fa-solid ${a.icon}"></i> <span>${a.text}</span></li>`).join("")}</ul>` : "";
+    return layout({ top: head + main + alertHtml, toc, label: `Obsah večera<small>${esc(here)}</small>`, foot: todo, read: body });
   },
 
   /** Po vykreslení: zvýraznit v tabulce listu řádek scény, která se hraje. */
@@ -358,7 +383,7 @@ ${todo}`;
     const { do: what, id } = target.dataset;
     if (what === "read") {
       panel.stul.page = id;
-      panel.scrollTo = ".rup-steps";
+      panel.scrollTo = ".rup-read";
     } else if (what === "go") {
       panel.stul.page = null;
       panel.scrollTo = "top";

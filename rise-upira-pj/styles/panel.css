@@ -195,7 +195,7 @@
 .rup-panel .rup-scenes li { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
 .rup-panel .rup-scenes li span { flex: 1; }
 .rup-panel .rup-scenes li.active span { font-weight: bold; color: var(--rup-parchment); }
-.rup-panel .rup-scenes button { width: 28px; height: 24px; padding: 0; flex: 0 0 auto; }
+.rup-panel .rup-scenes button { width: auto; min-height: 32px; padding: 2px 10px; flex: 0 0 auto; white-space: nowrap; }
 
 .rup-panel .rup-form,
 .rup-zakladna .rup-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
@@ -648,6 +648,12 @@ body.rup-phone .rup-panel .rup-front { flex-wrap: wrap; }
 /* Nadpisy deníků: původní písmo nezná háčky a čárky, písmena se pak míchala ze dvou písem. */
 .dnd5e2-journal { --dnd5e-font-modesto: "Amiri", "Palatino Linotype", Georgia, serif; }
 
+/* Telefon: formuláře pod sebou, ve dvou sloupcích přetékaly z obrazovky. */
+body.rup-phone .rup-panel .rup-grid { grid-template-columns: minmax(0, 1fr); }
+body.rup-phone .rup-panel .rup-grid > label { grid-column: 1; min-width: 0; }
+body.rup-phone .rup-panel .rup-grid label > input,
+body.rup-phone .rup-panel .rup-grid label > select { min-width: 0; }
+
 /* ---------- Náhled odkazu u myši ---------- */
 .rup-nahled {
   position: fixed;
@@ -702,3 +708,79 @@ body.rup-phone .rup-nahled {
   font-size: 16px;
 }
 body.rup-phone .rup-nahled button { min-height: 44px; }
+
+/* ==================================================================
+   Verze 1.8: obsah vlevo, text vpravo (Sezení a Poznámky)
+   ================================================================== */
+.rup-panel .rup-body[data-tab="stul"],
+.rup-panel .rup-body[data-tab="notes"] { container: rup-body / size; }
+.rup-panel .rup-split { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 0 14px; align-items: start; }
+/* Posouvá se jen seznam. Hlavní tlačítko nahoře a zápisník dole zůstávají na očích. */
+.rup-panel .rup-side { position: sticky; top: 0; display: flex; flex-direction: column; max-height: 100cqh; }
+.rup-panel .rup-side > * { flex: 0 0 auto; }
+.rup-panel .rup-side > .rup-toc { flex: 0 1 auto; min-height: 90px; overflow-y: auto; scrollbar-width: thin; }
+.rup-panel .rup-read { min-width: 0; }
+.rup-panel .rup-read > article { margin: 0; }
+.rup-panel .rup-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0 0 8px; }
+.rup-panel .rup-when .rup-hero-kicker { flex: 1 0 100%; }
+.rup-panel .rup-when strong { font-family: var(--rup-title-font); font-size: 1.35em; font-weight: normal; color: var(--rup-parchment); }
+.rup-panel .rup-when small { color: var(--rup-silver); }
+.rup-panel .rup-side .rup-big { gap: 12px; padding: 8px 12px; font-size: 1.05em; line-height: 1.25; }
+.rup-panel .rup-side .rup-alerts { font-size: 0.92em; }
+
+.rup-panel .rup-toc-toggle,
+.rup-panel .rup-end { display: none; }
+.rup-panel .rup-toc h4 { margin: 10px 0 3px; padding: 0 0 0 8px; border: none; font-size: 0.85em; font-weight: normal; letter-spacing: 0.04em; color: var(--rup-gold); }
+.rup-panel .rup-toc h4:first-child { margin-top: 0; }
+.rup-panel .rup-toc .rup-step { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; width: 100%; min-height: 30px; margin: 0 0 1px; padding: 4px 8px; text-align: left; white-space: normal; line-height: 1.3; border-radius: 5px; border-color: transparent; background: none; }
+.rup-panel .rup-toc .rup-step > i { flex: 0 0 16px; font-size: 0.85em; text-align: center; color: var(--rup-text-dim); }
+.rup-panel .rup-toc .rup-step.todo > i { font-size: 0.45em; vertical-align: middle; align-self: center; }
+.rup-panel .rup-toc .rup-step.shown { background: rgba(184, 150, 90, 0.28); border-color: var(--rup-gold); color: #fff; }
+.rup-panel .rup-toc .rup-step.now { font-weight: bold; }
+.rup-panel .rup-toc .rup-step.now > i { color: var(--rup-blood-hi); }
+.rup-panel .rup-toc .rup-step.done > i { color: var(--rup-ok); }
+.rup-panel .rup-toc .rup-step.lvl2 { padding-left: 22px; }
+.rup-panel .rup-toc .rup-step.lvl3 { padding-left: 36px; }
+.rup-panel .rup-toc-heads { margin: 1px 0 6px 15px; border-left: 1px solid var(--rup-line); }
+.rup-panel .rup-toc-head { display: block; padding: 3px 8px 3px 12px; font-size: 0.92em; line-height: 1.3; color: var(--rup-text); cursor: pointer; }
+.rup-panel .rup-toc-head.sub { padding-left: 24px; }
+.rup-panel .rup-toc-head.extra { color: #dcbf8a; }
+.rup-panel .rup-side-foot { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--rup-line); }
+.rup-panel .rup-side-foot .rup-checks { max-height: 22cqh; overflow-y: auto; }
+.rup-panel .rup-side-foot h3 { margin: 0; border: none; font-size: 1.05em; letter-spacing: 0.02em; text-transform: none; }
+
+.rup-panel .rup-return { display: block; width: auto; max-width: 100%; height: auto; min-height: 32px; margin: 0 0 8px; padding: 4px 12px; text-align: left; white-space: normal; }
+.rup-panel .rup-read > .rup-return { width: 100%; border-color: var(--rup-blood-hi); background: rgba(142, 27, 34, 0.25); }
+
+/* Části navíc jsou přímo ve scéně, jen barevně odlišené. */
+.rup-panel .rup-note-page .rup-extra { color: #dcbf8a; border-bottom-color: var(--rup-gold); }
+.rup-panel .rup-note-page [data-rup-h] { scroll-margin-top: 8px; }
+.rup-panel .rup-note-page .rup-found { animation: rup-found 1.6s ease-out; }
+@keyframes rup-found { from { background: rgba(184, 150, 90, 0.5); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .rup-panel .rup-note-page .rup-found { animation: none; } }
+
+.rup-panel .rup-note-search input[type="search"] { min-width: 0; }
+.rup-panel .rup-side .rup-note-search input[type="search"] { font-size: 1em; }
+.rup-panel .rup-menu .rup-note-item { min-height: 44px; }
+.rup-panel .rup-night { display: grid; gap: 6px; margin: 0; padding-left: 24px; }
+.rup-panel .rup-night button { width: auto; height: auto; min-height: 34px; padding: 4px 14px; white-space: normal; text-align: left; }
+
+/* Úzké okno a telefon: jeden sloupec, obsah pod jedním tlačítkem. */
+@container rup-body (max-width: 640px) {
+  .rup-panel .rup-split { display: flex; flex-direction: column; align-items: stretch; }
+  .rup-panel .rup-side { display: contents; }
+  .rup-panel .rup-read { order: 2; }
+  .rup-panel .rup-side-foot { order: 3; }
+  .rup-panel .rup-side > .rup-toc { flex: none; margin: 0 0 10px; overflow: visible; }
+  .rup-panel .rup-side-foot .rup-checks { max-height: none; }
+  .rup-panel .rup-toc-toggle { display: flex; align-items: center; gap: 12px; width: 100%; height: auto; min-height: 48px; padding: 6px 14px; text-align: left; white-space: normal; line-height: 1.3; border-color: var(--rup-gold); }
+  .rup-panel .rup-toc-toggle span { flex: 1; }
+  .rup-panel .rup-toc-toggle small { display: block; color: var(--rup-text-dim); }
+  .rup-panel .rup-toc-list { padding: 8px 4px; border: 1px solid var(--rup-line); border-top: none; border-radius: 0 0 6px 6px; background: rgba(0, 0, 0, 0.3); }
+  .rup-panel .rup-toc.closed .rup-toc-list { display: none; }
+  .rup-panel .rup-toc:not(.closed) .rup-toc-toggle .fa-chevron-down { transform: rotate(180deg); }
+  .rup-panel .rup-end { display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; height: auto; min-height: 58px; margin: 12px 0 0; padding: 8px 16px; text-align: left; white-space: normal; border-radius: 8px; }
+  .rup-panel .rup-end small { display: block; font-weight: normal; opacity: 0.85; }
+}
+body.rup-phone .rup-panel .rup-toc .rup-step { border-radius: 6px; align-items: center; }
+body.rup-phone .rup-panel .rup-toc-head { padding-top: 10px; padding-bottom: 10px; }

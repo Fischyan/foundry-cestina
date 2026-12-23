@@ -272,7 +272,7 @@ export const Bundle = {
         title: esc(b.title || "Aktualizace kampaně"),
         sub: "Provedeno automaticky · jde vrátit v PJ panelu",
         body: `<ul>${lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${b.chat?.gm ?? ""}`,
-        buttons: [{ label: "Otevřít přehled", icon: "fa-chess-rook", action: "panel", arg: "overview" }]
+        buttons: [{ label: "Otevřít Družinu", icon: "fa-chess-rook", action: "panel", arg: "overview" }]
       })
     });
     D.PJPanel.instance?.rendered && D.PJPanel.instance.render();
@@ -366,8 +366,8 @@ async function onWorldTime(worldTime, delta) {
       sub: D.gameDate(),
       body: `${frontHtml}${low.length ? `<p class="rup-warn">Bez jídla nebo vody: ${low.map((a) => esc(a.name)).join(", ")}</p>` : ""}<p>Jídlo a voda za včerejšek: ťukni, jen jestli jsi to neudělal už večer.</p>`,
       buttons: [
-        { label: "Konec dne – jídlo a voda", icon: "fa-bowl-food", action: "macro", arg: "Konec dne – přežití" },
-        { label: "Družina", icon: "fa-users", action: "panel", arg: "overview" }
+        { label: "Konec dne: odečíst jídlo a vodu", icon: "fa-bowl-food", action: "macro", arg: "Konec dne – přežití" },
+        { label: "Otevřít Družinu", icon: "fa-users", action: "panel", arg: "overview" }
       ]
     })
   });

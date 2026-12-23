@@ -225,7 +225,7 @@ async function askGM(o) {
     buttons: [
       {
         action: "ok",
-        label: "Platí",
+        label: "Potvrdit obchod",
         icon: "fa-solid fa-handshake",
         default: true,
         callback: (_ev, button) => {
@@ -234,7 +234,7 @@ async function askGM(o) {
           return prices;
         }
       },
-      { action: "no", label: "Odmítnout", icon: "fa-solid fa-xmark", callback: () => null }
+      { action: "no", label: "Zrušit obchod", icon: "fa-solid fa-xmark", callback: () => null }
     ],
     rejectClose: false
   });

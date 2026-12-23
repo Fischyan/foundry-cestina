@@ -101,7 +101,7 @@ export const Boj = {
 <small>${cs(r.xp)} bodů · lehký do ${cs(r.low)} · střední do ${cs(r.mid)} · těžký do ${cs(r.high)}</small></div>
 ${notes.length ? `<ul class="rup-alerts">${notes.map((n) => `<li class="warn"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(n)}</li>`).join("")}</ul>` : ""}
 ${rows ? `<ul class="rup-foes">${rows}</ul>` : ""}
-<div class="rup-buttons"><button type="button" data-action="boj" data-do="map"><i class="fa-solid fa-map"></i> Vzít nepřátele z mapy</button>${rows ? `<button type="button" data-action="boj" data-do="clear">Začít znovu</button>` : ""}</div>
+<div class="rup-buttons"><button type="button" data-action="boj" data-do="map"><i class="fa-solid fa-map"></i> Vzít nepřátele z mapy</button>${rows ? `<button type="button" data-action="boj" data-do="clear">Vyprázdnit seznam</button>` : ""}</div>
 <div class="rup-inline"><input type="text" name="bojQ" value="${esc(v.q)}" placeholder="Přidat nestvůru podle jména" enterkeyhint="search"></div>
 <div class="rup-results" data-results="boj">${this.resultsHtml(v.q)}</div>
 <p class="rup-hint">Počítá se pro ${party.map((a) => `${esc(a.name)} (${Number(a.system.details?.level) || 1}. úroveň)`).join(", ") || "nikoho, chybí postavy hráčů"}. Je to odhad. <strong>Nepočítá posily, které přijdou později:</strong> přidej je tlačítkem +, uvidíš horší případ. Unavená družina to má o stupeň těžší.</p>`;

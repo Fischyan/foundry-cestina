@@ -1,5 +1,7 @@
 // Říše upíra – Poznámky PJ (čtení deníků přímo v panelu) a režim pro telefon.
 
+import { layout, headings, headingItems } from "./rozvrzeni.js";
+
 const MOD = "rise-upira-pj";
 const W = "world";
 const ORIGINAL = "uthIXqzrXGFMoPxE"; // anglický originál dobrodružství – nehledat v něm, nikdy neměnit
@@ -23,6 +25,7 @@ export const Notes = {
     add(role("prep"), "Příprava sezení");
     add(role("pravidla"), "Naše pravidla");
     add(role("hub"), "Rozcestník PJ");
+    for (const j of game.journal.filter((x) => x.getFlag(W, "rupRole") === "doruky" || /do ruky/i.test(x.name))) add(j);
     const cenik = game.journal.find((j) => j.pages.some((p) => p.name?.startsWith("Ceník")));
     add(cenik);
     add(game.journal.get(GLOSSARY), "Slovník");
@@ -78,7 +81,7 @@ export const Notes = {
     if (p.type === "text") {
       return this.enrich(p.text?.content, p);
     }
-    return `<p class="rup-hint">Tuhle stránku (${esc(p.type)}) jde otevřít jen v deníku.</p><button type="button" data-action="noteSheet" data-uuid="${p.uuid}"><i class="fa-solid fa-book-open"></i> Otevřít v deníku</button>`;
+    return `<p class="rup-hint">Tuhle stránku (${esc(p.type)}) jde otevřít jen v deníku.</p><button type="button" data-action="noteSheet" data-uuid="${p.uuid}"><i class="fa-solid fa-book-open"></i> Otevřít ve velkém okně</button>`;
   },
 
   /** Věci do ruky: jen u nich panel nabídne „Ukázat hráčům“, u poznámek PJ nikdy. */
@@ -129,56 +132,60 @@ export const Notes = {
     }
   },
 
-  /** Obsah záložky Poznámky. state = {j, p, q} */
-  async render(state) {
+  resultsHtml(q) {
+    const res = this.search(q);
+    if (!res.length) return `<p class="rup-hint">Nic nenalezeno.</p>`;
+    return `<div class="rup-note-list">${res
+      .map((r) => `<a class="rup-note-item" data-action="noteGo" data-j="${r.j.id}" data-p="${r.p.id}"><b>${esc(r.p.name)}</b><small>${esc(r.j.name)}</small>${r.snip ? `<em>${esc(r.snip)}</em>` : ""}</a>`)
+      .join("")}</div>`;
+  },
+
+  /** Hledá se už při psaní, na Enter není potřeba čekat. */
+  bind(el, panel) {
+    const input = el.querySelector('input[name="noteQ"]');
+    input?.addEventListener("input", () => {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(async () => {
+        const q = input.value;
+        const inJournal = !!panel.note.j;
+        panel.note = { j: null, p: null, q };
+        const box = panel.element.querySelector('[data-results="note"]');
+        if (!inJournal && box && q.trim().length > 1) return void (box.innerHTML = this.resultsHtml(q));
+        await panel.render();
+        const again = panel.element.querySelector('input[name="noteQ"]');
+        again?.focus();
+        again?.setSelectionRange(again.value.length, again.value.length);
+      }, 200);
+    });
+  },
+
+  /** Obsah záložky Poznámky. state = {j, p, q}, prep = dnešní příprava (ta se čte v záložce Sezení). */
+  async render(state, prep = null) {
     const j = state.j ? game.journal.get(state.j) : null;
-    const p = j && state.p ? j.pages.get(state.p) : null;
-    const searchBox = `<div class="rup-note-search"><input type="text" name="noteQ" value="${esc(state.q ?? "")}" placeholder="Hledat v denících…" enterkeyhint="search"><button type="button" data-action="noteSearch"><i class="fa-solid fa-magnifying-glass"></i></button></div>`;
-    const crumbs = [`<a data-action="noteGo" data-j="" data-p="">Poznámky</a>`];
-    if (j) crumbs.push(`<a data-action="noteGo" data-j="${j.id}" data-p="">${esc(j.name)}</a>`);
-    if (p) crumbs.push(`<span>${esc(p.name)}</span>`);
-    const nav = `<div class="rup-note-crumbs">${crumbs.join(" › ")}</div>`;
+    const ask = j ? "Hledat v poznámkách" : "Koho nebo co hledáš? Stačí začít psát";
+    const searchBox = `<div class="rup-note-search"><input type="search" name="noteQ" value="${esc(state.q ?? "")}" placeholder="${ask}" autocomplete="off" enterkeyhint="search"></div>`;
 
-    // Výsledky hledání
-    if (state.q && !j) {
-      const res = this.search(state.q);
-      const list = res.length
-        ? res
-            .map(
-              (r) =>
-                `<a class="rup-note-item" data-action="noteGo" data-j="${r.j.id}" data-p="${r.p.id}"><b>${esc(r.p.name)}</b><small>${esc(r.j.name)}</small>${r.snip ? `<em>${esc(r.snip)}</em>` : ""}</a>`
-            )
-            .join("")
-        : `<p class="rup-hint">Nic nenalezeno.</p>`;
-      return `${searchBox}${nav}<div class="rup-note-list">${list}</div>`;
-    }
-
-    // Stránka
-    if (p) {
-      const pages = j.pages.contents.sort((a, b) => a.sort - b.sort);
-      const i = pages.findIndex((x) => x.id === p.id);
-      const prev = pages[i - 1];
-      const next = pages[i + 1];
-      const pager = `<div class="rup-note-pager">${prev ? `<button type="button" data-action="noteGo" data-j="${j.id}" data-p="${prev.id}"><i class="fa-solid fa-chevron-left"></i> ${esc(prev.name)}</button>` : "<span></span>"}${next ? `<button type="button" data-action="noteGo" data-j="${j.id}" data-p="${next.id}">${esc(next.name)} <i class="fa-solid fa-chevron-right"></i></button>` : "<span></span>"}</div>`;
-      const show = this.isHandout(p) ? `<div class="rup-buttons"><button type="button" class="rup-primary" data-action="noteShow" data-uuid="${p.uuid}"><i class="fa-solid fa-eye"></i> Ukázat hráčům</button></div>` : "";
-      return `${searchBox}${nav}${show}<article class="rup-note-page">${await this.pageHtml(p)}</article>${pager}`;
-    }
-
-    // Deník – seznam stránek
+    // Otevřený deník: vlevo jeho stránky, vpravo text. Bez výběru se ukáže první stránka.
     if (j) {
-      const pages = j.pages.contents
-        .sort((a, b) => a.sort - b.sort)
-        .map(
-          (x) =>
-            `<a class="rup-note-item lvl${x.title?.level ?? 1}" data-action="noteGo" data-j="${j.id}" data-p="${x.id}"><b>${esc(x.name)}</b></a>`
-        )
-        .join("");
-      const pin = j.id === ORIGINAL ? "" : `<button type="button" data-action="notePin" data-j="${j.id}"><i class="fa-solid fa-thumbtack"></i> ${this.isPinned(j) ? "Odepnout" : "Připnout"}</button>`;
-      return `${searchBox}${nav}<div class="rup-buttons">${pin}<button type="button" data-action="noteSheet" data-uuid="${j.uuid}"><i class="fa-solid fa-book-open"></i> Otevřít deník</button></div><div class="rup-note-list">${pages || '<p class="rup-hint">Deník je prázdný.</p>'}</div>`;
+      const pages = [...j.pages.contents].sort((a, b) => a.sort - b.sort);
+      const p = j.pages.get(state.p) ?? pages[0] ?? null;
+      const text = p ? headings(await this.pageHtml(p)) : { html: '<p class="rup-hint">Deník je prázdný.</p>', list: [] };
+      const back = `<button type="button" class="rup-return" data-action="noteGo" data-j="" data-p="" ${state.q ? 'data-keepq="1"' : ""}><i class="fa-solid fa-arrow-left"></i> ${state.q ? "Zpět na hledání" : "Všechny poznámky"}</button>`;
+      const toc = `<h4>${esc(j.name)}</h4>${pages
+        .map((x) => `<button type="button" class="rup-step lvl${x.title?.level ?? 1} ${x === p ? "shown" : ""}" data-action="noteGo" data-j="${j.id}" data-p="${x.id}"><i class="fa-solid fa-file-lines"></i> <span>${esc(x.name)}</span></button>${x === p ? headingItems(text.list) : ""}`)
+        .join("")}`;
+      // Výchozí připnuté (pravidla, ceník…) odepnout nejde, tlačítko by nic neudělalo.
+      const pin = j.id === ORIGINAL || (!this.isPinned(j) && this.pinned().some((x) => x.j === j)) ? "" : `<button type="button" data-action="notePin" data-j="${j.id}"><i class="fa-solid fa-thumbtack"></i> ${this.isPinned(j) ? "Přestat ukazovat nahoře" : "Ukazovat nahoře v Poznámkách"}</button>`;
+      const foot = `<div class="rup-buttons">${pin}<button type="button" data-action="noteSheet" data-uuid="${j.uuid}"><i class="fa-solid fa-book-open"></i> Otevřít ve velkém okně</button></div>`;
+      const show = this.isHandout(p) ? `<div class="rup-buttons"><button type="button" class="rup-primary" data-action="noteShow" data-uuid="${p.uuid}"><i class="fa-solid fa-eye"></i> Ukázat hráčům</button></div>` : "";
+      return layout({ top: searchBox + back, toc, label: `${esc(j.name)}<small>${esc(p?.name ?? "")}</small>`, foot, open: !state.p && pages.length > 1, read: `${show}<article class="rup-note-page rup-sheet">${p ? `<h2>${esc(p.name)}</h2>` : ""}${text.html}</article>` });
     }
+
+    if ((state.q ?? "").trim().length > 1) return `${searchBox}<div data-results="note">${this.resultsHtml(state.q)}</div>`;
 
     // Úvod – připnuté + všechny složky
     const pins = this.pinned()
+      .filter((x) => x.j !== prep)
       .map((x) => `<a class="rup-note-item pin" data-action="noteGo" data-j="${x.j.id}" data-p=""><i class="fa-solid fa-thumbtack"></i> <b>${esc(x.label)}</b></a>`)
       .join("");
     const byFolder = new Map();
@@ -192,13 +199,13 @@ export const Notes = {
       .sort((a, b) => a[0].localeCompare(b[0], "cs"))
       .map(
         ([f, js]) =>
-          `<details class="rup-note-folder"><summary>${esc(f)} <small>(${js.length})</small></summary>${js
+          `<details class="rup-note-folder" data-keep="f-${esc(f)}"><summary>${esc(f)} <small>(${js.length})</small></summary>${js
             .sort((a, b) => a.name.localeCompare(b.name, "cs"))
             .map((jj) => `<a class="rup-note-item" data-action="noteGo" data-j="${jj.id}" data-p=""><b>${esc(jj.name)}</b></a>`)
             .join("")}</details>`
       )
       .join("");
-    return `${searchBox}<h3>Připnuté</h3><div class="rup-note-list">${pins || '<p class="rup-hint">Nic připnutého.</p>'}</div><h3>Všechny deníky</h3>${folders}`;
+    return `${searchBox}<div data-results="note">${prep ? `<p class="rup-hint">Příprava dnešního sezení je v záložce Sezení.</p>` : ""}<h3>Po ruce</h3><div class="rup-menu">${pins || '<p class="rup-hint">Zatím nic. Otevři deník a ťukni na „Ukazovat nahoře“.</p>'}</div><h3>Všechny deníky</h3>${folders}</div>`;
   }
 };
 
@@ -277,6 +284,21 @@ export const Phone = {
     }
   },
 
+  /**
+   * Režim telefonu je vypnutý, ale mapu na tomhle zařízení dřív vypnul panel: zapnout ji a jednou obnovit stránku.
+   * Telefon otočený na šířku se nepočítá, proto při „auto“ rozhoduje i dotykový displej. Vrací true, když se stránka obnoví.
+   */
+  async restoreMap() {
+    if (this.active() || !game.settings.get(MOD, "phoneNoCanvas")) return false;
+    if (game.settings.get(MOD, "phoneMode") !== "off" && window.matchMedia?.("(pointer: coarse)")?.matches) return false;
+    await game.settings.set(MOD, "phoneNoCanvas", false);
+    if (!game.settings.get("core", "noCanvas")) return false; // mapu už zapnul někdo ručně
+    await game.settings.set("core", "noCanvas", false);
+    ui.notifications.info("Mapa se zase zapíná, stránka se jednou obnoví.");
+    setTimeout(() => foundry.utils.debouncedReload?.() ?? window.location.reload(), 1500);
+    return true;
+  },
+
   /** Zapne telefonní vzhled: panel přes celou obrazovku, zbytek Foundry schovaný. */
   apply(open) {
     document.body.classList.add("rup-phone");
@@ -310,7 +332,8 @@ export const Phone = {
     // Mapa na telefonu jen žere baterii a data. Vypne se jen na tomhle zařízení (jednou, pak obnovit stránku).
     try {
       if (!game.settings.get("core", "noCanvas")) {
-        game.settings.set("core", "noCanvas", true).then(() => {
+        // Poznamenat si, že mapu vypnul panel, ať ji restoreMap() umí zase zapnout.
+        Promise.all([game.settings.set("core", "noCanvas", true), game.settings.set(MOD, "phoneNoCanvas", true)]).then(() => {
           ui.notifications.info("Telefon: mapa se na tomhle zařízení vypíná, stránka se jednou obnoví.");
           setTimeout(() => foundry.utils.debouncedReload?.() ?? window.location.reload(), 1500);
         });
