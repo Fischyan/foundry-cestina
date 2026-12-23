@@ -2,6 +2,11 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.6.0
+
+- **Obchody bez cen:** hráči v obchodech Augur Nexus ceny nevidí. Když chtějí koupit nebo prodat, PJ dostane okno s cenou z ceníku a může ji přepsat, nebo obchod odmítnout. Jde vypnout v nastavení modulu.
+- Panel se hráči neotevře ani přes konzoli prohlížeče.
+
 ## Novinky 1.5.2
 
 - Telefon: větší písmo (nastavení „Velikost písma na telefonu“ a lupy v liště panelu), automatické vyrovnání, když telefon ukazuje stránku jako na počítači. Tlačítko pro zamčení účtu heslem (heslo píše jen uživatel sám).

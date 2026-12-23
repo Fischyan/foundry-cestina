@@ -484,3 +484,8 @@ body.rup-phone:has(#rup-pj-panel) #players,
 body.rup-phone:has(#rup-pj-panel) #tokenbar { display: none !important; }
 body.rup-phone .rup-panel .rup-hero-date { font-size: 1.6em; }
 body.rup-phone .rup-panel .rup-hero-main { min-width: 0; }
+
+/* Obchody bez cen: okno s nabídkou pro PJ */
+.rup-offer .rup-offer-table { width: 100%; margin: 0.5rem 0; }
+.rup-offer .rup-offer-table input { width: 6.5rem; min-height: 2.4rem; font-size: 1.1rem; text-align: right; }
+.rup-offer .rup-offer-total { font-size: 1.15rem; font-weight: bold; }

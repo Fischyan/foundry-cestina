@@ -3,6 +3,7 @@ import { DEFAULT_RECIPES } from "./recipes.js";
 import { card, CARD_ACTIONS } from "./ui.js";
 import { initAutomation, snapshot, Bundle } from "./automation.js";
 import { Notes, Phone } from "./notes.js";
+import { registerShopSettings, initShop } from "./obchod.js";
 
 const MOD = "rise-upira-pj";
 const W = "world";
@@ -1160,6 +1161,10 @@ class PJPanel extends ApplicationV2 {
   };
 
   static open() {
+    if (!game.user?.isGM) {
+      ui.notifications.warn("Tenhle panel je jen pro PJ.");
+      return null;
+    }
     this.instance ??= new PJPanel();
     this.instance.render({ force: true });
     return this.instance;
@@ -1814,6 +1819,7 @@ initAutomation({
 });
 
 Hooks.once("init", () => {
+  registerShopSettings();
   game.settings.register(MOD, "session", {
     scope: "world",
     config: false,
@@ -1895,7 +1901,7 @@ Hooks.once("init", () => {
 
 CARD_ACTIONS.panel = (tab) => {
   const p = PJPanel.open();
-  if (tab) {
+  if (p && tab) {
     p.tab = tab;
     p.render();
   }
@@ -1938,6 +1944,11 @@ Hooks.once("ready", async () => {
     Notes, Phone,
     snapshot, Bundle, applyBundle: (b, o) => Bundle.apply(b, o), undoBundle: () => Bundle.undo()
   };
+  initShop();
+  // Simple Weather měří podle nastavení každého prohlížeče: vždy chceme stupně Celsia.
+  if (game.settings.settings.has("simple-weather.useCelsius") && !game.settings.get("simple-weather", "useCelsius")) {
+    await game.settings.set("simple-weather", "useCelsius", true);
+  }
   game.socket.on(SOCKET, async (msg) => {
     if (!game.users.activeGM?.isSelf) return;
     if (msg?.type === "craft") {
