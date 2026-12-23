@@ -2,7 +2,7 @@
   "id": "cestina-fvtt",
   "title": "Čeština pro Foundry a D&D 5e",
   "description": "Kompletní český překlad rozhraní Foundry VTT (v14) a systému D&D 5e (6.x). Navazuje na překlad Lethrendise (MIT), doplňuje chybějící texty a sjednocuje pojmy s českou příručkou hráče. Překládá i okna modulu Augur: Nexus, moduly Simple Weather a Easy Loot a jména běžného zboží.",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "authors": [
     {
       "name": "Yancho"
@@ -110,7 +110,8 @@
   "esmodules": [
     "scripts/babele.js",
     "scripts/nexus-cs.js",
-    "scripts/zbozi-cs.js"
+    "scripts/zbozi-cs.js",
+    "scripts/stavy-cs.js"
   ],
   "relationships": {
     "systems": [
