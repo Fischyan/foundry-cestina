@@ -1,0 +1,420 @@
+{
+  "beaversCrafting": {
+    "actorLink": "Plány",
+    "chat": {
+      "crafted": "Hotovo",
+      "notCrafted": "Nepovedlo se",
+      "checks": "{hits} z {maxHits} kroků",
+      "used": "Použito",
+      "tools": "Potřeba"
+    },
+    "actorSheet": {
+      "tab": "Plány a díla",
+      "add": "Začít dílo…",
+      "remove": "Odebrat",
+      "done": "Hotovo",
+      "failed": "Nepovedlo se",
+      "roll": "Hodit",
+      "proceed": "Pokračovat",
+      "finish": "Dokončit",
+      "next": "Další krok: {test}",
+      "ready": "Zbývá dokončit",
+      "crafted": "Vyrobeno: {items}",
+      "completed": "Dokončeno",
+      "missing": "Chybí: {items}",
+      "tooManyFails": "Příliš mnoho nepovedených hodů",
+      "emptyHint": "Vyber si plán a začni. Rozdělaná i hotová díla najdeš tady.",
+      "summary": {
+        "none": "Zatím nic",
+        "active": "rozdělaných: {count}",
+        "success": "hotových: {count}",
+        "error": "nepovedených: {count}"
+      },
+      "progress": {
+        "hits": "{hits} z {maxHits}",
+        "fails": "nepovedlo se: {count}",
+        "tip": "Povedené kroky: {hits} z {maxHits} · nepovedené hody: {fails} z {maxFails}",
+        "tipInARow": "Povedené kroky: {hits} z {maxHits} · nepovedené hody za sebou: {fails} z {maxFails}"
+      },
+      "details": {
+        "toggle": "Podrobnosti",
+        "required": "Potřeba",
+        "consumed": "Spotřebuje se",
+        "produced": "Vznikne"
+      }
+    },
+    "inventory": {
+      "type": "Druh",
+      "title": "Vybavení"
+    },
+    "recipeSheet": {
+      "noFolder": "bez složky",
+      "insertExample": "Vložit příklad",
+      "chooseCheck": "vyber…",
+      "recipe": "Plán",
+      "systemSheet": "Karta předmětu",
+      "systemSheetHint": "Otevře běžnou kartu předmětu: cena, váha, popis…",
+      "sheetLabel": "Plán (Plány a díla)",
+      "checks": "Kroky a hody",
+      "filter": "hledat…",
+      "oneOf": "Jedno z",
+      "or": "nebo",
+      "crafted": "Musí být vlastnoručně vyrobené (kliknutím: jakékoli)",
+      "notCrafted": "Jakýkoli předmět (kliknutím: jen vlastnoručně vyrobený)",
+      "noStack": "Neskládá se: vždy samostatný předmět, nejde použít jako surovina (kliknutím: skládá se)",
+      "stack": "Skládá se se stejnými předměty (kliknutím: vždy samostatně)",
+      "remove": "Odebrat",
+      "dropAlternative": "přetáhni sem jinou možnost",
+      "moneyAlternative": "Peníze jako jiná možnost",
+      "money": "Přidat peníze",
+      "kept": "zůstane",
+      "consumed": "spotřebuje se",
+      "addItem": "přidat předmět",
+      "addRequired": "přidat předmět nebo postavu",
+      "addResult": "přidat předmět, tabulku nebo makro",
+      "failsAllowed": "Povolené nezdary",
+      "consumeOnFail": "Při nezdaru se suroviny spotřebují",
+      "failsInARow": "Nezdary za sebou",
+      "then": "potom",
+      "step": "Krok",
+      "needs": "potřebuje",
+      "success": "úspěch",
+      "successes": "úspěchy",
+      "alternativeCheck": "jiný možný hod",
+      "addStep": "Přidat krok",
+      "noChecks": "Bez hodů",
+      "macro": "Makro",
+      "activation": "Spuštění",
+      "activationHint": "odkud se dílo začíná",
+      "activationDefault": "výchozí",
+      "timeToCraft": "Průběh práce",
+      "timeToCraftHint": "jak se hází a kdy je hotovo",
+      "notInWindow": "Není v okně plánů",
+      "notInWindowHint": "Začít jde jen takto: {activations}. Kliknutím zobrazíš spuštění.",
+      "modulesNeeded": "Potřebuje další moduly: {count}",
+      "modulesNeededHint": "Nabízí se jen, když jsou zapnuté moduly: {modules}.",
+      "modulesMissing": "Chybí modul, plán se nenabízí",
+      "modulesMissingHint": "Potřebuje: {modules}. Vypnuté: {missing}. Dokud nejsou zapnuté, plán nikdo neuvidí a nejde použít.",
+      "macroHint": "Jedna funkce pro každý okamžik: chosen, start, check, finish (viz příklad). K dispozici:",
+      "tag": {
+        "anyOf": "cokoli z",
+        "macro": "makro",
+        "table": "tabulka",
+        "script": "skript",
+        "nearby": "poblíž"
+      },
+      "summary": {
+        "items": "předmětů: {count}",
+        "checks": "kroků: {steps} · úspěchů: {hits} · povolených nezdarů: {fails}",
+        "checksInARow": "kroků: {steps} · úspěchů: {hits} · povolených nezdarů za sebou: {fails}",
+        "lines": "řádků: {count}"
+      }
+    },
+    "recipe": {
+      "ingredients": "Suroviny",
+      "quantity": "Množství",
+      "skills": "Dovednost",
+      "beaversTests": {
+        "tests": "Hody",
+        "test": "hod",
+        "hits": "úspěchy",
+        "hitsHint": "kolik úspěchů krok potřebuje",
+        "fails": "nezdary",
+        "failsHint": "po kolika nezdarech se dílo nepovede",
+        "dc": "SO",
+        "consume": "spotřebovat",
+        "consumeHint": "při nezdaru se suroviny spotřebují",
+        "failsInARowHint": "úspěch nezdary smaže: dílo se nepovede až po tolika nezdarech za sebou",
+        "andTestHint": "přidat další krok",
+        "orTestHint": "přidat jiný možný hod",
+        "skill": "Dovednost:",
+        "ability": "Vlastnost:"
+      },
+      "tools": "Nástroj",
+      "dc": "SO",
+      "results": "Výsledek",
+      "dropItem": "přetáhni předmět",
+      "addItem": "přidat předmět",
+      "orItem": "nebo předmět",
+      "currency": "Cena",
+      "consumeOnFailedSaveHint": "Při nepovedeném hodu se cena zaplatí",
+      "attendants": "Pomůcky",
+      "macro": {
+        "button": "uložit"
+      },
+      "folder": "Složka",
+      "folderHint": "Podsložku vytvoříš tečkou, třeba Složka.Podsložka",
+      "folderPlaceHolder": "Složka.Podsložka"
+    },
+    "userCode": {
+      "untrusted": "Plány a díla: skript plánu „{name}“ změnil hráč, a proto se nespustí. Vypravěč ho musí otevřít a potvrdit.",
+      "trust": "Potvrdit skript",
+      "trustHint": "Skript naposledy změnil hráč. Na počítači vypravěče se nespustí, dokud ho vypravěč nepotvrdí.",
+      "readOnlyCode": "Skript smí měnit jen vypravěč (nastavení „Úpravy plánů hráči“)."
+    },
+    "anyOf": {
+      "dropActor": "přetáhni postavu",
+      "buttonActor": "vyzkoušet postavu",
+      "target": {
+        "label": "Hledá",
+        "items": "předměty toho, kdo pracuje",
+        "actors": "postavy vedle toho, kdo pracuje"
+      },
+      "sheetLabel": "Cokoli z (Plány a díla)",
+      "dropItem": "přetáhni předmět",
+      "button": "vyzkoušet předmět",
+      "error": "skript „cokoli z“ skončil chybou",
+      "noMatch": "Žádný předmět neodpovídá: {anyOf}"
+    },
+    "component": {
+      "warning": "Vybraná postava nemá předmět "
+    },
+    "select-dialog": {
+      "title": "Vyber",
+      "preselection": "vyber"
+    },
+    "crafting-app": {
+      "search": {
+        "all": "vše",
+        "available": "dostupné",
+        "usable": "jde začít",
+        "own": "naučené"
+      },
+      "title": "Plány a díla",
+      "button": "Začít",
+      "errors": {
+        "tableNotFound": "Tabulka nenalezena: ",
+        "tableNotValid": "Tabulka vrátila neplatný předmět: ",
+        "itemNotFound": "Předmět v tabulce nenalezen:"
+      },
+      "cost": "Cena a suroviny",
+      "instruction": "Popis",
+      "required": "Potřeba",
+      "result": "Výsledek",
+      "pass": "úspěch",
+      "before": "dřív než",
+      "inARow": "za sebou",
+      "pickCheck": "klikni a házej tímhle",
+      "fails": "nezdary",
+      "checks": "Kroky",
+      "searchPlaceholder": "Hledat plán…",
+      "filter": "Vybrat plány",
+      "collapseAll": "Sbalit nebo rozbalit všechny složky",
+      "craftableCount": "Teď jde začít {count} z {total}",
+      "craftableNow": "Teď jde začít",
+      "notCraftable": "Chybí suroviny, nástroje nebo peníze",
+      "notConsumed": "nespotřebuje se",
+      "haveNeed": "máš / potřebuješ",
+      "chooseOne": "Vyber jedno",
+      "chooseFirst": "Nejdřív vyber:",
+      "chooseAgain": "Vybrat znovu",
+      "noMatch": "Nic se nehodí",
+      "missing": "Chybí",
+      "notEnough": "{actor} nemůže začít „{recipe}“, chybí: {items}",
+      "anyOfHint": "Klikni nebo přetáhni předmět",
+      "chooseHint": "Klikni a vyber",
+      "summary": {
+        "itemOne": "{count} předmět",
+        "itemMany": "předmětů: {count}",
+        "checkOne": "{count} hod",
+        "checkMany": "hodů: {count}",
+        "toolOne": "{count} nástroj",
+        "toolMany": "nástrojů: {count}",
+        "ingredientOne": "{count} surovina",
+        "ingredientMany": "surovin: {count}"
+      }
+    },
+    "knowledge": {
+      "kind": {
+        "recipe": "Recept",
+        "blueprint": "Plán"
+      },
+      "kindHint": {
+        "recipe": "Vyrobit ho může každý, kdo ho vidí",
+        "blueprint": "Nejdřív se ho musíš naučit"
+      },
+      "known": "Naučeno",
+      "notKnownTag": "Neumíš",
+      "mustLearnNote": "Tenhle plán se musíš nejdřív naučit. Pak ho budeš mít u postavy mezi naučenými.",
+      "notKnown": "{actor} ještě neumí „{recipe}“ a nemůže začít.",
+      "alreadyKnown": "{actor} už umí „{recipe}“.",
+      "learn": "Naučit se",
+      "forget": "Zapomenout",
+      "waiting": "Čeká na vypravěče",
+      "requestFlavor": "se chce naučit plán",
+      "allow": "Povolit",
+      "reject": "Zamítnout",
+      "decided": {
+        "learned": "{gm}: povoleno, naučeno",
+        "rejected": "{gm}: zamítnuto"
+      },
+      "learned": "{actor} už umí „{recipe}“.",
+      "rejected": "Vypravěč zatím učení plánu „{recipe}“ nepovolil."
+    },
+    "v5": {
+      "noTarget": "pro {name} chybí cíl",
+      "unknownKind": "potřebuje surovinu druhu „{kind}“ z modulu, který není zapnutý",
+      "modulesMissing": "{recipe} potřebuje moduly: {modules}"
+    },
+    "activation": {
+      "craftingWindow": {
+        "label": "Okno plánů",
+        "hint": "plán je v okně Plány a díla"
+      },
+      "tokenContext": {
+        "label": "Pravé tlačítko na figurku",
+        "hint": "pravým tlačítkem na figurku vedle tebe, když není v cestě zeď",
+        "noActor": "V části Potřeba musí být postava, jinak se žádná figurka nehodí."
+      }
+    },
+    "timeToCraft": {
+      "world": {
+        "label": "Podle nastavení světa",
+        "hint": "podle nastavení „Průběh práce“, teď: {setting}"
+      },
+      "instantly": {
+        "label": "Hned",
+        "hint": "všechno najednou: hodí se a výsledek je hotový"
+      },
+      "interaction": {
+        "label": "Po krocích",
+        "hint": "dílo čeká v záložce a každé kliknutí hodí další krok"
+      }
+    },
+    "nearby": {
+      "noMatch": "do vzdálenosti {distance} polí není {name}",
+      "noMatchNext": "vedle tebe není {name}",
+      "anyOfOnlyRequired": "Postava může být jen v části Potřeba a musí stát vedle.",
+      "noToken": "{actor} nemá na téhle mapě figurku, a tak vedle ní „{name}“ být nemůže.",
+      "notNext": "není vedle: {name}",
+      "notWithin": "{name} není do {distance} polí",
+      "blocked": "mezi vámi je zeď: {name}",
+      "onlyRequired": "Postava může být jen v části Potřeba a její figurka musí stát vedle.",
+      "distance": "Vzdálenost v polích (1 = hned vedle)"
+    },
+    "lucky": {
+      "description": "Kdo má odbornost Šťastlivec, může nepovedený hod při práci jednou zopakovat za bod štěstí.",
+      "failed": "Hod se nepovedl",
+      "content": "Můžeš utratit bod štěstí a hodit znovu (zbývá {left}).",
+      "retry": "Hodit znovu",
+      "cancel": "Nechat být",
+      "spent": "{actor} utrácí bod štěstí na „{crafting}“ a hází znovu."
+    },
+    "fastCrafting": {
+      "fellApart": "Rozpadlo se: {items} (rychlá výroba vydrží jen do dlouhého odpočinku)."
+    },
+    "craftingHooks": {
+      "menu": {
+        "name": "Skripty při výrobě",
+        "label": "Nastavit",
+        "hint": "Spustí makro, když se při výrobě něco stane, třeba když se nepovede hod."
+      },
+      "title": "Skripty při výrobě"
+    },
+    "legacyReport": {
+      "menuName": "Skripty ve starém formátu",
+      "menuLabel": "Ukázat",
+      "menuHint": "Seznam plánů se skriptem ve starém formátu. Pro hru není potřeba."
+    },
+    "settings": {
+      "moduleButton": {
+        "name": "Nastavení druhů předmětů",
+        "hint": "Technické nastavení okna pro nové předměty. Není potřeba měnit.",
+        "label": "nastavit"
+      },
+      "displayResults": {
+        "name": "Ukázat kartu výsledku",
+        "hint": "Kliknutí na výsledek plánu otevře jeho kartu."
+      },
+      "displayIngredients": {
+        "name": "Ukázat kartu suroviny",
+        "hint": "Kliknutí na surovinu v plánu otevře její kartu."
+      },
+      "draggableChatResult": {
+        "name": "Přetahování výsledku z chatu",
+        "hint": "Výsledek jde z chatu přetáhnout do vybavení jiné postavy."
+      },
+      "useAttendants": {
+        "name": "Plány můžou chtít pomůcky",
+        "hint": "Plán může chtít předmět, který se nespotřebuje, třeba nástroj."
+      },
+      "learnMode": {
+        "name": "Učení plánů",
+        "hint": "Co se stane, když hráč klikne na „Naučit se“. Vypravěč se učí vždy rovnou.",
+        "choices": {
+          "approve": "Povoluje vypravěč",
+          "direct": "Hráči se učí rovnou"
+        }
+      },
+      "recipeEditing": {
+        "name": "Úpravy plánů hráči",
+        "hint": "Co smí hráči na plánech měnit.",
+        "choices": {
+          "locked": "Nic, jen číst",
+          "data": "Vše kromě skriptů",
+          "unlocked": "Úplně vše"
+        }
+      },
+      "dnd5eCrafterDiscount": {
+        "name": "Sleva za odbornost Řemeslník",
+        "hint": "Týká se jen anglických receptů z modulu, u nás se nepoužívají."
+      },
+      "currencyExchange": {
+        "name": "Měnit mince",
+        "hint": "Když je vypnuto, platí se přesně těmi mincemi, které plán chce. U nás nechat vypnuté, jinak by zlaté měnil na platinové."
+      },
+      "disabledActor": {
+        "name": "Bez záložky",
+        "hint": "Druhy postav, které záložku nemají, oddělené čárkou."
+      },
+      "tabName": {
+        "name": "Jméno záložky",
+        "hint": "Jak se záložka jmenuje na kartě postavy."
+      },
+      "tabIcon": {
+        "name": "Ikona záložky",
+        "hint": "Ikona záložky na kartě postavy."
+      },
+      "timeToCraft": {
+        "name": "Průběh práce",
+        "hint": "Hned: výsledek přijde ihned. Po krocích: každý krok se hází zvlášť.",
+        "choices": {
+          "instantly": "hned",
+          "interaction": "po krocích"
+        }
+      },
+      "separateItems": {
+        "name": "Oddělit vyrobené předměty",
+        "hint": "Zda se vlastnoručně vyrobené předměty počítají jako jiné než koupené."
+      },
+      "containerContentHandling": {
+        "name": "Obsah smazaného vaku",
+        "hint": "Co se stane s věcmi, když se smaže vak, ve kterém jsou.",
+        "choices": {
+          "ask": "Zeptat se",
+          "remove": "Smazat věci",
+          "move": "Přesunout věci"
+        }
+      }
+    },
+    "container": {
+      "sheetLabel": "Vak nebo kniha (Plány a díla)",
+      "mode": "Druh",
+      "mode-recipes": "Plány (kniha)",
+      "mode-items": "Předměty (vak)",
+      "book": "Kniha",
+      "bag": "Vak",
+      "remove": "Vyndat",
+      "delete": "Smazat předmět",
+      "edit": "Upravit předmět",
+      "empty": "Je prázdný",
+      "experimental": "Tahle funkce je zkušební.",
+      "deleteDialog": {
+        "title": "Smazat vak",
+        "content": "V „{name}“ jsou věci. Co s nimi?",
+        "remove": "Smazat věci",
+        "move": "Přesunout věci"
+      }
+    }
+  }
+}

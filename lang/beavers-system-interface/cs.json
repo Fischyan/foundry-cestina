@@ -1,0 +1,72 @@
+{
+  "beaversSystemInterface": {
+    "RemainingQuantityLessThenZero": "nedostatek: ",
+    "NotEnoughMoney": "nedostatek peněz",
+    "DocumentNotFound": "nenalezeno: ",
+    "select-dialog": {
+      "title": "Výběr",
+      "preselection": "vyber"
+    },
+    "settings": {
+      "enableSelection": {
+        "name": "Výběr s obrázky",
+        "hint": "Hezčí výběrová okna s obrázky. Vypnout jen, když by v prohlížeči zlobila."
+      }
+    },
+    "tests": {
+      "incrementStep": {
+        "info": {
+          "label": "Krok bez hodu",
+          "hint": "Nehází se, krok se prostě povede.",
+          "note": "Nehází se, krok se prostě povede."
+        },
+        "customization": {
+          "label": "Název",
+          "hint": "Co se v kroku děje"
+        }
+      },
+      "gmRequest": {
+        "info": {
+          "label": "Rozhodne vypravěč",
+          "hint": "Vypravěč dostane otázku a rozhodne.",
+          "note": "Vypravěč dostane otázku a rozhodne."
+        }
+      },
+      "abilityTest": {
+        "info": {
+          "label": "Ověření vlastnosti",
+          "hint": "Ověření vlastnosti postavy",
+          "note": "Ověření vlastnosti postavy"
+        }
+      },
+      "skillTest": {
+        "info": {
+          "label": "Ověření dovednosti",
+          "hint": "Ověření dovednosti postavy",
+          "note": "Ověření dovednosti postavy"
+        }
+      }
+    }
+  },
+  "bsa-dnd5e": {
+    "tests": {
+      "toolTest": {
+        "info": {
+          "label": "Ověření s nástrojem",
+          "hint": "Ověření s nástrojem postavy"
+        }
+      }
+    },
+    "settings": {
+      "toolButton": {
+        "name": "Nástroje pro hody",
+        "hint": "Seznam nástrojů, ze kterých jde v plánech vybírat.",
+        "label": "nastavit"
+      }
+    },
+    "tool-config": {
+      "title": "Nástroje",
+      "dropItem": "přetáhni nástroj"
+    }
+  }
+}
