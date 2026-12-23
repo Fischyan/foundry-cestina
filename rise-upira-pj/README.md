@@ -4,6 +4,7 @@ Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny)
 
 ## Novinky 1.7.2
 - „Ukázat hráčům“: vlastní jednoduché okno. Nikdo není zaškrtnutý předem, stránka zůstane vybraným hráčům v deníku a ostatní stránky zůstanou skryté.
+- Nadpisy všech deníků mají písmo s českými znaky.
 
 ## Novinky 1.7.1
 

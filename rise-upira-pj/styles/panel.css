@@ -644,3 +644,6 @@ body.rup-phone .rup-panel .rup-front { flex-wrap: wrap; }
 
 /* Výběr hráčů, kterým se ukáže stránka do ruky. */
 .application.dialog .rup-pick { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+
+/* Nadpisy deníků: původní písmo nezná háčky a čárky, písmena se pak míchala ze dvou písem. */
+.dnd5e2-journal { --dnd5e-font-modesto: "Amiri", "Palatino Linotype", Georgia, serif; }
