@@ -81,6 +81,23 @@ export const Notes = {
     return `<p class="rup-hint">Tuhle stránku (${esc(p.type)}) jde otevřít jen v deníku.</p><button type="button" data-action="noteSheet" data-uuid="${p.uuid}"><i class="fa-solid fa-book-open"></i> Otevřít v deníku</button>`;
   },
 
+  /** Věci do ruky: jen u nich panel nabídne „Ukázat hráčům“, u poznámek PJ nikdy. */
+  isHandout(p) {
+    const j = p?.parent;
+    return !!j && (j.getFlag(W, "rupRole") === "doruky" || /do ruky/i.test(j.name)) && !["prep", "prep-draft", "prep-old"].includes(j.getFlag(W, "rupRole")) && !/\bPJ\b/.test(p.name);
+  },
+  /** Otevře okno Foundry, ve kterém PJ vybere, komu stránku ukáže. */
+  async show(uuid) {
+    const p = fromUuidSync(uuid);
+    if (!this.isHandout(p)) return;
+    try {
+      await foundry.documents.collections.Journal.showDialog(p);
+    } catch (e) {
+      console.error(MOD, e);
+      p.sheet?.render(true);
+    }
+  },
+
   /** Obsah záložky Poznámky. state = {j, p, q} */
   async render(state) {
     const j = state.j ? game.journal.get(state.j) : null;
@@ -112,7 +129,8 @@ export const Notes = {
       const prev = pages[i - 1];
       const next = pages[i + 1];
       const pager = `<div class="rup-note-pager">${prev ? `<button type="button" data-action="noteGo" data-j="${j.id}" data-p="${prev.id}"><i class="fa-solid fa-chevron-left"></i> ${esc(prev.name)}</button>` : "<span></span>"}${next ? `<button type="button" data-action="noteGo" data-j="${j.id}" data-p="${next.id}">${esc(next.name)} <i class="fa-solid fa-chevron-right"></i></button>` : "<span></span>"}</div>`;
-      return `${searchBox}${nav}<article class="rup-note-page">${await this.pageHtml(p)}</article>${pager}`;
+      const show = this.isHandout(p) ? `<div class="rup-buttons"><button type="button" class="rup-primary" data-action="noteShow" data-uuid="${p.uuid}"><i class="fa-solid fa-eye"></i> Ukázat hráčům</button></div>` : "";
+      return `${searchBox}${nav}${show}<article class="rup-note-page">${await this.pageHtml(p)}</article>${pager}`;
     }
 
     // Deník – seznam stránek

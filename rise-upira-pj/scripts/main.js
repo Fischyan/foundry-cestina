@@ -802,6 +802,8 @@ const Session = {
     s.started = Date.now();
     s.active = true;
     await this.set(s);
+    // Po startu serveru bývá hra pozastavená a hráči by se žetony nepohnuli.
+    if (game.paused) game.togglePause(false, { broadcast: true });
     const kraj = currentKraj();
     await ChatMessage.create({
       content: card({
@@ -1183,6 +1185,7 @@ class PJPanel extends ApplicationV2 {
       noteSearch: PJPanel.#onNoteSearch,
       notePin: PJPanel.#onNotePin,
       noteSheet: (ev, t) => fromUuidSync(t.dataset.uuid)?.sheet?.render(true),
+      noteShow: (ev, t) => Notes.show(t.dataset.uuid),
       phoneZoom: function (ev, t) {
         Phone.zoomBy(Number(t.dataset.d));
       },
