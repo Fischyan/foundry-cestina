@@ -30,7 +30,7 @@ export function judge(enemies, levels, table) {
 
 const TEXT = {
   none: ["Zatím nikdo", "Přidej nepřátele a uvidíš odhad."],
-  warm: ["Rozcvička", "Nejspíš jen pár ran. Dobré pro rychlý začátek."],
+  warm: ["Rozcvička", "Podle bodů snadné. Několik nepřátel naráz ale umí překvapit."],
   low: ["Lehký boj", "Nějaké životy to bude stát, padnout by neměl nikdo."],
   mid: ["Střední boj", "Bude to bolet, slabší postava může jít k zemi."],
   high: ["Těžký boj", "Někdo může zemřít. Měj připravené, jak se dá utéct."],

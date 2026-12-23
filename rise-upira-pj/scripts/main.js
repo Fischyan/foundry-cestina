@@ -1443,7 +1443,7 @@ ${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-act
 <button type="button" data-action="advance" data-s="600">+10 min</button>
 <button type="button" data-action="advance" data-s="3600">+1 hodina</button>
 <button type="button" data-action="advance" data-s="14400">+4 hodiny</button>
-<button type="button" data-action="advance" data-s="28800">+8 hodin (odpočinek)</button>
+<button type="button" data-action="advance" data-s="28800">+8 hodin</button>
 <button type="button" data-action="morning"><i class="fa-solid fa-sun"></i> Do rána (7:00)</button>
 <button type="button" data-action="advance" data-s="86400" data-w="1">+1 den</button>
 </div>

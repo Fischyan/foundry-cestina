@@ -626,7 +626,7 @@ export const ZBOZI = {
   "Rod of Absorption": "Žezlo pohlcení",
   "Rod of Alertness": "Žezlo bdělosti",
   "Rod of Lordly Might": "Žezlo panské moci",
-  "Rod of Resurrection": "Žezlo vzkříšení",
+  "Rod of Resurrection": "Žezlo zmrtvýchvstání",
   "Rod of Rulership": "Žezlo vládnutí",
   "Rod of Security": "Žezlo bezpečí",
   "Scarab of Protection": "Ochranný skarab",
