@@ -1,4 +1,4 @@
-// Okno „Plány a díla“ (Beaver's Crafting): české SO místo „dc“, čitelné české písmo a na začátku všechny plány.
+// Okno „Plány a díla“ (Beaver's Crafting): české SO místo „dc“, čitelné české písmo na začátku všechny plány a jen naše díla.
 // Modul má „:dc 12“ napsané přímo v kódu, překladem se změnit nedá. Druhy hodů se
 // zaregistrují až po načtení hry, proto se úprava opakuje i při otevření okna. Vrací, zda něco změnila.
 function ceskeSO() {
@@ -16,6 +16,13 @@ function ceskeSO() {
   }
   return zmena;
 }
+
+// Obecné plány z modulu stojí mince a jen by se pletly mezi naše díla. Běžná výroba je v panelu vypravěče.
+// Modul bere plány jen z viditelných kompendií, proto se to jeho skryje i vypravěči.
+Hooks.once("setup", () => {
+  const plany = game.packs.get("beavers-crafting.dnd5e-tool-recipes");
+  if (game.i18n.lang === "cs" && plany) Object.defineProperty(plany, "visible", { get: () => false, configurable: true });
+});
 
 Hooks.once("ready", () => {
   if (game.i18n.lang !== "cs" || !game.modules.get("beavers-crafting")?.active) return;
