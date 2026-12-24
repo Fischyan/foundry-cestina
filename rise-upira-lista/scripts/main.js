@@ -1,7 +1,7 @@
 import { prelozNastaveni, sledujTexty, prelozVykreslovacPopisku, prelozOkno } from "./cesky.js";
 import { registrujBoj, filtrSAkcemi } from "./boj.js";
 import { SpolecneAkce } from "./akce.js";
-import { umistiBrzy } from "./umisteni.js";
+import { umisti, umistiBrzy } from "./umisteni.js";
 import { naplnit, naplnitKdyzPrazdna } from "./naplneni.js";
 
 export const ID = "rise-upira-lista";
@@ -64,11 +64,11 @@ async function vychoziNastaveni() {
   await zapis(JADRO, "uiEnabled", !game.user.isGM);
   await zapis(JADRO, "collapseMacrobar", "whenHudVisible");
   await zapis(JADRO, "themeGeneral", VZHLED);
-  // Vlastní výpočet jádra dělá na běžném notebooku políčka sotva 30 bodů velká.
-  // Kdyby se s ní lišta nevešla vedle zpráv, umisteni.js ji ještě zmenší.
-  const velikost = (innerHeight / 1150) * 100;
+  // Vlastní výpočet jádra dělá na běžném notebooku políčka sotva 30 bodů velká, a to se nedá číst.
+  // Kdyby se s ní lišta nevešla, umisteni.js zvedne seznam hráčů, a když je třeba, zmenší ji.
+  const velikost = (innerHeight / 850) * 100;
   await zapis(JADRO, "autoScale", false);
-  await zapis(JADRO, "uiScale", Math.round(Math.clamp(velikost, 55, 100) / 5) * 5);
+  await zapis(JADRO, "uiScale", Math.round(Math.clamp(velikost, 70, 120) / 5) * 5);
   await zapis(JADRO, "borderPortraitPreferences", "simple");
   await zapis(JADRO, "showPortraitData", true);
   await zapis(JADRO, "showFilters", true);
@@ -148,7 +148,7 @@ for (const udalost of ["collapseSidebar", "renderPlayers", "activateChatLog", "c
 }
 Hooks.on("canvasReady", () => { if (game.ready && jeZapnuto()) setTimeout(vyberMojiFigurku, 300); });
 Hooks.on("controlToken", (figurka, vybrana) => {
-  if (jeZapnuto()) setTimeout(schovejStare, 1500);
+  if (jeZapnuto()) setTimeout(() => { schovejStare(); umisti(); }, 1500);
   if (vybrana && jeZapnuto() && game.settings.get(JADRO, "uiEnabled")) setTimeout(() => naplnitKdyzPrazdna(figurka.actor), 600);
 });
 Hooks.on("renderApplicationV2", (okno, prvek) => { if (jeZapnuto()) prelozOkno(okno, prvek); });

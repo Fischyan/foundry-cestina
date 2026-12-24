@@ -1,4 +1,7 @@
-/** Umístí lištu mezi seznam hráčů vlevo a psaní zpráv vpravo. Když se nevejde, zmenší ji. */
+/**
+ * Umístí lištu mezi seznam hráčů vlevo a psaní zpráv vpravo. Když by se kvůli tomu musela zmenšit,
+ * seznam hráčů se zvedne nad ni. Teprve když nestačí ani to, lišta se zmenší.
+ */
 
 const JADRO = "bg3-hud-core";
 const OKRAJ = 8;
@@ -25,24 +28,42 @@ export function spocitej(lista, misto, prani) {
   return { velikost, posun };
 }
 
+const HRACI = ["#players", "#players-active", "#players-inactive"]; // samotné #players je užší než seznam v něm
+
+function zvedniHrace(oKolik) {
+  const seznam = document.getElementById("players");
+  if (seznam) seznam.style.translate = oKolik > 0 ? `0 ${-Math.round(oKolik)}px` : "";
+}
+
 export function umisti() {
   const obal = document.getElementById("bg3-hotbar-container");
-  if (!obal || obal.dataset.position !== "center") return;
-  const casti = [...obal.querySelectorAll(".bg3-hud-region > *")].map(p => p.getBoundingClientRect()).filter(r => r.width);
-  if (!casti.length) return;
+  const casti = [...(obal?.querySelectorAll(".bg3-hud-region > *") ?? [])]
+    .filter(p => p.checkVisibility({ visibilityProperty: true })).map(p => p.getBoundingClientRect()).filter(r => r.width);
+  if (!casti.length || obal.dataset.position !== "center") return zvedniHrace(0);
   const ted = Number(getComputedStyle(obal).scale.split(" ")[0]) || 1;
   const posunuto = parseFloat(obal.style.translate) || 0;
   const stred = innerWidth / 2;
   const kJedne = x => (x - posunuto - stred) / ted;
 
-  // Samotné #players je ve Foundry užší než seznam v něm.
-  const hraci = ["#players", "#players-active", "#players-inactive"].map(meze).filter(Boolean).map(r => r.right);
+  const hraci = HRACI.map(meze).filter(Boolean);
+  const zvednuto = -(parseFloat(document.getElementById("players")?.style.translate.split(" ")[1]) || 0);
   const zpravy = [meze("#chat-message"), meze("#sidebar")].filter(Boolean).map(r => r.left);
-  const { velikost, posun } = spocitej(
-    { vlevo: kJedne(Math.min(...casti.map(r => r.left))), vpravo: kJedne(Math.max(...casti.map(r => r.right))) },
-    { od: Math.max(0, ...hraci) + OKRAJ - stred, do: Math.min(innerWidth, ...zpravy) - OKRAJ - stred },
-    game.settings.get(JADRO, "autoScale") ? innerHeight / 1500 : game.settings.get(JADRO, "uiScale") / 100
-  );
+  const lista = { vlevo: kJedne(Math.min(...casti.map(r => r.left))), vpravo: kJedne(Math.max(...casti.map(r => r.right))) };
+  const prani = game.settings.get(JADRO, "autoScale") ? innerHeight / 1500 : game.settings.get(JADRO, "uiScale") / 100;
+  const pravyOkraj = Math.min(innerWidth, ...zpravy) - OKRAJ - stred;
+  let vysledek = spocitej(lista, { od: Math.max(0, ...hraci.map(r => r.right)) + OKRAJ - stred, do: pravyOkraj }, prani);
+  let zvednout = 0;
+  if (hraci.length && vysledek.velikost < prani) {
+    vysledek = spocitej(lista, { od: OKRAJ - stred, do: pravyOkraj }, prani);
+    const spodek = Math.max(...casti.map(r => r.bottom));
+    const okrajHracu = Math.max(...hraci.map(r => r.right)) + OKRAJ;
+    // Nad seznamem hráčů může být kromě portrétu i vyšší sloupec se zbraněmi.
+    const nadHraci = casti.filter(r => kJedne(r.left) * vysledek.velikost + vysledek.posun + stred < okrajHracu);
+    const vyska = nadHraci.length ? (spodek - Math.min(...nadHraci.map(r => r.top))) / ted : 0;
+    zvednout = Math.max(...hraci.map(r => r.bottom)) + zvednuto - (spodek - vyska * vysledek.velikost) + OKRAJ;
+  }
+  zvedniHrace(zvednout);
+  const { velikost, posun } = vysledek;
   if (Math.abs(velikost - ted) > 0.005) obal.style.setProperty("--bg3-scale-ui", velikost.toFixed(3));
   if (Math.abs(posun - posunuto) > 1) obal.style.translate = `${Math.round(posun)}px 0`;
 }
