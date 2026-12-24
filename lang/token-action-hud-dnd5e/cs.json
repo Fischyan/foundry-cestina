@@ -71,5 +71,19 @@
   "tokenActionHud.dnd5e.settings.showUnpreparedSpells.name": "Ukazovat nepřipravená kouzla",
   "tokenActionHud.dnd5e.settings.showUnpreparedSpells.hint": "Ukáže i kouzla, která nemáš připravená.",
   "tokenActionHud.dnd5e.settings.showSlowActions.name": "Ukazovat pomalé akce",
-  "tokenActionHud.dnd5e.settings.showSlowActions.hint": "Ukáže i akce, které trvají déle než jedno kolo."
+  "tokenActionHud.dnd5e.settings.showSlowActions.hint": "Ukáže i akce, které trvají déle než jedno kolo.",
+  "tokenActionHud.dnd5e.kiAbilities": "Schopnosti čchi",
+  "tokenActionHud.dnd5e.pactBoons": "Dary paktu",
+  "tokenActionHud.dnd5e.pactSpells": "Kouzla paktu",
+  "tokenActionHud.dnd5e.psionicPowers": "Psionické síly",
+  "tokenActionHud.dnd5e.settings.showActivitiesAsActions.hint": "Každá činnost předmětu bude samostatná akce a kliknutí ji rovnou spustí. Po vypnutí je každý předmět jedna akce a kliknutí otevře výběr činnosti (pokud se nepřeskočí).",
+  "tokenActionHud.dnd5e.settings.showActivitiesAsActions.name": "Činnosti jako samostatné akce",
+  "tokenActionHud.dnd5e.settings.showItemsWithoutActivationCosts.hint": "Ukáže i předměty, které nestojí žádnou akci.",
+  "tokenActionHud.dnd5e.settings.showItemsWithoutActivationCosts.name": "Ukázat předměty bez akce",
+  "tokenActionHud.dnd5e.settings.showSpellsAcrossGroups.hint": "Ukáže kouzlo u každé pozice, na které ho můžeš seslat. Po vypnutí bude jen u svého základního stupně.",
+  "tokenActionHud.dnd5e.settings.showSpellsAcrossGroups.name": "Kouzla u všech možných pozic",
+  "tokenActionHud.dnd5e.settings.showUnequippedItems.hint": "U postav hráčů ukáže i předměty, které nemají v ruce ani na sobě. Po vypnutí ukáže jen nasazené.",
+  "tokenActionHud.dnd5e.settings.showUnequippedItemsNpcs.hint": "U NPC ukáže i předměty, které nemají v ruce ani na sobě. Po vypnutí ukáže jen nasazené.",
+  "tokenActionHud.dnd5e.settings.showUnequippedItemsNpcs.name": "Ukázat nenasazené předměty NPC",
+  "tokenActionHud.dnd5e.superiorHuntersDefense": "Pokročilá obrana lovce"
 }

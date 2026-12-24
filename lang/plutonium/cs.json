@@ -2,5 +2,7 @@
   "PLUT.Delete": "Smazat",
   "PLUT.Reset": "Obnovit",
   "PLUT.Name": "Název",
-  "PLUT.Type": "Typ"
+  "PLUT.Type": "Typ",
+  "PLUT.Find items...": "Najít předměty…",
+  "TYPES.JournalEntryPage.plutonium.url": "Vložená adresa"
 }

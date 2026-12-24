@@ -74,7 +74,7 @@
   "easy-loot.profileManager.individual": "Jednotlivec",
   "easy-loot.profileManager.hoard": "Poklad",
   "easy-loot.profileManager.creatureType": "Přiřadit k typu bytosti (nepovinné)",
-  "easy-loot.profileManager.creatureTypePlaceholder": "undead",
+  "easy-loot.profileManager.creatureTypePlaceholder": "nemrtvý",
   "easy-loot.profileManager.overrideHeading": "Výjimka pro vybraný žeton",
   "easy-loot.profileManager.selected": "Vybráno",
   "easy-loot.profileManager.sourceDocumentUuid": "Odkaz na postavu nebo žeton (UUID)",

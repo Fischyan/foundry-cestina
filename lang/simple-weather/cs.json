@@ -468,5 +468,7 @@
         }
       }
     }
-  }
+  },
+  "swr.settings.options.useFX.choices.fxmaster": "FX Master",
+  "swr.options.biome.tundra": "Tundra"
 }

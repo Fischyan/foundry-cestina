@@ -68,5 +68,21 @@
       "title": "Nástroje",
       "dropItem": "přetáhni nástroj"
     }
-  }
+  },
+  "beaversSystemInterface.VersionsMismatch": "Tvůj modul bsa-x je zastaralý a už nefunguje",
+  "beaversSystemInterface.SystemNotFound": "Pro tento systém se nenašla podpora. Možná chybí správný modul pro tvůj systém",
+  "beaversSystemInterface.MethodNotSupported": "Tvůj systém tuto funkci zatím nepodporuje: ",
+  "beaversSystemInterface.SystemAdaptionNeeded": "Bez aktivního modulu s podporou systému tohle nejde.",
+  "beaversSystemInterface.SystemAdaptionNeededAdditional": "Aby tyto funkce šly používat bez chyby, musí se modul zaregistrovat v Beaver's System Interface.",
+  "beaversSystemInterface.NoModulesRegistered": "Žádný registrovaný modul nepotřebuje beavers-system-interface.",
+  "beaversSystemInterface.NoImplementationRegistered": "Pro tento systém není modul s podporou. Některé funkce nepůjdou.",
+  "beaversSystemInterface.oldModule.active": "Podpora systému {system} je teď přímo v Beaver's System Interface. Modul <b>{module}</b> už není potřeba a nepoužívá se. Vypni ho a odinstaluj.",
+  "beaversSystemInterface.oldModule.inactive": "Podpora systému {system} je teď přímo v Beaver's System Interface. Modul <b>{module}</b> už není potřeba, můžeš ho odinstalovat.",
+  "beaversSystemInterface.oldModule.settings": "Jeho nastavení zůstává. Najdeš ho v nastavení Beaver's System Interface.",
+  "beaversSystemInterface.TokenMovement.desc": "tento modul umožňuje řídit pohyb figurky",
+  "beaversSystemInterface.tests.sanityTest.info.label": "Ověření příčetnosti",
+  "beaversSystemInterface.tests.sanityTest.info.hint": "Hod na příčetnost současné postavy. Neúspěch se počítá jako nezdar a ztrátu příčetnosti provede systém",
+  "beaversSystemInterface.tests.sanityTest.info.note": "Hod na příčetnost současné postavy. Neúspěch se počítá jako nezdar a ztrátu příčetnosti provede systém",
+  "beaversSystemInterface.tests.sanityTest.reason": "Výroba",
+  "bsa-dnd5e.tool-config.warn": "Pozor: když seznam upravíš, nemusí ti fungovat načtené a vyvezené testy. Smazáním nářadí přestanou fungovat testy, které ho používají, třeba plány výroby."
 }

@@ -523,5 +523,13 @@
       "script": "⚙️ Skript",
       "container": "📦 Nádoba"
     }
-  }
+  },
+  "beaversCrafting.craftingHooks.help.start": "<code>recipe</code> a <code>actor</code> (kdo vyrábí): plán této výroby, než se cokoli zaplatí. Jeho změnou změníš tuto výrobu (před prvním <code>await</code>). Od 5.0 také <code>ctx</code>.",
+  "beaversCrafting.craftingHooks.help.checkResult": "<code>context.actor</code>, <code>context.crafting</code>, <code>context.check</code>, <code>context.progress</code> (dosavadní úspěchy a nezdary) a <code>context.result</code> (<code>{success, fail}</code>). Změnou <code>context.result</code> změníš výsledek ověření, <code>await context.reroll()</code> ho hodí znovu, <code>context.rerolls</code> počítá opakované hody. Výroba na makro počká.",
+  "beaversCrafting.craftingHooks.help.chosen": "<code>ctx</code>, <code>ingredient</code>, <code>section</code> (requires, costs, results) a <code>preview</code> (ukazuje ho okno výroby: neměň nic mimo ctx). <code>ctx.costs</code>, <code>ctx.results</code> a <code>ctx.data</code> tuto výrobu mění.",
+  "beaversCrafting.craftingHooks.help.check": "<code>ctx</code> a <code>info</code>: <code>info.check</code>, <code>info.progress</code> a <code>info.result</code> (<code>{success, fail}</code>). Změnou <code>info.result</code> určíš, co se počítá, <code>ctx.fail(reason)</code> výrobu ukončí.",
+  "beaversCrafting.craftingHooks.help.finish": "<code>ctx</code> a <code>success</code>, než se rozdají výsledky. <code>ctx.results</code> je ještě může změnit, <code>ctx.fail(reason)</code> z nich udělá nezdar.",
+  "beaversCrafting.craftingHooks.help.processed": "<code>data.recipe</code>, <code>data.result</code> a <code>data.processed</code> (změny předmětů) dokončené výroby.",
+  "beaversCrafting.craftingHooks.help.preLearn": "<code>actor</code> a <code>item</code>, plán, který se postava právě učí.",
+  "beaversCrafting.craftingHooks.help.forget": "<code>actor</code> a <code>item</code>, plán, který postava zapomněla."
 }

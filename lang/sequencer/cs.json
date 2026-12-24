@@ -1,0 +1,10 @@
+{
+  "SEQUENCER.Manager.PersistentSounds": "Trvalé zvuky:",
+  "SEQUENCER.Manager.TemporarySounds": "Dočasné zvuky:",
+  "SEQUENCER.Manager.PersistentMotions": "Trvalé pohyby:",
+  "SEQUENCER.Manager.TemporaryMotions": "Dočasné pohyby:",
+  "SEQUENCER.Manager.EndAllMotions": "Ukončit všechny pohyby",
+  "SEQUENCER.HowTo.Shift": "Shift",
+  "SEQUENCER.HowTo.ShiftControl": "Ctrl",
+  "SEQUENCER.Database.Video": "Video"
+}

@@ -1,0 +1,8 @@
+{
+  "PLUTAA.Configure Dependencies": "Nastavit závislosti",
+  "PLUTAA.Configure Notifications": "Nastavit oznámení",
+  "PLUTAA.Show Config on Load": "Ukázat nastavení při spuštění",
+  "PLUTAA.Developer: Warn when Not Automated": "Pro vývojáře: upozornit, když chybí automatizace",
+  "PLUTAA.Developer: Enable Debugging": "Pro vývojáře: zapnout ladění",
+  "PLUTAA.Developer: Disable Non-Integration Data": "Pro vývojáře: vypnout údaje bez propojení"
+}

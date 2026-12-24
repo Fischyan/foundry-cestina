@@ -15,5 +15,6 @@
   "oh-you-dead.dialog.intro": "Vyber postavu, které zásluha patří.",
   "oh-you-dead.dialog.pc": "Postava hráče",
   "oh-you-dead.dialog.save": "Uložit",
-  "oh-you-dead.dialog.cancel": "Zrušit"
+  "oh-you-dead.dialog.cancel": "Zrušit",
+  "oh-you-dead.settings.hpPath.hint": "Cesta k číslu s životy postavy."
 }

@@ -2,5 +2,15 @@
   "POPOUT.PopOut": "Do okna",
   "POPOUT.PopIn": "Zpět do hry",
   "POPOUT.electronWarning": "V samostatné aplikaci Foundry to nejde. Otevři hru v běžném prohlížeči.",
-  "POPOUT.failureWarning": "Okno se nepodařilo otevřít. Povol prohlížeči vyskakovací okna. Najdeš to pod ikonou <i class='fas fa-info-circle'></i> vlevo od adresy stránky."
+  "POPOUT.failureWarning": "Okno se nepodařilo otevřít. Povol prohlížeči vyskakovací okna. Najdeš to pod ikonou <i class='fas fa-info-circle'></i> vlevo od adresy stránky.",
+  "POPOUT.showButton": "Ukázat tlačítko pro vysunutí okna.",
+  "POPOUT.iconOnly": "Tlačítko jen s ikonou.",
+  "POPOUT.useWindows": "Vysouvat karty do samostatných oken",
+  "POPOUT.useWindowsHint": "Karta se vysune do jednoduchého okna. Jinak se použije výchozí chování prohlížeče (nejspíš nová karta)",
+  "POPOUT.boundingBox": "Přesnější měření okna",
+  "POPOUT.boundingBoxHint": "Velikost okna se spočítá složitějším postupem. Hodí se, když karta postavy přesahuje okraje. Může trochu zpomalit hru.",
+  "POPOUT.verboseLogs": "Podrobné záznamy",
+  "POPOUT.verboseLogsHint": "Zapisuje do konzole podrobnosti. Hodí se při hledání chyb.",
+  "POPOUT.enableTooltips": "Bubliny ve vysunutých oknech",
+  "POPOUT.enableTooltipsHint": "Bubliny se ukážou správně i ve vysunutých oknech. Vypni, kdyby s nimi byly potíže."
 }

@@ -21,5 +21,17 @@
   "party-overview.WEALTH": "Majetek",
   "party-overview.EXPERIENCE": "Zkušenosti",
   "party-overview.XP": "ZK",
-  "party-overview.DND5E.Traits": "Rysy"
+  "party-overview.DND5E.Traits": "Rysy",
+  "party-overview.SystemProvider.Name": "Podpora systému",
+  "party-overview.SystemProvider.choices.module": "Modul {name}",
+  "party-overview.SystemProvider.choices.native": "Obecné",
+  "party-overview.SystemProvider.choices.system": "Systém {name}",
+  "party-overview.DemonLord.LanguagesSpoken": "Mluví jazyky",
+  "party-overview.DemonLord.LanguagesScript": "Čte písmo",
+  "party-overview.cof.attributes.melee.abbrev": "Kont.",
+  "party-overview.cof.attributes.ranged.abbrev": "Dosah",
+  "party-overview.cof.attributes.size.label": "Velikost",
+  "party-overview.cof.attributes.size.abbrev": "Velikost",
+  "party-overview.cof.attributes.level.label": "Úroveň",
+  "party-overview.PF1.Knowledge": "Znalosti"
 }

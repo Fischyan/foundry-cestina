@@ -1,0 +1,8 @@
+{
+  "DICE_TRAY.DiceTray": "Tácek s kostkami",
+  "DICE_TRAY.DiceCreator.Alternative.name": "Jiné zobrazení",
+  "DICE_TRAY.DiceCreator.Alternative.hint": "Zapni, když se obrázek nenačítá.",
+  "DICE_TRAY.DiceRows.Preview": "Náhled",
+  "DICE_TRAY.DiceRows.Pool": "Zásoba kostek",
+  "DICE_TRAY.SETTINGS.PF2E.flatCheckLabel": "{dc} {text}"
+}

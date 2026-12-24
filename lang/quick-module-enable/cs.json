@@ -1,0 +1,7 @@
+{
+  "QUICKMODMANAGE.FilterRecent": "Nedávno přidané moduly",
+  "QUICKMODMANAGE.FilterMajor": "Velký nesoulad",
+  "QUICKMODMANAGE.FilterMinor": "Malý nesoulad",
+  "QUICKMODMANAGE.FilterMatch": "Verze sedí",
+  "QUICKMODMANAGE.ManifestMismatch": "Je potřeba znovu nainstalovat"
+}

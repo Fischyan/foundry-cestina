@@ -7,5 +7,20 @@
   "NT.PlayButton": "Přehrát",
   "NT.SpeakingAs": "Mluví jako",
   "NT.Copy": "Kopírovat",
-  "NT.CopyClipboard": "Vyprávění je zkopírované"
+  "NT.CopyClipboard": "Vyprávění je zkopírované",
+  "NT.AppearanceHint": "Nastav, jak vyprávění vypadá.",
+  "NT.BGColorHint": "S 8 místy místo 6 nastavíš i průhlednost, např. #000000a0",
+  "NT.CantModifySettings": "Na tohle potřebuješ oprávnění měnit nastavení",
+  "NT.DurationMultiplier": "Násobek délky",
+  "NT.DurationMultiplierHint": "Kolikrát déle bude vidět text příkazu /narrate",
+  "NT.MessageType": "Druh zprávy vypravěče",
+  "NT.NarrationNav": "Vzhled vyprávění",
+  "NT.NarrationStartPaused": "Vyprávění vždy začne pozastavené",
+  "NT.OthersHint": "Nastav, jak se modul chová.",
+  "NT.OthersNav": "Chování",
+  "NT.Pause": "Při pauze samo zapnout kulisy",
+  "NT.PermissionsHint": "Kdo smí modul používat. Některé akce mohou vyžadovat i oprávnění měnit nastavení.",
+  "NT.TextCSS": "CSS (přebije ostatní vzhled)",
+  "NT.TextShadow": "Stín",
+  "NT.CopyButton": "Zapnout tlačítko Kopírovat"
 }

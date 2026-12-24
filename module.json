@@ -2,7 +2,7 @@
   "id": "cestina-fvtt",
   "title": "Čeština pro Foundry a D&D 5e",
   "description": "Kompletní český překlad rozhraní Foundry VTT (v14) a systému D&D 5e (6.x). Navazuje na překlad Lethrendise (MIT), doplňuje chybějící texty a sjednocuje pojmy s českou příručkou hráče. Překládá i okna modulu Augur: Nexus, moduly Simple Weather a Easy Loot , jména běžného zboží, výrobní plány a kompendium vybavení.",
-  "version": "1.8.6",
+  "version": "1.8.7",
   "authors": [
     {
       "name": "Yancho"
@@ -123,6 +123,132 @@
       "name": "Čeština",
       "path": "lang/beavers-system-interface/cs.json",
       "module": "beavers-system-interface"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/LockView/cs.json",
+      "module": "LockView"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/automated-conditions-5e/cs.json",
+      "module": "automated-conditions-5e"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/babele/cs.json",
+      "module": "babele"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/dae/cs.json",
+      "module": "dae"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/dice-calculator/cs.json",
+      "module": "dice-calculator"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/dice-so-nice/cs.json",
+      "module": "dice-so-nice"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/dnd5e-item-creator/cs.json",
+      "module": "dnd5e-item-creator"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/fxmaster/cs.json",
+      "module": "fxmaster"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/gm-screen/cs.json",
+      "module": "gm-screen"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/healthEstimate/cs.json",
+      "module": "healthEstimate"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/item-piles/cs.json",
+      "module": "item-piles"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/lib-dfreds-ui-extender/cs.json",
+      "module": "lib-dfreds-ui-extender"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/midi-qol/cs.json",
+      "module": "midi-qol"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/monks-active-tiles/cs.json",
+      "module": "monks-active-tiles"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/monks-common-display/cs.json",
+      "module": "monks-common-display"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/plutonium-addon-automation/cs.json",
+      "module": "plutonium-addon-automation"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/quick-module-enable/cs.json",
+      "module": "quick-module-enable"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/sequencer/cs.json",
+      "module": "sequencer"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/smarttarget/cs.json",
+      "module": "smarttarget"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/tidy5e-sheet/cs.json",
+      "module": "tidy5e-sheet"
+    },
+    {
+      "lang": "cs",
+      "name": "Čeština",
+      "path": "lang/vtta-tokenizer/cs.json",
+      "module": "vtta-tokenizer"
     }
   ],
   "esmodules": [
