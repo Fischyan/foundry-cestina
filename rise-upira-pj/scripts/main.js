@@ -1,5 +1,5 @@
 // Říše upíra – PJ panel (Foundry v14, dnd5e 6.x)
-import { DEFAULT_RECIPES } from "./recipes.js";
+import { DEFAULT_RECIPES, PART_SOURCES, PART_ALIASES } from "./recipes.js";
 import { card, CARD_ACTIONS } from "./ui.js";
 import { initAutomation, snapshot, Bundle } from "./automation.js";
 import { Notes, Phone } from "./notes.js";
@@ -150,17 +150,22 @@ function deleriumOf(actor) {
 /** Položka kompendia podle původního jména, i když ji čeština (Babele) přejmenovala. */
 const vKompendiu = (pack, name) => pack?.index.find((e) => [e.name, e.originalName, e.flags?.babele?.originalName].includes(name));
 
-function itemQty(actor, name) {
-  const lower = name.toLowerCase();
-  return actor.items
-    .filter((i) => i.name.toLowerCase() === lower)
-    .reduce((s, i) => s + (Number(i.system.quantity ?? 1) || 1), 0);
+/** Předměty postavy daného jména, i pod jiným jménem téhož zboží (Olej = Lampový olej). */
+function itemsNamed(actor, name) {
+  const names = [name, ...(PART_ALIASES[name] ?? [])].map((n) => n.toLowerCase());
+  return actor.items.filter((i) => names.includes(i.name.toLowerCase()));
 }
-
+function itemQty(actor, name) {
+  return itemsNamed(actor, name).reduce((s, i) => s + (Number(i.system.quantity ?? 1) || 1), 0);
+}
+/** Cena jednoho kusu ve zlatých (stříbrné a měděné se přepočtou). */
+function priceGp(item) {
+  const p = item?.system?.price;
+  return ((Number(p?.value) || 0) * ({ pp: 1000, gp: 100, ep: 50, sp: 10, cp: 1 }[p?.denomination] ?? 100)) / 100;
+}
 async function consumeItem(actor, name, qty) {
-  const lower = name.toLowerCase();
   let left = qty;
-  for (const it of actor.items.filter((i) => i.name.toLowerCase() === lower)) {
+  for (const it of itemsNamed(actor, name)) {
     if (left <= 0) break;
     const q = Number(it.system.quantity ?? 1) || 1;
     if (q > left) {
@@ -417,23 +422,22 @@ const Crafting = {
         const rows = this.recipes()
           .filter((r) => r.cat === c)
           .map((r) => {
-            const parts = [r.gold ? `${num(r.gold)} zl` : null, ...(r.parts ?? []).map((p) => `${p.qty}× ${esc(p.name)}`)]
-              .filter(Boolean)
-              .join(", ");
+            const parts = (r.parts ?? []).map((p) => `${p.qty}× ${esc(p.name)}`).join(", ");
             return `<tr><td><strong>${esc(r.name)}</strong>${r.requires ? `<br><em>${esc(r.requires)}</em>` : ""}</td><td>${parts || "–"}</td><td>${esc(this.checkLabel(r))}, SO ${r.dc}</td><td>${esc(r.time)}</td></tr>`;
           })
           .join("");
-        return `<h2>${esc(c)}</h2><table><thead><tr><th>Výrobek</th><th>Suroviny a cena</th><th>Hod</th><th>Čas</th></tr></thead><tbody>${rows}</tbody></table>`;
+        return `<h2>${esc(c)}</h2><table><thead><tr><th>Výrobek</th><th>Suroviny</th><th>Hod</th><th>Čas</th></tr></thead><tbody>${rows}</tbody></table>`;
       })
       .join("");
     await setPage(
       j,
       "Recepty",
       `<h1>Výroba</h1>
-<p>Výrobu ohlaste vypravěči. Postava musí mít čas (dny volna), suroviny a peníze. Hází se ověření s nástrojem nebo dovedností proti uvedenému SO.</p>
-<ul><li><strong>Úspěch:</strong> suroviny a peníze se spotřebují a předmět je hotový.</li>
-<li><strong>Neúspěch:</strong> čas je ztracen a polovina peněz také. Suroviny zůstanou.</li>
-<li><strong>Neúspěch o 5 a více:</strong> navíc se zničí delerium a další suroviny.</li>
+<p>Výrobu ohlaste vypravěči. Postava potřebuje jen čas (dny volna), nástroj a suroviny z receptu. Hází se jednou na konci, nástrojem nebo dovedností proti uvedenému SO.</p>
+<ul><li><strong>Úspěch:</strong> suroviny se spotřebují a předmět je hotový.</li>
+<li><strong>Neúspěch:</strong> ztratíš jen čas, suroviny ti zůstanou.</li>
+<li><strong>Neúspěch o 5 a více:</strong> přijdeš i o suroviny.</li>
+<li><strong>Kde suroviny vzít:</strong> byliny, alchymistickou sůl, stříbrný inkoust, olej, kadidlo a stříbrný prach koupíš. Byliny jde i nasbírat: den v okolí a hod na Přírodu SO 12 je jeden svazek. Kůže, popel a další věci jsou z nestvůr, delerium z Drakkenheimu.</li>
 <li>Práce s nestabilním deleriem může přinést kontaminaci (záchrana na Odolnost).</li></ul>
 ${html}`
     );
@@ -447,11 +451,20 @@ ${html}`
   },
   status(actor, r) {
     const parts = (r.parts ?? []).map((p) => ({ ...p, have: itemQty(actor, p.name) }));
-    const money = purseGp(actor);
     const spells = this.scrollSpells(actor, r);
-    const ok =
-      parts.every((p) => p.have >= p.qty) && money >= (r.gold || 0) && (r.scroll == null || spells.length > 0);
-    return { parts, money, ok, spells };
+    const ok = parts.every((p) => p.have >= p.qty) && (r.scroll == null || spells.length > 0);
+    return { parts, ok, spells };
+  },
+  /** Seznam surovin: co postava má a u chybějících i kde je vzít. */
+  partsList(s, have) {
+    if (!s.parts.length) return "<li>Bez surovin.</li>";
+    return s.parts
+      .map((p) => {
+        const ok = p.have >= p.qty;
+        const kde = ok ? "" : PART_SOURCES[p.name];
+        return `<li class="${ok ? "ok" : "bad"}">${p.qty}× ${esc(p.name)} (${have} ${p.have})${kde ? ` – ${esc(kde)}` : ""}</li>`;
+      })
+      .join("");
   },
   /** HTML výběru kouzla pro svitek (prázdné, když recept není svitek). */
   spellSelect(actor, r, spellId) {
@@ -518,7 +531,7 @@ ${html}`
   async craft(actor, r, opts = {}) {
     const s = this.status(actor, r);
     if (!s.ok) {
-      ui.notifications.warn(r.scroll != null && !s.spells.length ? "Postava nezná vhodné kouzlo." : "Chybí suroviny nebo peníze.");
+      ui.notifications.warn(r.scroll != null && !s.spells.length ? "Postava nezná vhodné kouzlo." : "Chybí suroviny.");
       return;
     }
     if (r.scroll != null && !opts.spellId) opts.spellId = s.spells[0]?.id;
@@ -540,14 +553,13 @@ ${html}`
     const badFail = !success && total <= r.dc - 5;
     let lines = [];
     if (success) {
-      // Cena výrobku = hodnota vstupů (peníze + suroviny), aby se nedal prodat se ziskem.
-      let inputValue = r.gold || 0;
+      // Cena výrobku = hodnota surovin, aby se nedal prodat se ziskem.
+      let inputValue = 0;
       for (const p of r.parts ?? []) {
-        const src = actor.items.find((i) => i.name.toLowerCase() === p.name.toLowerCase());
-        inputValue += (Number(src?.system.price?.value) || 0) * p.qty;
+        const [src] = itemsNamed(actor, p.name);
+        inputValue += priceGp(src) * p.qty;
       }
       for (const p of r.parts ?? []) await consumeItem(actor, p.name, p.qty);
-      if (r.gold) await changeMoney(actor, -r.gold);
       const data = await this.resultData(r, actor, opts);
       if (data) {
         data.flags.world.rupCrafted.by = actor.name;
@@ -559,17 +571,13 @@ ${html}`
       } else {
         lines.push(`Hotovo. <em>PJ přidá výrobek ručně.</em>`);
       }
-      if (r.gold) await Ledger.add({ amt: -r.gold, cat: "Výroba", who: actor.name, note: r.name });
     } else {
-      const lost = (r.gold || 0) / 2;
-      if (lost) await changeMoney(actor, -lost);
       if (badFail) for (const p of r.parts ?? []) await consumeItem(actor, p.name, p.qty);
       lines.push(
         badFail
-          ? `Nezdar o 5 a více: ztráta ${num(lost)} zl a všech surovin.`
-          : `Nezdar: čas je ztracen a ${num(lost)} zl také. Suroviny zůstaly.`
+          ? "Nezdar o 5 a více: čas i suroviny jsou pryč."
+          : "Nezdar: čas je ztracen, suroviny zůstaly."
       );
-      if (lost) await Ledger.add({ amt: -lost, cat: "Výroba", who: actor.name, note: `${r.name} (nezdar)` });
     }
     if (r.risk) lines.push(`${esc(r.risk.text)} [[/save ability=con dc=${r.risk.dc}]]`);
     await ChatMessage.create({
@@ -598,7 +606,8 @@ const DEFAULT_HARVEST = [
   { id: "upir", name: "Upír nebo hnusokrevný", skill: "rel", parts: [{ name: "Upíří popel", qty: "1" }] },
   { id: "zvire", name: "Zkřivené zvíře", skill: "sur", parts: [{ name: "Zkřivená chitinová šupina", qty: "1" }] },
   { id: "nemrtvy", name: "Kostlivec, zombie, ghúl (nemrtví)", skill: "rel", parts: [{ name: "Hrobový prach", qty: "1d2" }] },
-  { id: "lov", name: "Zvíře (vlk, kanec, jelen…)", skill: "sur", parts: [{ name: "Zvířecí kůže", qty: "1" }, { name: "Zásoby (1 den)", qty: "1d4" }] }
+  { id: "lov", name: "Zvíře (vlk, kanec, jelen…)", skill: "sur", parts: [{ name: "Zvířecí kůže", qty: "1" }, { name: "Zásoby (1 den)", qty: "1d4" }] },
+  { id: "byliny", name: "Byliny v okolí (den sbírání)", skill: "nat", fail: "Tentokrát se nic použitelného nenašlo.", parts: [{ name: "Byliny (svazek)", qty: "1" }] }
 ];
 
 /** Seznam sběru: svět ho může přepsat vlajkou world.harvest na deníku receptů. */
@@ -689,7 +698,7 @@ const Harvest = {
         // Karta je v chatu pro všechny: skryté jméno nestvůry do ní nepatří.
         title: from === "" ? "Sběr surovin" : `Sběr surovin: ${esc(from ?? h.name)}`,
         sub: `Hod ${total} proti SO ${dc} – ${total >= dc ? "úspěch" : "neúspěch"}`,
-        body: lines.length ? `<p>Získáno: ${lines.join(", ")}.</p>` : total >= dc ? "<p>Tentokrát nic použitelného.</p>" : "<p>Suroviny se znehodnotily.</p>"
+        body: lines.length ? `<p>Získáno: ${lines.join(", ")}.</p>` : total >= dc ? "<p>Tentokrát nic použitelného.</p>" : `<p>${esc(h.fail ?? "Suroviny se znehodnotily.")}</p>`
       })
     });
     return total >= dc;
@@ -738,8 +747,6 @@ class CraftApp extends ApplicationV2 {
     const rOpts = cats
       .map((c) => `<optgroup label="${esc(c)}">${recipes.filter((x) => x.cat === c).map((x) => `<option value="${x.id}" ${x.id === r.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`)
       .join("");
-    const parts = s.parts.map((p) => `<li class="${p.have >= p.qty ? "ok" : "bad"}">${p.qty}× ${esc(p.name)} (máš ${p.have})</li>`).join("");
-    const gold = r.gold ? `<li class="${s.money >= r.gold ? "ok" : "bad"}">${num(r.gold)} zl (máš ${num(s.money)} zl)</li>` : "";
     return `<section class="rup-body">
 <div class="rup-form rup-grid">
 <label>Postava <select name="craftActor">${aOpts}</select></label>
@@ -749,14 +756,14 @@ class CraftApp extends ApplicationV2 {
 <h3>${esc(r.name)}</h3>
 <p><strong>Hod:</strong> ${esc(Crafting.checkLabel(r))}, SO ${r.dc} · <strong>Doba:</strong> ${esc(r.time)}</p>
 ${r.requires ? `<p><strong>Podmínka:</strong> ${esc(r.requires)}</p>` : ""}
-<ul class="rup-parts">${gold}${parts || (gold ? "" : "<li>Bez surovin.</li>")}</ul>
+<ul class="rup-parts">${Crafting.partsList(s, "máš")}</ul>
 ${Crafting.spellSelect(actor, r, this.spellId)}
 ${r.risk ? `<p class="rup-warn"><i class="fa-solid fa-biohazard"></i> ${esc(r.risk.text)} (SO ${r.risk.dc})</p>` : ""}
 ${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}
 </div>
 <div class="rup-buttons"><button type="button" data-action="craftDo" ${s.ok ? "" : "disabled"}><i class="fa-solid fa-hammer"></i> Vyrobit</button>
 <button type="button" data-action="openRecipes"><i class="fa-solid fa-book"></i> Všechny recepty</button></div>
-<p class="rup-hint">Výrobu ohlas PJ: potřebuješ volný čas (dny volna). Úspěch: suroviny a peníze se spotřebují a předmět je v inventáři. Neúspěch: ztratíš polovinu peněz, o 5 a víc i suroviny.</p>
+<p class="rup-hint">Výrobu ohlas PJ: potřebuješ volný čas (dny volna). Úspěch: suroviny se spotřebují a předmět je v inventáři. Neúspěch: ztratíš jen čas, o 5 a víc i suroviny.</p>
 </section>`;
   }
 
@@ -1644,12 +1651,6 @@ ${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-act
             .join("")}</optgroup>`
       )
       .join("");
-    const parts = s.parts
-      .map((p) => `<li class="${p.have >= p.qty ? "ok" : "bad"}">${p.qty}× ${esc(p.name)} (má ${p.have})</li>`)
-      .join("");
-    const gold = r.gold
-      ? `<li class="${s.money >= r.gold ? "ok" : "bad"}">${num(r.gold)} zl (má ${num(s.money)} zl)</li>`
-      : "";
     const rj = findJournal("recipes");
     return `
 <div class="rup-form rup-grid">
@@ -1660,23 +1661,23 @@ ${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-act
 <h3>${esc(r.name)}</h3>
 <p><strong>Hod:</strong> ${esc(Crafting.checkLabel(r))}, SO ${r.dc} · <strong>Doba:</strong> ${esc(r.time)}</p>
 ${r.requires ? `<p><strong>Podmínka:</strong> ${esc(r.requires)}</p>` : ""}
-<ul class="rup-parts">${gold}${parts || (gold ? "" : "<li>Bez surovin.</li>")}</ul>
+<ul class="rup-parts">${Crafting.partsList(s, "má")}</ul>
 ${Crafting.spellSelect(actor, r, this.craftSpell)}
 ${r.risk ? `<p class="rup-warn"><i class="fa-solid fa-biohazard"></i> ${esc(r.risk.text)} (SO ${r.risk.dc})</p>` : ""}
 ${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}
 </div>
 <div class="rup-buttons"><button type="button" data-action="craft" ${s.ok ? "" : "disabled"}><i class="fa-solid fa-hammer"></i> Vyrobit: hodí a odečte suroviny</button>
 ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><i class="fa-solid fa-book"></i> Recepty pro hráče</button>` : ""}</div>
-<p class="rup-hint">Úspěch: spotřebuje suroviny a peníze, předmět dá postavě a výdaj zapíše do pokladny. Neúspěch: ztráta poloviny peněz, o 5 a víc i surovin. Hráči mají vlastní okno Výroba (kladivo na levé liště).</p>
-<h3>Sběr surovin z nestvůr</h3>
+<p class="rup-hint">Výroba nestojí mince. Úspěch: spotřebuje suroviny a předmět dá postavě. Neúspěch: ztráta času, o 5 a víc i surovin. Hráči mají vlastní okno Výroba (kladivo na levé liště).</p>
+<h3>Sběr surovin</h3>
 <div class="rup-buttons"><button type="button" data-action="harvestToken"><i class="fa-solid fa-crosshairs"></i> Sebrat suroviny z označené nestvůry</button></div>
 <p class="rup-hint">Najeď na tělo nestvůry a zmáčkni T, tím ji označíš. Hází postava vybraná nahoře. Druh, SO a suroviny se poznají samy a z jednoho těla jde sbírat jen jednou. Ruční výběr níže je pro výjimky.</p>
 <div class="rup-form rup-grid">
-<label>Nestvůra <select name="harvest">${harvestList().map((h) => `<option value="${h.id}">${esc(h.name)}</option>`).join("")}</select></label>
+<label>Co se sbírá <select name="harvest">${harvestList().map((h) => `<option value="${h.id}">${esc(h.name)}</option>`).join("")}</select></label>
 <label>Nebezpečnost <select name="harvestCr"><option value="1">0–2 (SO 12)</option><option value="4">3–6 (SO 15)</option><option value="8">7 a víc (SO 18)</option></select></label>
 </div>
-<div class="rup-buttons"><button type="button" data-action="harvest"><i class="fa-solid fa-skull"></i> Sebrat suroviny z nestvůry vybrané nahoře</button></div>
-<p class="rup-hint">Po boji: postava stráví 10 minut nad tělem a hodí dovedností podle nestvůry. Suroviny se přičtou do inventáře a jdou do receptů Z nestvůr.</p>`;
+<div class="rup-buttons"><button type="button" data-action="harvest"><i class="fa-solid fa-skull"></i> Sebrat suroviny podle výběru</button></div>
+<p class="rup-hint">Po boji: postava stráví 10 minut nad tělem a hodí dovedností podle nestvůry. Suroviny se přičtou do inventáře a jdou do receptů. Byliny: celý den hledání, nebezpečnost nech na 0–2.</p>`;
   }
 
   _onRender(context, options) {

@@ -2,6 +2,12 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.9.1
+
+- **Výroba nestojí mince.** Recepty berou jen suroviny, které jdou koupit, nasbírat nebo najít. U chybějící suroviny okno ukáže, kde ji vzít.
+- Neúspěch stojí jen čas, o 5 a víc i suroviny.
+- Sběr surovin umí i byliny v okolí (den hledání). Obyčejný Olej platí jako Lampový olej.
+
 ## Novinky 1.9.0
 
 - **Frakce:** Stůl, frakce a cechy, svět, kronika a panství jsou nová záložka panelu (potřebuje modul Panství 0.4.0 a novější). PJ už neotvírá druhé okno, hráčům zůstává jejich.
