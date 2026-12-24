@@ -77,7 +77,7 @@ async function vychoziNastaveni() {
   await zapis(DND, "showItemNames", false);
   await zapis(DND, "showItemUses", true);
   await zapis(DND, "showHPControls", false);
-  await zapis(DND, "defaultPortraitImageSource", "portrait");
+  await zapis(DND, "defaultPortraitImageSource", "token");
   await game.settings.set(ID, "verzeNastaveni", VERZE_NASTAVENI);
 }
 

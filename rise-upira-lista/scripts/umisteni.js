@@ -35,11 +35,12 @@ export function umisti() {
   const stred = innerWidth / 2;
   const kJedne = x => (x - posunuto - stred) / ted;
 
-  const hraci = meze("#players");
+  // Samotné #players je ve Foundry užší než seznam v něm.
+  const hraci = ["#players", "#players-active", "#players-inactive"].map(meze).filter(Boolean).map(r => r.right);
   const zpravy = [meze("#chat-message"), meze("#sidebar")].filter(Boolean).map(r => r.left);
   const { velikost, posun } = spocitej(
     { vlevo: kJedne(Math.min(...casti.map(r => r.left))), vpravo: kJedne(Math.max(...casti.map(r => r.right))) },
-    { od: (hraci?.right ?? 0) + OKRAJ - stred, do: Math.min(innerWidth, ...zpravy) - OKRAJ - stred },
+    { od: Math.max(0, ...hraci) + OKRAJ - stred, do: Math.min(innerWidth, ...zpravy) - OKRAJ - stred },
     game.settings.get(JADRO, "autoScale") ? innerHeight / 1500 : game.settings.get(JADRO, "uiScale") / 100
   );
   if (Math.abs(velikost - ted) > 0.005) obal.style.setProperty("--bg3-scale-ui", velikost.toFixed(3));

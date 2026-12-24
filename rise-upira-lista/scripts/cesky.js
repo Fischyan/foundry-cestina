@@ -98,13 +98,23 @@ export function sledujTexty(poPostaveni, poZmene) {
     koren.querySelectorAll("[data-tooltip],[title],.bg3-info-ability-label,.bg3-info-skill-ability").forEach(prelozPrvek);
   };
   projdi(lista);
-  new MutationObserver(zmeny => {
+  const hlidac = new MutationObserver(zmeny => {
     for (const z of zmeny) {
       if (z.type === "attributes") prelozPrvek(z.target);
       else z.addedNodes.forEach(projdi);
     }
     if (zmeny.some(z => z.type === "childList")) poZmene?.();
-  }).observe(lista, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-tooltip", "title"] });
+  });
+  const co = { subtree: true, childList: true, attributes: true, attributeFilter: ["data-tooltip", "title"] };
+  hlidac.observe(lista, co);
+  // Okno dovedností a nabídky batohů přidává jádro mimo lištu, přímo na stránku.
+  new MutationObserver(zmeny => {
+    for (const uzel of zmeny.flatMap(z => [...z.addedNodes])) {
+      if (![...(uzel.classList ?? [])].some(t => t.startsWith("bg3-"))) continue;
+      projdi(uzel);
+      hlidac.observe(uzel, co);
+    }
+  }).observe(document.body, { childList: true });
 }
 
 function prelozTexty(koren) {
