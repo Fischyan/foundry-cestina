@@ -87,10 +87,10 @@ function prelozPrvek(prvek) {
   }
 }
 
-/** Hlídá jen samotnou lištu, ne celou obrazovku. poPostaveni se zavolá, jakmile lišta existuje. */
-export function sledujTexty(poPostaveni) {
+/** Hlídá jen samotnou lištu, ne celou obrazovku. poPostaveni se zavolá, jakmile lišta existuje, poZmene kdykoli se překreslí. */
+export function sledujTexty(poPostaveni, poZmene) {
   const lista = document.getElementById("bg3-hotbar");
-  if (!lista) return void setTimeout(() => sledujTexty(poPostaveni), 500);
+  if (!lista) return void setTimeout(() => sledujTexty(poPostaveni, poZmene), 500);
   poPostaveni?.();
   const projdi = koren => {
     if (koren.nodeType !== Node.ELEMENT_NODE) return;
@@ -103,6 +103,7 @@ export function sledujTexty(poPostaveni) {
       if (z.type === "attributes") prelozPrvek(z.target);
       else z.addedNodes.forEach(projdi);
     }
+    if (zmeny.some(z => z.type === "childList")) poZmene?.();
   }).observe(lista, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-tooltip", "title"] });
 }
 

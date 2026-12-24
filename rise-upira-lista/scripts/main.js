@@ -1,6 +1,7 @@
 import { prelozNastaveni, sledujTexty, prelozVykreslovacPopisku, prelozOkno } from "./cesky.js";
 import { registrujBoj, filtrSAkcemi } from "./boj.js";
 import { SpolecneAkce } from "./akce.js";
+import { umistiBrzy } from "./umisteni.js";
 import { naplnit, naplnitKdyzPrazdna } from "./naplneni.js";
 
 export const ID = "rise-upira-lista";
@@ -37,8 +38,8 @@ export function mojeFigurka() {
 async function vyberMojiFigurku() {
   // Dokud se lišta staví, výběr by její stavbu spustil podruhé a obě by se popletly.
   if (!ui.BG3HUD_APP?.rendered || !game.settings.get(ID, "vybratFigurku") || !game.settings.get(JADRO, "uiEnabled")) return;
-  const figurka = mojeFigurka();
-  if (!figurka || canvas.tokens.controlled.length) return;
+  const figurka = canvas.tokens.controlled[0] ?? mojeFigurka();
+  if (!figurka) return;
   await naplnitKdyzPrazdna(figurka.actor);
   if (!canvas.tokens.controlled.length) figurka.control({ releaseOthers: true });
 }
@@ -64,7 +65,8 @@ async function vychoziNastaveni() {
   await zapis(JADRO, "collapseMacrobar", "whenHudVisible");
   await zapis(JADRO, "themeGeneral", VZHLED);
   // Vlastní výpočet jádra dělá na běžném notebooku políčka sotva 30 bodů velká.
-  const velikost = Math.min(innerHeight / 1150, (innerWidth - 340) / 1500) * 100;
+  // Kdyby se s ní lišta nevešla vedle zpráv, umisteni.js ji ještě zmenší.
+  const velikost = (innerHeight / 1150) * 100;
   await zapis(JADRO, "autoScale", false);
   await zapis(JADRO, "uiScale", Math.round(Math.clamp(velikost, 55, 100) / 5) * 5);
   await zapis(JADRO, "borderPortraitPreferences", "simple");
@@ -127,12 +129,20 @@ Hooks.once("ready", async () => {
   registrujBoj();
   sledujTexty(() => {
     schovejStare();
+    umistiBrzy();
     setTimeout(vyberMojiFigurku, 300);
-  });
+  }, umistiBrzy);
+  addEventListener("resize", umistiBrzy);
   await nastaveniSveta();
 });
 
-Hooks.on("clientSettingChanged", klic => { if (klic === `${JADRO}.uiEnabled`) schovejStare(); });
+Hooks.on("clientSettingChanged", klic => {
+  if (klic === `${JADRO}.uiEnabled`) schovejStare();
+  if (klic.startsWith(`${JADRO}.`)) umistiBrzy();
+});
+for (const udalost of ["collapseSidebar", "renderPlayers", "activateChatLog", "changeSidebarTab"]) {
+  Hooks.on(udalost, () => { if (jeZapnuto()) setTimeout(umistiBrzy, 400); });
+}
 Hooks.on("canvasReady", () => { if (game.ready && jeZapnuto()) setTimeout(vyberMojiFigurku, 300); });
 Hooks.on("controlToken", (figurka, vybrana) => {
   if (jeZapnuto()) setTimeout(schovejStare, 1500);
