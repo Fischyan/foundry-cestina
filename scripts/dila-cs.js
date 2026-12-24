@@ -33,7 +33,10 @@ Hooks.once("ready", () => {
   const styl = document.createElement("style");
   styl.textContent = `
 .beavers-crafting { --bc-font-display: "Signika", sans-serif; }
-.beavers-crafting :is(h1, h2, h3, h4, .bc-n) { font-family: "Signika", sans-serif; }`;
+.beavers-crafting :is(h1, h2, h3, h4, .bc-n) { font-family: "Signika", sans-serif; }
+/* Plán bez surovin: bez prázdného sloupce a šipky vlevo. */
+.beavers-crafting .bc-flow:not(:has(> .bc-col:first-child *)) { grid-template-columns: 1fr; }
+.beavers-crafting .bc-flow > .bc-col:first-child:not(:has(*)), .beavers-crafting .bc-flow > .bc-col:first-child:not(:has(*)) + .bc-arrow { display: none; }`;
   document.head.append(styl);
 });
 
