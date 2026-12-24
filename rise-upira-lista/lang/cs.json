@@ -1,0 +1,148 @@
+{
+  "bg3-hud-core": {
+    "Settings": {
+      "Theme": {
+        "Name": "Barvy a velikosti", "Label": "Upravit vzhled", "Hint": "Barvy, velikosti a vzhled lišty.", "Title": "Vzhled lišty",
+        "General": "Obecné", "GeneralHint": "Platí pro všechny části níže, pokud nemají vlastní hodnotu.",
+        "UseGeneralEverywhere": "Všude použít obecné barvy", "UseGeneralEverywhereHint": "Když je zapnuto, platí jen část Obecné. Vypni, když chceš ladit každou část zvlášť.",
+        "Normal": "Běžně", "Hover": "Pod myší", "BorderColor": "Barva okraje", "ContainerBackgroundColor": "Pozadí hlavních částí", "TertiaryBackgroundColor": "Pozadí malých částí",
+        "TextColor": "Barva textu", "TextSecondaryColor": "Druhá barva textu", "ContainerBorderSize": "Tloušťka hlavního okraje", "ContainerBorderRadius": "Zaoblení hlavních částí",
+        "TertiaryBorderSize": "Tloušťka malého okraje", "TertiaryBorderRadius": "Zaoblení malých částí", "PortraitSize": "Velikost portrétu", "CellSize": "Velikost políčka",
+        "Portrait": "Portrét", "Hotbar": "Lišta", "SubContainer": "Vnitřní část", "SubBackgroundColor": "Pozadí vnitřní části", "Cell": "Políčko", "DragbarColor": "Předěl mezi částmi",
+        "WeaponSets": "Sady zbraní", "SmallContainers": "Malé části", "SmallContainersHint": "Společný vzhled ovládání, rozložení, značek akcí, pasivních schopností a účinků.",
+        "Tooltip": "Popisek", "ComponentColor": "Barva doplňků", "GridCells": "Políčka", "CellBorderWidth": "Tloušťka okraje políčka", "CellBorderRadius": "Zaoblení políčka", "GridGap": "Mezera mezi políčky",
+        "Save": "Uložit", "Reset": "Vrátit výchozí", "ResetSuccess": "Vzhled je zpátky na výchozím"
+      },
+      "NormalOpacity": { "Name": "Viditelnost", "Hint": "Jak moc je lišta vidět, od 0,1 do 1,0." },
+      "FadedOpacity": { "Name": "Viditelnost v klidu", "Hint": "Jak moc je lišta vidět, když ji chvíli nepoužíváš. 1,0 znamená, že neslábne." },
+      "FadeOutDelay": { "Name": "Za jak dlouho zeslábne (vteřiny)", "Hint": "Jak dlouho po posledním použití lišta zeslábne." },
+      "AutoScale": { "Name": "Velikost podle obrazovky", "Hint": "Lišta se sama zvětší nebo zmenší podle výšky obrazovky." },
+      "UIScale": { "Name": "Velikost lišty", "Hint": "Vlastní velikost od 50 % do 300 %. Platí, jen když je vypnutá velikost podle obrazovky." },
+      "UIPosition": { "Name": "Umístění", "Hint": "Kde na obrazovce lišta je.", "Center": "Uprostřed", "Left": "Vlevo", "Right": "Vpravo" },
+      "PosPadding": { "Name": "Odstup od kraje", "Hint": "Vodorovný odstup od kraje obrazovky v bodech." },
+      "PassivesContainerIconsPerRow": { "Name": "Pasivních schopností v řadě", "Hint": "Kolik ikon pasivních schopností je v jedné řadě." },
+      "ActiveEffectsContainerIconsPerRow": { "Name": "Účinků v řadě", "Hint": "Kolik ikon účinků je v jedné řadě." },
+      "ShowPassiveActiveEffects": { "Name": "Ukázat i trvalé účinky", "Hint": "Vedle dočasných účinků ukáže i ty, které trvají pořád." },
+      "ShowFilters": { "Name": "Ukázat akce a pozice kouzel", "Hint": "Značky akce, bonusové akce, reakce a pozic kouzel nad lištou." },
+      "MinimalistView": { "Name": "Úsporné zobrazení", "Hint": "Lišta sedí úplně dole u kraje a schová záložky rozložení." },
+      "PosPaddingBottom": { "Name": "Odstup zdola", "Hint": "Odstup od spodního kraje v bodech. V úsporném zobrazení neplatí." },
+      "ShowPortrait": { "Name": "Ukázat portrét", "Hint": "Portrét postavy s životy. Když ho vypneš, tlačítko s kostkou zůstane." },
+      "BorderPortraitPreferences": { "Name": "Rámeček portrétu", "Hint": "Ozdobný rámeček kolem portrétu.", "None": "Žádný", "Simple": "Jednoduchý", "Styled": "Zdobený kruh" },
+      "ShowPortraitHPControls": { "Name": "Ukázat tlačítka životů", "Hint": "Tlačítka lebka (na nulu), srdce (plné životy) a políčko pro změnu životů." },
+      "LayoutAppearance": { "MenuTitle": "Rozložení a zobrazení", "MenuName": "Rozložení a zobrazení", "MenuLabel": "Upravit rozložení", "MenuHint": "Viditelnost, velikost, umístění a počet ikon.", "OpacityLegend": "Viditelnost", "ScalePositionLegend": "Velikost a umístění", "ContainerConfigurationLegend": "Části lišty" },
+      "Appearance": { "MenuTitle": "Zobrazení", "MenuName": "Zobrazení", "MenuLabel": "Upravit zobrazení", "MenuHint": "Viditelnost lišty a její slábnutí.", "Legend": "Zobrazení" },
+      "Layout": { "MenuTitle": "Rozložení", "MenuName": "Rozložení", "MenuLabel": "Upravit rozložení", "MenuHint": "Velikost a umístění lišty.", "Legend": "Rozložení" },
+      "FoundryUI": { "MenuTitle": "Původní lišta a popisky", "MenuName": "Původní lišta a popisky", "MenuLabel": "Upravit", "MenuHint": "Kdy se schová původní lišta a jak rychle se ukážou popisky.", "Legend": "Původní lišta a popisky", "NameOnlyTooltipsName": "V popisku jen jméno", "NameOnlyTooltipsHint": "Místo celé kartičky předmětu nebo kouzla ukáže jen jméno." },
+      "GMHotbar": { "MenuTitle": "Lišta PJ", "MenuName": "Lišta PJ", "MenuLabel": "Upravit lištu PJ", "MenuHint": "Zvláštní lišta pro PJ, když není vybraná žádná figurka.", "Legend": "Lišta PJ" },
+      "TargetSelector": {
+        "MenuTitle": "Výběr cílů", "MenuName": "Výběr cílů", "MenuLabel": "Upravit výběr cílů", "MenuHint": "Vybírání cílů kouzel a schopností jako v Baldur's Gate 3.", "Legend": "Výběr cílů",
+        "EnableName": "Zapnout výběr cílů", "EnableHint": "Kouzlo nebo schopnost s cílem počká, až cíl potvrdíš. Hlídá jen počet cílů, jestli jde o tebe nebo nepřítele, a dosah.",
+        "SkipName": "Přeskočit, když už cíl mám", "SkipHint": "Když máš platný cíl vybraný předem, na nic se neptá.",
+        "RangeName": "Hlídat dosah", "RangeHint": "Cíl mimo dosah nejde vybrat.",
+        "AutoSelfName": "Sám sebe zaměřit hned", "AutoSelfHint": "U schopností, které působí jen na tebe, tě vybere sám.",
+        "RangeIndicatorLegend": "Ukazatel dosahu", "ShowRangeIndicatorsName": "Ukázat dosah", "ShowRangeIndicatorsHint": "Na mapě obkreslí, kam schopnost dosáhne.",
+        "RangeShapeName": "Tvar", "RangeShapeHint": "Tvar ukazatele dosahu.", "RangeShapeCircle": "Kruh", "RangeShapeSquare": "Čtverec",
+        "RangeAnimationName": "Pohyb ukazatele", "RangeAnimationHint": "Jak se ukazatel dosahu hýbe.", "RangeAnimationPulse": "Pulzuje", "RangeAnimationStatic": "Stojí",
+        "RangeLineWidthName": "Tloušťka čáry", "RangeLineWidthHint": "Tloušťka čáry ukazatele.", "RangeLineWidthThin": "Tenká", "RangeLineWidthNormal": "Běžná", "RangeLineWidthThick": "Silná", "RangeLineWidthExtraThick": "Nejsilnější",
+        "RangeColorName": "Barva ukazatele", "RangeColorHint": "Barva ukazatele dosahu.",
+        "IgnoreTypeName": "Nehlídat, kdo je cíl", "IgnoreTypeHint": "Půjde vybrat kohokoli. Počet cílů a dosah se hlídají dál."
+      },
+      "PortraitData": {
+        "Title": "Údaje u portrétu", "MenuName": "Údaje u portrétu", "MenuLabel": "Upravit údaje", "MenuHint": "Malé štítky kolem portrétu, třeba obranné číslo a rychlost.",
+        "ShowName": "Ukázat údaje u portrétu", "ShowHint": "Štítky s údaji kolem portrétu.",
+        "TopLeft": "Vlevo nahoře", "TopRight": "Vpravo nahoře", "MiddleLeft": "Vlevo uprostřed", "MiddleRight": "Vpravo uprostřed", "BottomLeft": "Vlevo dole", "BottomRight": "Vpravo dole",
+        "Saved": "Údaje u portrétu jsou uložené", "WorldOverride": "Stejné pro všechny hráče", "SyncToWorld": "Poslat všem", "SyncedToWorld": "Hotovo, tyhle údaje teď vidí všichni hráči", "WorldConfigActive": "Údaje nastavil PJ pro všechny", "UseMyOwnConfig": "Použít moje vlastní"
+      },
+      "AutoPopulate": { "Options": "Možnosti", "HotbarGrid": "Část lišty {number}" }
+    },
+    "Controls": {
+      "Lock": { "Tooltip": "Zámek<br>(pravým tlačítkem vybereš, co zamknout)", "NoSettingsWarning": "Nejdřív pravým tlačítkem na zámku vyber, co se má zamknout.", "DeselectToken": "Lišta zůstane i bez vybrané figurky", "Opacity": "Viditelnost", "DragDrop": "Přesouvání věcí" },
+      "GMToggle": { "Tooltip": "Přepnout mezi lištou PJ a lištou figurky" },
+      "Row": { "Add": "Přidat řadu", "Remove": "Ubrat řadu" },
+      "Settings": { "Tooltip": "Nastavení<br>(pravým tlačítkem rychlá nabídka)", "ResetLayout": "Vrátit výchozí rozložení", "ClearAllItems": "Vyprázdnit celou lištu", "SaveLayout": "Uložit rozložení k postavě", "ExportLayout": "Uložit rozložení do souboru", "ImportLayout": "Načíst rozložení ze souboru" },
+      "DockToggle": { "Tooltip": "Ukázat nebo schovat lištu", "Hide": "Schovat lištu", "Show": "Ukázat lištu" }
+    },
+    "ContextMenu": { "EditItem": "Otevřít", "RemoveItem": "Odebrat z lišty", "SortContainer": "Seřadit", "ClearContainer": "Vyprázdnit", "AutoPopulateContainer": "Naplnit podle druhu", "AutoPopulateHint": "Vyber druhy věcí a tahle část lišty se jimi naplní." },
+    "Filters": { "LeftClick": "Levé tlačítko: zvýraznit, co k tomu patří", "RightClick": "Pravé tlačítko: označit jako použité" },
+    "Tooltips": { "InfoButton": "Vlastnosti, dovednosti a záchrany<br><small>Pravým tlačítkem hodíš na iniciativu</small>", "SwitchWeaponSet": "Přepnout na sadu zbraní {number}" },
+    "TargetSelector": {
+      "Instructions": "Vyber cíle ({min} až {max}). {confirm} potvrdí, {cancel} zruší.", "AdjustTargets": "Počet cílů změníš {plus}/{minus}", "Activated": "Vyber cíl. {confirm} potvrdí, {cancel} zruší.",
+      "Confirm": "Potvrdit", "Cancel": "Zrušit", "SelectedTargets": "Vybrané cíle", "NoTargetsSelected": "Zatím žádný cíl", "RemoveTarget": "Odebrat cíl", "Unlimited": "bez omezení",
+      "InvalidTarget": "Tohle nejde zaměřit", "NoActor": "Tahle figurka nemá postavu", "TokenNotVisible": "Cíl není vidět", "SelfOnly": "Jde použít jen na sebe", "CannotTargetSelf": "Nejde použít na sebe",
+      "MustBeEnemy": "Cílem musí být nepřítel", "MustBeAlly": "Cílem musí být spojenec", "MustBeCreature": "Cílem musí být bytost", "OutOfRange": "Cíl je mimo dosah", "Flanked": "V kleštích",
+      "MaxTargetsReached": "Víc cílů už nejde, nejvýš {max}", "MinTargetsRequired": "Vyber aspoň tolik cílů: {min}", "IncreaseMax": "Víc cílů", "DecreaseMax": "Míň cílů"
+    },
+    "Notifications": {
+      "AutoSortNotAvailable": "Řazení teď nejde", "SortFailed": "Seřazení se nepovedlo", "AutoPopulateFailed": "Naplnění se nepovedlo", "ClearContainerFailed": "Vyprázdnění se nepovedlo",
+      "CrossContainerMoveBlocked": "Mezi vakem a lištou věci přesouvat nejde", "DuplicateItem": "Tohle už na liště máš", "DuplicateSpellSlot": "Tohle už na liště máš", "DuplicateInHud": "{label} už na liště je",
+      "OccupancyWrongKind": "Do sady zbraní patří jen věci, které držíš v ruce.", "OccupancySameSet": "Tohle už v téhle sadě máš.", "OccupancyReserved": "Druhou ruku zabírá obouruční zbraň.", "OccupancyOccupied": "Tohle políčko je obsazené.",
+      "NoActorSelected": "Není vybraná žádná postava", "ItemOwnerMismatch": "Tohle patří postavě {owner}, ne postavě {current}", "MacroNotFound": "Makro se nenašlo", "NoItemsToSort": "Není co řadit", "SortContainerFailed": "Seřazení se nepovedlo.",
+      "NoActorForAutoPopulate": "Není vybraná postava, kterou naplnit", "NoItemTypesForAutoPopulate": "Není čím naplnit", "NoMatchingItems": "Nic takového postava nemá", "AllItemsAlreadyInHud": "Všechno vybrané už na liště je", "NoItemTypesForConfig": "Není z čeho vybírat",
+      "PassivesNotImplemented": "Pasivní schopnosti tu nejdou nastavit", "ClearAllFailed": "Vyprázdnění se nepovedlo", "ImportLayoutFailed": "Rozložení se nepovedlo načíst", "NoActorForSave": "Není vybraná postava, ke které uložit.",
+      "SaveLayoutSuccess": "Rozložení je uložené k postavě.", "SaveLayoutFailed": "Rozložení se nepovedlo uložit.", "GMHotbarNotEnabled": "Lišta PJ není v nastavení zapnutá.", "SelectTokenToSwitch": "Nejdřív vyber figurku", "MinRowsReached": "Míň řad už lišta mít nemůže."
+    },
+    "Views": {
+      "CreateTitle": "Nové rozložení", "EditTitle": "Upravit rozložení", "CreateButton": "Vytvořit", "SaveButton": "Uložit", "DefaultNewName": "Nové rozložení", "DefaultEditName": "Rozložení", "NameLabel": "Jméno", "NamePlaceholder": "Třeba Boj nebo Cestování",
+      "IconLabel": "Ikona", "CustomIconLabel": "Nebo napiš jméno ikony Font Awesome:", "CustomIconPlaceholder": "např. fa-sparkles", "ErrorEmptyName": "Rozložení potřebuje jméno", "MaxViewsReached": "Víc rozložení už nejde, nejvýš {max}", "Created": "Nové rozložení: {name}",
+      "CreateFailed": "Rozložení se nepovedlo vytvořit", "RenameFailed": "Rozložení se nepovedlo přejmenovat", "DuplicateFailed": "Rozložení se nepovedlo zkopírovat", "DeleteTitle": "Smazat rozložení", "DeleteConfirm": "Opravdu smazat rozložení <strong>„{name}“</strong>?", "DeleteWarning": "Nejde to vrátit.", "DeleteFailed": "Rozložení se nepovedlo smazat",
+      "ContextEdit": "Upravit", "ContextDuplicate": "Zkopírovat", "ContextDelete": "Smazat"
+    },
+    "EndTurn": "Konec tahu",
+    "MaxSelectionsReached": "Víc už vybrat nejde, nejvýš {max}"
+  },
+  "BG3HUD": {
+    "Rest": "Odpočinek", "RestTooltip": "Odpočinek<br><span style='font-size: 0.85em; opacity: 0.8;'>Klik: vybrat druh<br>Ctrl a klik: krátký<br>Alt a klik: dlouhý</span>", "ChooseRestType": "Jaký odpočinek?", "EndTurn": "Konec tahu", "Inspiration": "Inspirace",
+    "InspirationTooltip": "Hrdinská inspirace<br><span style='font-size: 0.85em; opacity: 0.8;'>Kliknutím ji zapneš nebo vypneš.</span>"
+  },
+  "bg3-hud-dnd5e": {
+    "Settings": {
+      "AutoPopulateConfiguration": "Co patří do které části", "ConfigureAutoPopulateGrids": "Co patří do které části", "ConfigureGrids": "Vybrat", "ConfigureGridsHint": "Které druhy věcí se mají dát do které části lišty, když vznikne figurka.",
+      "ConfigureAutoPopulateDescription": "Druhy věcí pro jednotlivé části lišty. Platí <strong>jen pro nestvůry a NPC</strong>. Každý druh může být jen v jedné části.",
+      "AutoPopulatePassives": "Doplnit pasivní schopnosti", "AutoPopulatePassivesHint": "Nové figurce se samy vyberou pasivní schopnosti.",
+      "ShowItemNames": "Ukázat jména", "ShowItemNamesHint": "Jména věcí přímo na políčkách.", "ShowItemUses": "Ukázat zbývající použití", "ShowItemUsesHint": "U věcí s omezeným počtem použití ukáže, kolik jich zbývá.",
+      "ShowHealthOverlay": "Zranění na portrétu", "ShowHealthOverlayHint": "Portrét se zalévá červenou podle toho, kolik životů chybí.",
+      "DefaultPortraitImageSource": "Obrázek v portrétu", "DefaultPortraitImageSourceHint": "Který obrázek se ukáže, dokud si u postavy nevybereš jiný.", "PortraitSourceToken": "Figurka", "PortraitSourceActor": "Portrét postavy",
+      "ShowHPControls": "Ukázat tlačítka životů", "ShowHPControlsHint": "Tlačítka lebka (na nulu) a srdce (plné životy) u portrétu.",
+      "HideDeathSaves": "Skrýt hráčům záchrany před smrtí", "HideDeathSavesHint": "Jen pro PJ. Hráč uvidí jen lebku na hod a výsledek uvidí PJ.",
+      "IgnoreGroupActors": "Bez lišty pro skupinu", "IgnoreGroupActorsHint": "Figurka celé družiny lištu nedostane.",
+      "EnableCPRGenericActions": "Tlačítko akcí z CPR", "EnableCPRGenericActionsHint": "Tlačítko, které otevře obecné akce modulu Cauldron of Plentiful Resources.",
+      "EnableCPRActionsAutoPopulate": "Doplnit akce z CPR", "EnableCPRActionsAutoPopulateHint": "Nová figurka dostane do rychlých políček akce z modulu CPR.", "SelectedCPRActions": "Vybrané akce z CPR", "SelectedCPRActionsHint": "Akce z modulu CPR v rychlých políčkách.",
+      "AllowCPRActionsInAutoPopulate": "Akce z CPR i na lištu", "AllowCPRActionsInAutoPopulateHint": "Při naplňování se na lištu dostanou i obecné akce z modulu CPR.",
+      "EnableAdvBtnsMidiQoL": "Výhoda a nevýhoda pro Midi-QoL", "EnableAdvBtnsMidiQoLHint": "Tlačítka výhody a nevýhody platí pro příští hod.", "SyncBonusReactionFilters": "Hlídat bonusovou akci a reakci podle Midi-QoL", "SyncBonusReactionFiltersHint": "Použitá bonusová akce a reakce zhasne podle modulu Midi-QoL.",
+      "AutoPopulateOnTokenCreation": "Naplnit lištu nové figurce", "AutoPopulateOnTokenCreationHint": "Nová figurka nestvůry nebo NPC dostane lištu hned naplněnou.",
+      "AutoPopulatePlayerCharacters": "Platí i pro postavy hráčů", "AutoPopulatePlayerCharactersHint": "Nedoporučeno. Hráči si lištu skládají sami.",
+      "FilterPreparedSpellsPlayers": "Hráčům jen připravená kouzla", "FilterPreparedSpellsPlayersHint": "Na lištu se dají jen připravená kouzla. Triky, vrozená kouzla a kouzla paktu vždycky.", "FilterPreparedSpellsNPCs": "NPC jen připravená kouzla", "FilterPreparedSpellsNPCsHint": "Totéž pro nestvůry a NPC.",
+      "AutoPopulateConfigurationHint": "Které druhy věcí patří do které části (jen pro PJ).",
+      "Display": { "MenuTitle": "Co lišta ukazuje", "MenuName": "Co lišta ukazuje", "MenuLabel": "Upravit", "MenuHint": "Jména, počty použití, portrét a životy.", "Legend": "Zobrazení" },
+      "AutoPopulate": { "MenuTitle": "Naplňování lišty", "MenuName": "Naplňování lišty", "MenuLabel": "Upravit", "MenuHint": "Co se na lištu dá samo.", "Legend": "Naplňování" },
+      "ThirdParty": { "MenuTitle": "Další moduly", "MenuName": "Další moduly", "MenuLabel": "Upravit", "MenuHint": "Propojení s moduly CPR a Midi-QoL.", "CPR": { "Legend": "Cauldron of Plentiful Resources (CPR)" }, "Midi": { "Legend": "Midi-QoL" }, "UnavailableHint": "Ve Foundry 14 a D&D 6 tohle propojení zatím nefunguje." }
+    },
+    "AutoPopulate": {
+      "Groups": { "Combat": "Boj", "Consumables": "Spotřební věci", "Wondrous": "Kouzelné věci", "Other": "Ostatní" },
+      "ItemTypes": { "Weapons": "Zbraně", "FeaturesActions": "Schopnosti a akce", "Spells": "Kouzla", "Ammunition": "Střelivo", "Potions": "Lektvary", "Poisons": "Jedy", "Scrolls": "Svitky", "FoodDrink": "Jídlo a pití", "Equipment": "Vybavení", "Wands": "Hůlky", "Rods": "Žezla", "Trinkets": "Drobnosti", "Tools": "Nástroje", "Loot": "Kořist" }
+    },
+    "Filters": { "Action": "Akce", "BonusAction": "Bonusová akce", "Reaction": "Reakce", "LegendaryAction": "Legendární akce", "Feature": "Schopnosti", "Cantrip": "Triky", "SpellLevel": "Stupeň kouzla", "SpellSlots": "Pozice kouzel", "PactMagic": "Magie paktu", "ApothecaryMagic": "Apatykářská magie" },
+    "Info": {
+      "Skills": "Dovednosti", "ChecksSaves": "Ověření a záchrany",
+      "Abilities": { "Strength": "Síla", "Dexterity": "Obratnost", "Constitution": "Odolnost", "Intelligence": "Inteligence", "Wisdom": "Moudrost", "Charisma": "Charisma" },
+      "SkillNames": { "Acrobatics": "Akrobacie", "AnimalHandling": "Ovládání zvířat", "Arcana": "Mystika", "Athletics": "Atletika", "Deception": "Klamání", "History": "Historie", "Insight": "Vhled", "Intimidation": "Zastrašování", "Investigation": "Pátrání", "Medicine": "Lékařství", "Nature": "Příroda", "Perception": "Vnímání", "Performance": "Vystupování", "Persuasion": "Přesvědčování", "Religion": "Náboženství", "SleightOfHand": "Čachry", "Stealth": "Nenápadnost", "Survival": "Přežití" },
+      "CheckFormat": "{ability}: ověření", "SaveFormat": "{ability}: záchrana", "CheckTooltip": "Levé tlačítko: ověření vlastnosti", "SaveTooltip": "Pravé tlačítko: záchranný hod"
+    },
+    "Portrait": { "SetTo0HP": "Na 0 životů", "FullHeal": "Plné životy" },
+    "Menu": { "UseTokenImage": "Ukázat figurku", "UseCharacterPortrait": "Ukázat portrét", "ScaleWithToken": "Velikost podle figurky", "ScaleWithTokenHint": "Obrázek bude stejně zvětšený jako figurka", "Check": "Ověření", "Save": "Záchrana" },
+    "Passives": { "SelectPassiveFeatures": "Vybrat pasivní schopnosti", "SaveForAllTokens": "Uložit pro všechny figurky téhle bytosti", "SaveForAllTokensHint": "Stejný výběr dostanou i všechny další figurky." },
+    "Advantage": { "ADV": "VÝH", "DIS": "NEV", "AdvTooltip": "Levým tlačítkem výhoda na příští hod.<br>Pravým zůstane zapnutá.", "DisTooltip": "Levým tlačítkem nevýhoda na příští hod.<br>Pravým zůstane zapnutá." },
+    "Tooltips": { "ActiveEffect": "Účinek" },
+    "RestDialog": { "ShortRest": "Krátký odpočinek", "LongRest": "Dlouhý odpočinek" },
+    "CPR": {
+      "GenericActionsButton": { "Label": "AKCE", "Tooltip": "Otevřít obecné akce z CPR" }, "SelectActionsTitle": "Vybrat akce z CPR", "SelectActionsDescription": "Vyber nejvýš {max} akcí z CPR do rychlých políček.", "SelectActionsMenuName": "Vybrat akce z CPR", "SelectActionsMenuLabel": "Vybrat akce", "SelectActionsMenuHint": "Které akce z CPR budou v rychlých políčkách, nejvýš 6.",
+      "NoActionsAvailable": "Žádné akce z CPR tu nejsou. Modul Cauldron of Plentiful Resources asi není zapnutý.", "MaxSelectionsReached": "Víc akcí už vybrat nejde, nejvýš {max}", "SelectionCounter": "Vybráno: {current} z {max}"
+    },
+    "Notifications": {
+      "AutoPopulateSystemNotAvailable": "Naplňování teď nejde", "NoItemTypesAvailable": "Není z čeho vybírat", "AutoPopulateConfigurationSaved": "Uloženo", "ItemNotFound": "Tuhle věc už postava nemá", "ItemCannotBeUsed": "Tohle nejde použít", "MacroNotFound": "Makro se nenašlo",
+      "CPRGenericActionsNotFound": "Obecné akce z CPR se nenašly. Zkontroluj, že je modul zapnutý.", "CPRGenericActionsError": "Akci z CPR se nepovedlo použít", "CPRModuleNotActive": "Modul Cauldron of Plentiful Resources není zapnutý.", "CPRActionsSelectionSaved": "Výběr akcí je uložený", "CPRActionNotFound": "Akce z CPR se nenašla", "CPRActionError": "Akci z CPR se nepovedlo použít",
+      "ShortRestNotAvailable": "Tahle postava krátký odpočinek nemá", "LongRestNotAvailable": "Tahle postava dlouhý odpočinek nemá", "SlotOccupiedByTwoHandedWeapon": "Tohle místo zabírá obouruční zbraň", "FailedToRollInitiative": "Hod na iniciativu se nepovedl", "ActivityNotFound": "Tahle činnost už neexistuje", "ActivityCannotBeUsed": "Tuhle činnost nejde použít"
+    },
+    "AutoPopulateOptions": { "IncludeActivities": "Každou činnost zvlášť", "IncludeActivitiesHint": "Věci s víc činnostmi (třeba vrhací zbraň) dostanou políčko pro každou z nich." }
+  }
+}

@@ -18,6 +18,8 @@ jobs:
         run: cd rise-upira-pj && zip -r ../rise-upira-pj.zip module.json LICENSE README.md scripts styles
       - name: Zabalit Základnu družiny
         run: cd rise-upira-panstvi && zip -r ../rise-upira-panstvi.zip module.json LICENSE README.md scripts styles
+      - name: Zabalit lištu z BG3
+        run: cd rise-upira-lista && zip -r ../rise-upira-lista.zip module.json LICENSE README.md lang scripts styles
       - name: Zveřejnit jako vydání "latest"
         uses: softprops/action-gh-release@v2
         with:
@@ -29,3 +31,4 @@ jobs:
             module.json
             rise-upira-pj.zip
             rise-upira-panstvi.zip
+            rise-upira-lista.zip
