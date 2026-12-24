@@ -106,6 +106,9 @@
 .rise-dilky i { width: 13px; height: 9px; border: 1px solid #8a7a66; background: transparent; }
 .rise-dilky i.plny { background: var(--rudy); border-color: var(--rudy); }
 .rise-kroky { white-space: nowrap; text-align: right; }
+/* Foundry dělá z tlačítek blok, bez tohohle by − a + byly pod sebou. */
+.rise-kroky button, .rise-kroky button.rise-krok { display: inline-flex; vertical-align: middle; }
+.rise-kroky button + button { margin-left: 4px !important; }
 .rise-fronty { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 .rise-fronty div { display: flex; flex-direction: column; gap: 2px; }
 .rise-vic { margin: 8px 0; } .rise-vic > summary { cursor: pointer; font-weight: 700; color: var(--rudy); padding: 5px 0; }
