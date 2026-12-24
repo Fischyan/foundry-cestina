@@ -63,14 +63,16 @@ let dostaveni = null;
 let pokusu = 0;
 function dostavListu() {
   clearTimeout(dostaveni);
-  dostaveni = setTimeout(() => {
+  dostaveni = setTimeout(async () => {
     const lista = ui.BG3HUD_APP;
     const Portret = ui.BG3HOTBAR?.api?.getNamedHudPart("portrait");
     const portret = lista?.components?.portrait;
     if (!Portret || !portret || portret instanceof Portret || pokusu >= 3) return;
     if (!lista.components.controls || lista.element.classList.contains("bg3-hud-building")) return dostavListu();
     pokusu++;
-    lista.refresh({ forceFull: true });
+    await lista.refresh({ forceFull: true });
+    // Bez části pro D&D se předměty na lištu převést nedaly, takže první naplnění nemělo z čeho.
+    setTimeout(vyberMojiFigurku, 300);
   }, 400);
 }
 
@@ -141,6 +143,7 @@ Hooks.on("bg3HudRegistrationComplete", () => {
   if (Filtr) api.registerNamedHudParts({ filter: filtrSAkcemi(Filtr) });
   api.registerContainer("ruSpolecneAkce", SpolecneAkce, { region: "left", order: 5 });
   prelozVykreslovacPopisku(api);
+  upravVyberCile();
   dostavListu();
 });
 

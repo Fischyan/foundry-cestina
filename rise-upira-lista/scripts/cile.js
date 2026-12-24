@@ -20,8 +20,25 @@ function vzdalenostCesky(pole) {
   return `${(Math.round(pole * mrizka.distance * 10) / 10).toLocaleString("cs")} ${mrizka.units}`;
 }
 
+/**
+ * Oblast (mlha, ohnivá koule) jádro jen spočítá a na mapě ji nenechá, a k tomu za každou bytost v ní vypíše varování.
+ * Foundry a Midi QOL ji umístí samy, i s náhledem, otáčením a zaměřením.
+ */
+function oblastiNechFoundry(pravidla) {
+  if (!pravidla || pravidla.ruUpraveno) return;
+  pravidla.ruUpraveno = true;
+  const puvodni = pravidla.needsTargeting;
+  pravidla.needsTargeting = udaje => {
+    if (!puvodni(udaje)) return false;
+    if (udaje.activity) return !pravidla.getTargetRequirements(udaje).hasTemplate;
+    const cinnosti = [...(udaje.item?.system?.activities?.values?.() ?? [])];
+    return !pravidla.getTargetRequirements(udaje).hasTemplate && !cinnosti.some(c => c.target?.template?.type);
+  };
+}
+
 export function upravVyberCile() {
   const vyber = ui.BG3HOTBAR?.targetSelectorManager;
+  oblastiNechFoundry(vyber?.adapter?.targetingRules);
   if (!vyber?.ui || vyber.ruUpraveno) return;
   vyber.ruUpraveno = true;
 
@@ -41,7 +58,7 @@ export function upravVyberCile() {
   vyber.ui._createInstructionsDisplay = pozadavky => {
     napoveda(pozadavky);
     if ((pozadavky.maxTargets ?? 1) === 1 && vyber.ui._instructionsElement) {
-      vyber.ui._instructionsElement.textContent = pozadavky.hasTemplate ? "Klikni na místo. Escape výběr zruší." : "Klikni na cíl. Escape výběr zruší.";
+      vyber.ui._instructionsElement.textContent = "Klikni na cíl. Escape výběr zruší.";
     }
   };
 
