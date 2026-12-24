@@ -69,6 +69,22 @@ const Dila = {
     const l = (recept.costs ?? []).flatMap((g) => g.options ?? []).map((o) => !!(o.keepOnFail ?? recept.consumeOnFail));
     return !l.length ? "" : l.every(Boolean) ? "propadnou" : l.some(Boolean) ? "cast" : "vrati";
   },
+  /** Hod na krok díla. Čím se hází, už je vybrané tlačítkem, proto se Beaver's znovu neptá. */
+  async hodit(actor, klic, volba) {
+    const bsi = globalThis.beaversSystemInterface;
+    if (volba === undefined || !bsi) return bcApi().rollCheck(actor.uuid, klic);
+    const vlastni = Object.getOwnPropertyDescriptor(bsi, "uiDialogSelect");
+    const vrat = () => (vlastni ? Object.defineProperty(bsi, "uiDialogSelect", vlastni) : delete bsi.uiDialogSelect);
+    bsi.uiDialogSelect = async () => {
+      vrat();
+      return String(Number(volba) + 1);
+    };
+    try {
+      return await bcApi().rollCheck(actor.uuid, klic);
+    } finally {
+      vrat();
+    }
+  },
   /** Hráč, který je právě ve hře a může si za postavu hodit sám. */
   hrac: (actor) => game.users.find((u) => u.active && !u.isGM && actor.testUserPermission(u, "OWNER")),
   soucet(recept) {
@@ -277,7 +293,8 @@ ${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}`;
     const n = Dila.soucet(recept);
     if (!n) return "Bez hodu, jen čas a suroviny.";
     const f = Math.max(1, Number(recept.checks?.fails) || 1);
-    return `${n === 1 ? "Potřebuješ 1 úspěch." : `Potřebuješ ${pocet(n, "úspěch", "úspěchy", "úspěchů")}, každý hod je jeden krok.`} Po ${f === 1 ? "prvním nezdaru" : `${f} nezdarech`} dílo selže${{ propadnou: " a suroviny propadnou", cast: " a část surovin propadne", vrati: ", ale suroviny dostaneš zpátky" }[Dila.poNezdaru(recept)] ?? ""}.`;
+    const vic = (recept.checks?.steps ?? []).some((k) => k.options?.length > 1) ? " Když je na výběr víc hodů, vyber, co postavě jde líp." : "";
+    return `${n === 1 ? "Potřebuješ 1 úspěch." : `Potřebuješ ${pocet(n, "úspěch", "úspěchy", "úspěchů")}, každý hod je jeden krok.`} Po ${f === 1 ? "prvním nezdaru" : `${f} nezdarech`} dílo selže${{ propadnou: " a suroviny propadnou", cast: " a část surovin propadne", vrati: ", ale suroviny dostaneš zpátky" }[Dila.poNezdaru(recept)] ?? ""}.${vic}`;
   },
   async planDetail(S, a, pj, p, recept) {
     const n = Dila.chybi(a, recept);
@@ -307,7 +324,7 @@ ${da ? `<h3>Vznikne</h3><ul class="rup-vyr-suroviny">${da}</ul>` : ""}
     const data = { actor: actor.id, klic };
     return `<h2>${obrazek(R.img, "fa-scroll", "velky")}${esc(R.name)}</h2><p class="rup-hint">${esc(actor.name)}${bezi ? "" : c.status === "succeeded" ? ", hotovo" : ", nevyšlo"}</p>
 ${max ? `<dl class="rup-vyr-udaje"><div><dt>Úspěchy</dt><dd>${hits} z ${max}</dd></div><div class="${fails ? "bad" : ""}"><dt>Nezdary</dt><dd>${fails} z ${maxF}</dd></div></dl><h3>Postup</h3>${this.kroky(R, hits)}` : ""}
-${bezi ? `<div class="rup-vyr-akce">${tl("krok", data, krok ? "fa-dice-d20" : "fa-check", krok ? `${pj ? `${esc(actor.name)}: h` : "H"}odit další krok, ${esc(Dila.hody(krok))}` : "Dokončit dílo", "rup-primary")}${tl("vzdat", data, "fa-xmark", "Vzdát to")}</div><p class="rup-hint">${this.jakNaTo(R)}</p>` : `<div class="rup-vyr-akce">${tl("uklidit", data, "fa-broom", "Odstranit ze seznamu")}</div>`}
+${bezi ? `<div class="rup-vyr-akce">${krok ? (krok.options ?? []).map((o, i) => tl("krok", { ...data, volba: i }, "fa-dice-d20", `Hodit ${pj ? `za postavu ${esc(actor.name)}` : ""}: ${esc(Dila.hod(o))}`.replace(" :", ":"), "rup-primary")).join("") : tl("krok", data, "fa-check", "Dokončit dílo", "rup-primary")}${tl("vzdat", data, "fa-xmark", "Vzdát to")}</div><p class="rup-hint">${this.jakNaTo(R)}</p>` : `<div class="rup-vyr-akce">${tl("uklidit", data, "fa-broom", "Odstranit ze seznamu")}</div>`}
 ${bezi && R.instruction ? `<details class="rup-more" data-keep="vyr-${esc(klic)}"><summary>Co se vyrábí</summary><div class="rup-vyr-popis">${await popis(R.instruction)}</div></details>` : ""}`;
   },
 
@@ -399,7 +416,7 @@ ${bezi && R.instruction ? `<details class="rup-more" data-keep="vyr-${esc(klic)}
         // Dva hody najednou by si přepsaly postup, proto se PJ u přítomného hráče nejdřív zeptáme.
         if (hrac && !(await foundry.applications.api.DialogV2.confirm({ window: { title: "Hodit místo hráče?" }, content: `<p>${esc(hrac.name)} je ve hře a může si hodit v okně Výroba. Opravdu hodit místo něj? Nesmíte házet oba najednou.</p>`, yes: { label: "Ano, hodit" }, no: { label: "Ne, nechat na hráči", default: true }, rejectClose: false }))) break;
         t.disabled = true;
-        const v = await bcApi().rollCheck(kdo.uuid, d.klic);
+        const v = await Dila.hodit(kdo, d.klic, d.volba);
         if (v?.crafting && v.crafting.status !== "running") {
           S.dilo = `h/${d.actor}/${d.klic}`;
           S.actor = d.actor;
