@@ -55,6 +55,25 @@ function schovejStare() {
   document.body.classList.toggle("ru-lista-bg3", stoji && !!game.settings.get(JADRO, "uiEnabled"));
 }
 
+/**
+ * Při pomalém načtení jádro na část pro D&D nečeká déle než dvě vteřiny a postaví lištu bez ní,
+ * takže portrét nemá životy, obranu ani rychlost. Jakmile je část pro D&D hotová, lišta se postaví znovu.
+ */
+let dostaveni = null;
+let pokusu = 0;
+function dostavListu() {
+  clearTimeout(dostaveni);
+  dostaveni = setTimeout(() => {
+    const lista = ui.BG3HUD_APP;
+    const Portret = ui.BG3HOTBAR?.api?.getNamedHudPart("portrait");
+    const portret = lista?.components?.portrait;
+    if (!Portret || !portret || portret instanceof Portret || pokusu >= 3) return;
+    if (!lista.components.controls || lista.element.classList.contains("bg3-hud-building")) return dostavListu();
+    pokusu++;
+    lista.refresh({ forceFull: true });
+  }, 400);
+}
+
 async function vychoziNastaveni() {
   if (game.settings.get(ID, "verzeNastaveni") >= VERZE_NASTAVENI) return;
   const zapis = async (modul, klic, hodnota) => {
@@ -122,6 +141,7 @@ Hooks.on("bg3HudRegistrationComplete", () => {
   if (Filtr) api.registerNamedHudParts({ filter: filtrSAkcemi(Filtr) });
   api.registerContainer("ruSpolecneAkce", SpolecneAkce, { region: "left", order: 5 });
   prelozVykreslovacPopisku(api);
+  dostavListu();
 });
 
 Hooks.once("ready", async () => {
@@ -139,6 +159,7 @@ Hooks.once("ready", async () => {
     // Lišta se po načtení staví po částech, a teprve teď může být celá.
     schovejStare();
     umistiBrzy();
+    dostavListu();
   });
   addEventListener("resize", umistiBrzy);
   await nastaveniSveta();

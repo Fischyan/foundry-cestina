@@ -2,7 +2,7 @@
   "id": "rise-upira-lista",
   "title": "Říše upíra – lišta jako v Baldur's Gate 3",
   "description": "Doplněk k modulu BG3 Inspired HUD: celé česky, bez původní lišty, sám se naplní, hlídá akce a pohyb v boji a přidává společné akce. D&D 5e.",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "authors": [{ "name": "Yancho" }],
   "compatibility": { "minimum": "14", "verified": "14.371" },
   "esmodules": ["scripts/main.js"],
