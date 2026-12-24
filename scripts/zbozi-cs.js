@@ -24,6 +24,8 @@ const FYZICKE = new Set(["weapon", "equipment", "consumable", "tool", "loot", "c
 
 Hooks.on("preCreateItem", (item, data, options, userId) => {
   try {
+    // Odbornost, kterou chtějí plány rychlé výroby: musí se jmenovat stejně jako v plánu.
+    if (game.i18n.lang === "cs" && item.parent?.type === "character" && item.type === "feat" && item.name === "Crafter") return void item.updateSource({ name: "Řemeslník" });
     if (game.i18n.lang !== "cs" || item.parent?.type !== "character" || !FYZICKE.has(item.type)) return;
     const cs = ceskyNazev(item.name);
     if (cs && cs !== item.name) item.updateSource({ name: cs });

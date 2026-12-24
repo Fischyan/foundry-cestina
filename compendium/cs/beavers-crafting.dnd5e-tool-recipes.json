@@ -1,0 +1,307 @@
+{
+ "label": "Výroba s nářadím D&D",
+ "folders": {
+  "Fast Crafting": "Rychlá výroba",
+  "Requirements": "Podmínky",
+  "Tools": "Výroba s nářadím"
+ },
+ "mapping": {
+  "recipe": {
+   "path": "flags.beavers-crafting.recipe",
+   "converter": "cestina-plan"
+  }
+ },
+ "entries": {
+  "bcr24alchemist00": {
+   "name": "Alchymistické suroviny: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Alchymistické suroviny</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Alchymistické suroviny</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24anyofprepsp": {
+   "name": "Připravené kouzlo",
+   "description": "<p>Kterékoli kouzlo, které má postava připravené: triky, připravená kouzla a kouzla, která má vždy k dispozici.</p>"
+  },
+  "bcr24brewer00000": {
+   "name": "Pivovarnické suroviny: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Pivovarnické suroviny</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Pivovarnické suroviny</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24calligraphe": {
+   "name": "Kaligrafické potřeby: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Kaligrafické potřeby</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul><p>Svitek s kouzlem má vlastní plán <strong>Přepsat kouzlo na svitek</strong>.</p>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Kaligrafické potřeby</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul><p>Svitek s kouzlem má vlastní plán <strong>Přepsat kouzlo na svitek</strong>.</p>"
+   }
+  },
+  "bcr24carpenter00": {
+   "name": "Tesařské nástroje: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Tesařské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Tesařské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24cartographe": {
+   "name": "Kartografické pomůcky: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Kartografické pomůcky</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Kartografické pomůcky</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24cobbler0000": {
+   "name": "Ševcovské nářadí: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Ševcovské nářadí</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Ševcovské nářadí</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24cook0000000": {
+   "name": "Kuchařské nástroje: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Kuchařské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Kuchařské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24disg0000000": {
+   "name": "Souprava pro přestrojení: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Souprava pro přestrojení</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Souprava pro přestrojení</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24fastcarpent": {
+   "name": "Tesařské nástroje: rychlá výroba",
+   "description": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Tesařské nástroje</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Tesařské nástroje</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>"
+   }
+  },
+  "bcr24fastleather": {
+   "name": "Koželužnické pomůcky: rychlá výroba",
+   "description": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Koželužnické pomůcky</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Koželužnické pomůcky</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>"
+   }
+  },
+  "bcr24fastmason00": {
+   "name": "Zednické nářadí: rychlá výroba",
+   "description": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Zednické nářadí</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Zednické nářadí</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>"
+   }
+  },
+  "bcr24fastpotter0": {
+   "name": "Hrnčířské nástroje: rychlá výroba",
+   "description": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Hrnčířské nástroje</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Hrnčířské nástroje</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>"
+   }
+  },
+  "bcr24fastsmith00": {
+   "name": "Kovářské nástroje: rychlá výroba",
+   "description": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Kovářské nástroje</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Kovářské nástroje</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>"
+   }
+  },
+  "bcr24fasttinker0": {
+   "name": "Kutilské nářadí: rychlá výroba",
+   "description": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Kutilské nářadí</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Kutilské nářadí</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>"
+   }
+  },
+  "bcr24fastweaver0": {
+   "name": "Tkalcovské potřeby: rychlá výroba",
+   "description": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Tkalcovské potřeby</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Tkalcovské potřeby</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>"
+   }
+  },
+  "bcr24fastwoodcar": {
+   "name": "Řezbářské nástroje: rychlá výroba",
+   "description": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Řezbářské nástroje</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Rychlá výroba díky odbornosti Řemeslník. Potřebuješ: <strong>Řezbářské nástroje</strong>.</p>\n<ul>\n<li>Musíš mít odbornost Řemeslník a s tímto nářadím zdatnost.</li>\n<li>Po dlouhém odpočinku vyrobíš zdarma jednu věc z tohoto seznamu.</li>\n<li>Věc vydrží do konce tvého dalšího dlouhého odpočinku. Pak se rozpadne a zmizí.</li>\n</ul>"
+   }
+  },
+  "bcr24glassblower": {
+   "name": "Sklářské nástroje: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Sklářské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Sklářské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24herb0000000": {
+   "name": "Bylinkářská souprava: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Bylinkářská souprava</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Bylinkářská souprava</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24jeweler0000": {
+   "name": "Klenotnické nářadí: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Klenotnické nářadí</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Klenotnické nářadí</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24leatherwork": {
+   "name": "Koželužnické pomůcky: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Koželužnické pomůcky</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Koželužnické pomůcky</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24mason000000": {
+   "name": "Zednické nářadí: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Zednické nářadí</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Zednické nářadí</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24painter0000": {
+   "name": "Malířské potřeby: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Malířské potřeby</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Malířské potřeby</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24pois0000000": {
+   "name": "Travičská souprava: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Travičská souprava</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Travičská souprava</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24potter00000": {
+   "name": "Hrnčířské nástroje: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Hrnčířské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Hrnčířské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24scribescrol": {
+   "name": "Přepsat kouzlo na svitek",
+   "description": "<p>Přepsání <strong>kouzla na svitek</strong> podle pravidel D&amp;D 2024.</p>\n<ul>\n<li>Potřebuješ zdatnost v Mystice nebo s kaligrafickými potřebami.</li>\n<li>Vyber kouzlo, které máš připravené. Počítá se i trik a kouzlo, které máš vždy k dispozici. Připravené ho musíš mít každý den práce.</li>\n<li>Nespotřebuješ žádnou pozici kouzla.</li>\n<li>Musíš mít po ruce suroviny kouzla. Když kouzlo spotřebuje surovinu s cenou, zaplatíš ji zvlášť v řádku „Zlaté (suroviny kouzla)“. Ostatní suroviny plán nehlídá.</li>\n<li>Den práce má 8 hodin a dny nemusí jít hned po sobě.</li>\n<li>Cena a počet dnů podle stupně kouzla:</li>\n</ul>\n<table><tr><th>Stupeň</th><th>Dny</th><th>Cena</th></tr>\n<tr><td>Trik</td><td>1</td><td>15 zl</td></tr>\n<tr><td>1</td><td>1</td><td>25 zl</td></tr>\n<tr><td>2</td><td>3</td><td>100 zl</td></tr>\n<tr><td>3</td><td>5</td><td>150 zl</td></tr>\n<tr><td>4</td><td>10</td><td>1 000 zl</td></tr>\n<tr><td>5</td><td>25</td><td>1 500 zl</td></tr>\n<tr><td>6</td><td>40</td><td>10 000 zl</td></tr>\n<tr><td>7</td><td>50</td><td>12 500 zl</td></tr>\n<tr><td>8</td><td>60</td><td>15 000 zl</td></tr>\n<tr><td>9</td><td>120</td><td>50 000 zl</td></tr>\n</table>\n<p>Svitek použije SO tvých kouzel a tvůj bonus k útoku kouzlem.</p>",
+   "recipe": {
+    "instruction": "<p>Přepsání <strong>kouzla na svitek</strong> podle pravidel D&amp;D 2024.</p>\n<ul>\n<li>Potřebuješ zdatnost v Mystice nebo s kaligrafickými potřebami.</li>\n<li>Vyber kouzlo, které máš připravené. Počítá se i trik a kouzlo, které máš vždy k dispozici. Připravené ho musíš mít každý den práce.</li>\n<li>Nespotřebuješ žádnou pozici kouzla.</li>\n<li>Musíš mít po ruce suroviny kouzla. Když kouzlo spotřebuje surovinu s cenou, zaplatíš ji zvlášť v řádku „Zlaté (suroviny kouzla)“. Ostatní suroviny plán nehlídá.</li>\n<li>Den práce má 8 hodin a dny nemusí jít hned po sobě.</li>\n<li>Cena a počet dnů podle stupně kouzla:</li>\n</ul>\n<table><tr><th>Stupeň</th><th>Dny</th><th>Cena</th></tr>\n<tr><td>Trik</td><td>1</td><td>15 zl</td></tr>\n<tr><td>1</td><td>1</td><td>25 zl</td></tr>\n<tr><td>2</td><td>3</td><td>100 zl</td></tr>\n<tr><td>3</td><td>5</td><td>150 zl</td></tr>\n<tr><td>4</td><td>10</td><td>1 000 zl</td></tr>\n<tr><td>5</td><td>25</td><td>1 500 zl</td></tr>\n<tr><td>6</td><td>40</td><td>10 000 zl</td></tr>\n<tr><td>7</td><td>50</td><td>12 500 zl</td></tr>\n<tr><td>8</td><td>60</td><td>15 000 zl</td></tr>\n<tr><td>9</td><td>120</td><td>50 000 zl</td></tr>\n</table>\n<p>Svitek použije SO tvých kouzel a tvůj bonus k útoku kouzlem.</p>"
+   }
+  },
+  "bcr24profalchemi": {
+   "name": "Zdatnost: Alchymistické suroviny",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Alchymistické suroviny.</p>"
+  },
+  "bcr24profbrewer0": {
+   "name": "Zdatnost: Pivovarnické suroviny",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Pivovarnické suroviny.</p>"
+  },
+  "bcr24profcalligr": {
+   "name": "Zdatnost: Kaligrafické potřeby",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Kaligrafické potřeby.</p>"
+  },
+  "bcr24profcarpent": {
+   "name": "Zdatnost: Tesařské nástroje",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Tesařské nástroje.</p>"
+  },
+  "bcr24profcartogr": {
+   "name": "Zdatnost: Kartografické pomůcky",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Kartografické pomůcky.</p>"
+  },
+  "bcr24profcobbler": {
+   "name": "Zdatnost: Ševcovské nářadí",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Ševcovské nářadí.</p>"
+  },
+  "bcr24profcook000": {
+   "name": "Zdatnost: Kuchařské nástroje",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Kuchařské nástroje.</p>"
+  },
+  "bcr24profdisg000": {
+   "name": "Zdatnost: Souprava pro přestrojení",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Souprava pro přestrojení.</p>"
+  },
+  "bcr24profglassbl": {
+   "name": "Zdatnost: Sklářské nástroje",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Sklářské nástroje.</p>"
+  },
+  "bcr24profherb000": {
+   "name": "Zdatnost: Bylinkářská souprava",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Bylinkářská souprava.</p>"
+  },
+  "bcr24profjeweler": {
+   "name": "Zdatnost: Klenotnické nářadí",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Klenotnické nářadí.</p>"
+  },
+  "bcr24profleather": {
+   "name": "Zdatnost: Koželužnické pomůcky",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Koželužnické pomůcky.</p>"
+  },
+  "bcr24profmason00": {
+   "name": "Zdatnost: Zednické nářadí",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Zednické nářadí.</p>"
+  },
+  "bcr24profpainter": {
+   "name": "Zdatnost: Malířské potřeby",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Malířské potřeby.</p>"
+  },
+  "bcr24profpois000": {
+   "name": "Zdatnost: Travičská souprava",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Travičská souprava.</p>"
+  },
+  "bcr24profpotter0": {
+   "name": "Zdatnost: Hrnčířské nástroje",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Hrnčířské nástroje.</p>"
+  },
+  "bcr24profsmith00": {
+   "name": "Zdatnost: Kovářské nástroje",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Kovářské nástroje.</p>"
+  },
+  "bcr24proftinker0": {
+   "name": "Zdatnost: Kutilské nářadí",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Kutilské nářadí.</p>"
+  },
+  "bcr24profweaver0": {
+   "name": "Zdatnost: Tkalcovské potřeby",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Tkalcovské potřeby.</p>"
+  },
+  "bcr24profwoodcar": {
+   "name": "Zdatnost: Řezbářské nástroje",
+   "description": "<p>Podmínka: postava má zdatnost s tímto nářadím: Řezbářské nástroje.</p>"
+  },
+  "bcr24scribeprof0": {
+   "name": "Zdatnost: Mystika nebo Kaligrafické potřeby",
+   "description": "<p>Podmínka: postava má zdatnost v Mystice nebo s kaligrafickými potřebami.</p>"
+  },
+  "bcr24smith000000": {
+   "name": "Kovářské nástroje: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Kovářské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Kovářské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24tinker00000": {
+   "name": "Kutilské nářadí: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Kutilské nářadí</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Kutilské nářadí</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24weaver00000": {
+   "name": "Tkalcovské potřeby: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Tkalcovské potřeby</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Tkalcovské potřeby</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  },
+  "bcr24woodcarver0": {
+   "name": "Řezbářské nástroje: výroba",
+   "description": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Řezbářské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>",
+   "recipe": {
+    "instruction": "<p>Výroba podle pravidel D&amp;D 2024. Potřebuješ: <strong>Řezbářské nástroje</strong>.</p>\n<ul>\n<li>S tímto nářadím musíš mít zdatnost.</li>\n<li>Vyber, co chceš vyrobit. Suroviny stojí polovinu ceny věci.</li>\n<li>Když to PJ v nastavení povolí, stojí suroviny s odborností Řemeslník jen 40 % ceny.</li>\n<li>Za každých 10 zl z ceny věci pracuješ jeden den (8 hodin), nejméně však jeden den. Když vás se zdatností pracuje víc, dny si rozdělíte.</li>\n</ul>"
+   }
+  }
+ }
+}

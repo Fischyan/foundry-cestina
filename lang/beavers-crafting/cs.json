@@ -158,7 +158,8 @@
       "target": {
         "label": "Hledá",
         "items": "předměty toho, kdo pracuje",
-        "actors": "postavy vedle toho, kdo pracuje"
+        "actors": "postavy vedle toho, kdo pracuje",
+        "actorsHint": "Kód dostane actor, token a crafter; jen v podmínkách. Číslo řádku v plánu je vzdálenost v polích mapy."
       },
       "sheetLabel": "Cokoli z (Plány a díla)",
       "dropItem": "přetáhni předmět",
@@ -265,6 +266,11 @@
         "label": "Pravé tlačítko na figurku",
         "hint": "pravým tlačítkem na figurku vedle tebe, když není v cestě zeď",
         "noActor": "V části Potřeba musí být postava, jinak se žádná figurka nehodí."
+      },
+      "atOnce": {
+        "label": "Hned",
+        "short": "hned",
+        "hint": "Začne bez okna výroby. Když je ještě potřeba něco vybrat nebo něco chybí, okno se otevře jako obvykle."
       }
     },
     "timeToCraft": {
@@ -309,12 +315,54 @@
         "label": "Nastavit",
         "hint": "Spustí makro, když se při výrobě něco stane, třeba když se nepovede hod."
       },
-      "title": "Skripty při výrobě"
+      "title": "Skripty při výrobě",
+      "info": "Háček výroby spustí makro, když se při výrobě něco stane: začne, hází se ověření, skončí, někdo se naučí plán nebo ho zapomene. Háčky můžeš zapínat, vypínat, upravovat a přidávat vlastní. Co háček dělá, zjistíš, když na něj najedeš myší.",
+      "name": "Název",
+      "hook": "Háček",
+      "active": "Zapnuto",
+      "description": "Popis",
+      "macro": "Makro",
+      "nameHint": "Označuje háček, musí být jedinečný.",
+      "add": "Přidat háček výroby",
+      "editTitle": "Háček výroby: {name}",
+      "edit": "Upravit",
+      "toggle": "Zapnout nebo vypnout",
+      "delete": "Smazat",
+      "deleteConfirm": "Smazat háček výroby „{name}“?",
+      "reset": "Vrátit původní verzi",
+      "builtin": "Je součástí Beaver's Crafting a aktualizuje se s ním. Dá se vypnout, ne smazat.",
+      "builtinBy": "Je součástí modulu {module} a aktualizuje se s ním. Dá se vypnout, ne smazat.",
+      "empty": "Zatím žádné háčky výroby.",
+      "save": "Uložit",
+      "nameRequired": "Háček výroby potřebuje název.",
+      "nameTaken": "Háček výroby „{name}“ už existuje.",
+      "failed": "Háček výroby „{name}“ selhal: {error}",
+      "hooks": {
+        "start": "výroba začíná",
+        "checkResult": "hodilo se ověření",
+        "chosen": "vybrala se surovina (5.0)",
+        "check": "ověření se započítává (5.0)",
+        "finish": "výroba končí (5.0)",
+        "processed": "výroba je hotová",
+        "preLearn": "postava se chystá naučit plán",
+        "forget": "postava plán zapomněla"
+      }
     },
     "legacyReport": {
       "menuName": "Skripty ve starém formátu",
       "menuLabel": "Ukázat",
-      "menuHint": "Seznam plánů se skriptem ve starém formátu. Pro hru není potřeba."
+      "menuHint": "Seznam plánů se skriptem ve starém formátu. Pro hru není potřeba.",
+      "title": "Kód pro starou verzi 4.x",
+      "intro": "Tento kód funguje v režimu kompatibility do verze Beaver's Crafting 6.0. Do té doby ho převeď na ctx (viz macros.md).",
+      "none": "Žádný plán ani háček výroby starou verzi 4.x nepoužívá.",
+      "name": "Název",
+      "where": "Kde",
+      "uses": "Používá",
+      "loading": "Načítám plány ze světa, z postav a z kompendií…",
+      "world": "Plány ve světě",
+      "actors": "Plány na postavách",
+      "readAt": "Nalezeno {count}, načteno v {time}",
+      "reread": "Načíst znovu"
     },
     "settings": {
       "moduleButton": {
@@ -395,6 +443,23 @@
           "remove": "Smazat věci",
           "move": "Přesunout věci"
         }
+      },
+      "createItemTitle": {
+        "name": "Titulek okna pro vytvoření předmětu",
+        "hint": "Podle titulku modul pozná okno pro vytvoření předmětu a přidá do něj podtypy Plán a Cokoli z."
+      },
+      "captureCreateItemTitle": {
+        "name": "Zachytit okno pro vytvoření předmětu",
+        "hint": "Do hlavičky každého okna přidá terč, kterým okno pro vytvoření předmětu označíš.",
+        "hint2": "Po kliknutí se okno při příštím otevření použije jako okno pro vytvoření předmětu."
+      },
+      "itemDirectoryButton": {
+        "name": "Přidat tlačítko pro předmět Beaver's",
+        "hint": "Do seznamu předmětů přidá tlačítko, kterým se dají předměty pro výrobu vytvářet přímo."
+      },
+      "addHeaderLink": {
+        "name": "Odkaz na kartě postavy",
+        "hint": "Do hlavičky karty postavy přidá odkaz na plány. Je volitelný, protože hlavičku už zaplňuje hodně jiných modulů."
       }
     },
     "container": {
@@ -414,7 +479,49 @@
         "content": "V „{name}“ jsou věci. Co s nimi?",
         "remove": "Smazat věci",
         "move": "Přesunout věci"
-      }
+      },
+      "contents": "Obsah",
+      "drop": "Přetáhni sem předmět, který chceš vložit",
+      "notItself": "Nádobu nejde vložit do sebe samé.",
+      "notFromActor": "Věc postavy nejde vložit do nádoby ve světě."
+    },
+    "outdated": {
+      "title": "Beaver's Crafting: staré kopie plánů",
+      "intro": "Našly se staré kopie plánů. Už nejsou potřeba, výroba funguje přímo z kompendia.",
+      "actors": "Staré kopie jsou i na postavách ({count}). Fungují dál.",
+      "actorsOne": "Jedna stará kopie je i na postavě. Funguje dál.",
+      "delete": "Smazat je",
+      "deleteOne": "Smazat ji",
+      "keep": "Nechat je",
+      "keepOne": "Nechat ji",
+      "deleted": "Smazané staré kopie plánů: {count}.",
+      "deletedOne": "Jedna stará kopie plánu je smazaná."
+    },
+    "script": {
+      "hint": "Pro plány. V části „Podmínky“ vrací check() hodnotu true, když je podmínka splněná, jinak false nebo text s důvodem. V části „Cena“ pay() zaplatí, check() (nepovinné) řekne, jestli se dá zaplatit, a refund() (nepovinné) cenu vrátí, když se výroba nepovede. Každá funkce dostane množství z plánu. K dispozici je actor a recipe.",
+      "noCheck": "Skript nemá check() ani pay() a v plánu se nedá použít.",
+      "dropActor": "přetáhni sem postavu na vyzkoušení",
+      "example": "příklad",
+      "test": "vyzkoušet na postavě",
+      "notResult": "Skript nemůže být výsledek, jen podmínka nebo cena.",
+      "noCheckDrop": "Skript nemá check(), nemůže být podmínka.",
+      "noPayDrop": "Skript nemá pay(), nemůže být cena.",
+      "missing": "skript {name} se nenašel",
+      "sheetLabel": "Skript Beaver's Crafting"
+    },
+    "module-config": {
+      "title": "Nastavení modulu",
+      "info": "Modul potřebuje poznat okno, které vytváří nové předměty. Používá k tomu jeho titulek. Ve výchozím jazyce bývá „Create New Item“ a není potřeba nic nastavovat."
+    },
+    "create-item-dialog": {
+      "title": "Vytvořit předmět Beaver's",
+      "name": "Jméno předmětu",
+      "type": "Typ předmětu",
+      "create": "Vytvořit",
+      "recipe": "📜 Plán",
+      "anyOf": "❔ Cokoli z",
+      "script": "⚙️ Skript",
+      "container": "📦 Nádoba"
     }
   }
 }
