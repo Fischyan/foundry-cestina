@@ -185,8 +185,23 @@ async function zacatekTahu(boj) {
 
 export function registrujBoj() {
   nacti();
-  Hooks.on("dnd5e.postUseActivity", aktivita => {
+  // Midi použití bez označeného cíle zruší až dodatečně: vrátí pozici kouzla a smaže kartu ze zpráv.
+  const vratitelne = new Map();
+  Hooks.on("deleteChatMessage", zprava => {
+    const pred = vratitelne.get(zprava.id);
+    vratitelne.delete(zprava.id);
+    if (!pred || !pamet[pred.klic] || Date.now() - pred.kdy > 10_000) return;
+    pamet[pred.klic] = pred.stav;
+    uloz();
+    prekresli();
+  });
+  Hooks.on("dnd5e.postUseActivity", (aktivita, _volby, vysledek) => {
     const predmet = aktivita.item;
+    if (vBoji(aktivita.actor) && vysledek?.message?.id) {
+      vratitelne.set(vysledek.message.id, {
+        klic: `${game.combat.id}|${aktivita.actor.uuid}`, stav: { ...stavPostavy(aktivita.actor) }, kdy: Date.now()
+      });
+    }
     pouzito(aktivita.actor, aktivita.activation?.type, {
       utok: aktivita.type === "attack" && predmet?.type === "weapon",
       zbran: predmet

@@ -74,6 +74,9 @@ async function vychoziNastaveni() {
   await zapis(JADRO, "showFilters", true);
   await zapis(JADRO, "lockSettings", { deselect: true, opacity: false, dragDrop: false });
   await zapis(JADRO, "masterLockEnabled", !game.user.isGM);
+  // Klik na útok nebo kouzlo a pak klik na cíl. Bez cíle by Midi použití zrušilo.
+  await zapis(JADRO, "enableTargetSelector", true);
+  await zapis(JADRO, "skipSelectorWithValidTarget", true);
   await zapis(DND, "showItemNames", false);
   await zapis(DND, "showItemUses", true);
   await zapis(DND, "showHPControls", false);

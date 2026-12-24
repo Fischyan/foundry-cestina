@@ -17,8 +17,10 @@ function kouzloJdeSeslat(kouzlo) {
 
 /** Rozdělí věci postavy do tří částí lišty a do sad zbraní. */
 export function roztridit(predmety) {
+  const kouzelna = p => Number(!!p.system.properties?.has?.("mgc"));
   const zbrane = predmety.filter(p => p.type === "weapon")
-    .sort((a, b) => Number(!!b.system.equipped) - Number(!!a.system.equipped) || podleJmena(a, b));
+    .sort((a, b) => Number(!!b.system.equipped) - Number(!!a.system.equipped)
+      || kouzelna(b) - kouzelna(a) || druh(b).startsWith("martial") - druh(a).startsWith("martial") || podleJmena(a, b));
   const schopnosti = predmety.filter(p => p.type === "feat" && aktivity(p)).sort(podleJmena);
   const kouzla = predmety.filter(p => p.type === "spell" && kouzloJdeSeslat(p))
     .sort((a, b) => a.system.level - b.system.level || podleJmena(a, b));
