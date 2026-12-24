@@ -51,6 +51,20 @@ export const DEFAULT_RECIPES = [
     result: { pack: "world.zbozi-rise-upira", name: "Jasanový kůl", czName: "Jasanový kůl", qty: 1 },
     note: "Bez řezbářských nástrojů jde i nožem, ale s nevýhodou."
   },
+  {
+    id: "lecitelska-souprava", cat: "Běžné", name: "Léčitelská souprava",
+    check: { tool: "herb" }, dc: 10, days: 1, time: "1 den",
+    parts: [{ name: "Byliny (svazek)", qty: 1 }],
+    result: { pack: "dnd5e.equipment24", name: "Healer's Kit", czName: "Léčitelská souprava", qty: 1 },
+    note: "Obvazy, masti a dlahy na deset použití."
+  },
+  {
+    id: "utopencova-svice", cat: "Běžné", name: "Utopencova svíce",
+    check: { skill: "rel" }, dc: 13, days: 1, time: "1 den (modlitba u vody)",
+    parts: [{ name: "Svíce desátku", qty: 1 }, { name: "Kadidlo (svazek)", qty: 1 }, { name: "Stříbrný prach (dávka)", qty: 1 }],
+    result: { pack: "world.zbozi-rise-upira", name: "Utopencova svíce", czName: "Utopencova svíce", qty: 1 },
+    note: "Hoří i pod vodou."
+  },
 
   // --- Delerium ---
   {
@@ -109,6 +123,13 @@ export const DEFAULT_RECIPES = [
     parts: [{ name: "Jedová žláza krysána", qty: 1 }, { name: "Byliny (svazek)", qty: 1 }],
     result: { pack: "world.zbozi-rise-upira", name: "Krysaní jed", czName: "Krysaní jed", qty: 2 },
     note: "Potřená zbraň dává 1 minutu +1k4 jedového zranění."
+  },
+  {
+    id: "zakladni-jed", cat: "Z nestvůr", name: "Základní jed",
+    check: { tool: "pois" }, dc: 14, days: 2, time: "2 dny",
+    parts: [{ name: "Jedová žláza krysána", qty: 2 }, { name: "Byliny (svazek)", qty: 4 }, { name: "Alchymistická sůl (dávka)", qty: 2 }],
+    result: { pack: "dnd5e.equipment24", name: "Poison, Basic", czName: "Základní jed", qty: 1 },
+    note: "Potřená zbraň pálí. Kdo ho u tebe najde, bude se ptát."
   },
   {
     id: "popelovy-olej", cat: "Z nestvůr", name: "Popelový olej",
