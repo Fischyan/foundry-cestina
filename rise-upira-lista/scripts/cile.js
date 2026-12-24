@@ -37,6 +37,14 @@ export function upravVyberCile() {
       : html.replace(/(<span class="target-distance">)[^<]*/, (_, zacatek) => zacatek + vzdalenostCesky(info.distance));
   };
 
+  const napoveda = vyber.ui._createInstructionsDisplay.bind(vyber.ui);
+  vyber.ui._createInstructionsDisplay = pozadavky => {
+    napoveda(pozadavky);
+    if ((pozadavky.maxTargets ?? 1) === 1 && vyber.ui._instructionsElement) {
+      vyber.ui._instructionsElement.textContent = pozadavky.hasTemplate ? "Klikni na místo. Escape výběr zruší." : "Klikni na cíl. Escape výběr zruší.";
+    }
+  };
+
   // Cíl z minulého útoku by jinak zabral místo novému.
   const zapni = vyber._activate.bind(vyber);
   vyber._activate = () => { zrusCile(); return zapni(); };

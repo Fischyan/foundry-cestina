@@ -66,7 +66,7 @@
     "Filters": { "LeftClick": "Levé tlačítko: zvýraznit, co k tomu patří", "RightClick": "Pravé tlačítko: označit jako použité" },
     "Tooltips": { "InfoButton": "Vlastnosti, dovednosti a záchrany<br><small>Pravým tlačítkem hodíš na iniciativu</small>", "SwitchWeaponSet": "Přepnout na sadu zbraní {number}" },
     "TargetSelector": {
-      "Instructions": "Vyber cíle ({min} až {max}). {confirm} potvrdí, {cancel} zruší.", "AdjustTargets": "Počet cílů změníš {plus}/{minus}", "Activated": "Vyber cíl. {confirm} potvrdí, {cancel} zruší.",
+      "Instructions": "Vyber cíle ({min} až {max}). {confirm} potvrdí, {cancel} zruší.", "AdjustTargets": "Počet cílů změníš {plus}/{minus}", "Activated": "Klikni na cíl. {cancel} výběr zruší.",
       "Confirm": "Potvrdit", "Cancel": "Zrušit", "SelectedTargets": "Vybrané cíle", "NoTargetsSelected": "Zatím žádný cíl", "RemoveTarget": "Odebrat cíl", "Unlimited": "bez omezení",
       "InvalidTarget": "Tohle nejde zaměřit", "NoActor": "Tahle figurka nemá postavu", "TokenNotVisible": "Cíl není vidět", "SelfOnly": "Jde použít jen na sebe", "CannotTargetSelf": "Nejde použít na sebe",
       "MustBeEnemy": "Cílem musí být nepřítel", "MustBeAlly": "Cílem musí být spojenec", "MustBeCreature": "Cílem musí být bytost", "OutOfRange": "Cíl je mimo dosah", "Flanked": "V kleštích",
