@@ -1,6 +1,7 @@
 import { prelozNastaveni, sledujTexty, prelozVykreslovacPopisku, prelozOkno } from "./cesky.js";
 import { registrujBoj, filtrSAkcemi } from "./boj.js";
 import { SpolecneAkce } from "./akce.js";
+import { upravVyberCile } from "./cile.js";
 import { umisti, umistiBrzy } from "./umisteni.js";
 import { naplnit, naplnitKdyzPrazdna } from "./naplneni.js";
 
@@ -76,7 +77,6 @@ async function vychoziNastaveni() {
   await zapis(JADRO, "masterLockEnabled", !game.user.isGM);
   // Klik na útok nebo kouzlo a pak klik na cíl. Bez cíle by Midi použití zrušilo.
   await zapis(JADRO, "enableTargetSelector", true);
-  await zapis(JADRO, "skipSelectorWithValidTarget", true);
   await zapis(DND, "showItemNames", false);
   await zapis(DND, "showItemUses", true);
   await zapis(DND, "showHPControls", false);
@@ -131,10 +131,15 @@ Hooks.once("ready", async () => {
   }
   registrujBoj();
   sledujTexty(() => {
+    upravVyberCile();
     schovejStare();
     umistiBrzy();
     setTimeout(vyberMojiFigurku, 300);
-  }, umistiBrzy);
+  }, () => {
+    // Lišta se po načtení staví po částech, a teprve teď může být celá.
+    schovejStare();
+    umistiBrzy();
+  });
   addEventListener("resize", umistiBrzy);
   await nastaveniSveta();
 });
