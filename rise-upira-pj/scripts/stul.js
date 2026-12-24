@@ -356,11 +356,15 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}`;
     const spare = rest.filter((p) => SPARE.test(p.name));
     const other = rest.filter((p) => !SPARE.test(p.name));
     const group = (title, items) => (items.length ? `<h4>${title}</h4>${items.join("")}` : "");
+    // Frakce: co položit na stůl na začátku večera. Obsah má záložka Frakce, odsud je jen zkratka.
+    const fr = panel.pocetFrakci();
+    const frText = fr && (fr.ceka ? `Frakce: čeká na tebe ${fr.ceka}` : fr.stul ? `Frakce: na stole ${fr.stul}` : "Frakce: vybrat na stůl");
     const toc = [
       group("Večer", [
         sheet ? item(sheet.id, "fa-file-lines", "Přehled večera") : "",
         recap ? item(recap.id, "fa-book-open", "Minule") : "",
-        secrets.length ? item("tajemstvi", "fa-key", `Tajemství ${secrets.filter((x) => x.done).length}/${secrets.length}`) : ""
+        secrets.length ? item("tajemstvi", "fa-key", `Tajemství ${secrets.filter((x) => x.done).length}/${secrets.length}`) : "",
+        fr ? `<button type="button" class="rup-step" data-action="rupTab" data-tab="frakce" data-page="stul"><i class="fa-solid fa-flag"></i> <span>${frText}</span></button>` : ""
       ]),
       group("Scény", scenes.map((x, i) => (i === now ? item(x.page.id, "fa-location-dot", `${x.no}. ${esc(short(x))}`, "now") : g.hrane[x.page.id] ? item(x.page.id, "fa-check", `${x.no}. ${esc(short(x))}`, "done") : item(x.page.id, "fa-circle", `${x.no}. ${esc(short(x))}`, "todo")))),
       group("Navíc, když zbude čas", spare.map((p) => item(p.id, "fa-plus", esc(p.name)))),

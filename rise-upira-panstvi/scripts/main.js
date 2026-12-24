@@ -208,7 +208,7 @@ const Base = {
     const pack = game.packs.get(out.pack);
     if (pack) {
       const idx = await pack.getIndex();
-      const e = idx.find((x) => x.name === out.name) ?? idx.find((x) => x.name === out.czName);
+      const e = idx.find((x) => [x.name, x.originalName, x.flags?.babele?.originalName].includes(out.name)) ?? idx.find((x) => x.name === out.czName);
       if (e) {
         const doc = await pack.getDocument(e._id);
         data = doc.toObject();
@@ -603,14 +603,21 @@ class ZakladnaApp extends ApplicationV2 {
     }
   };
 
+  /** PJ má všechno v PJ panelu, hráči (a PJ bez panelu) v tomhle okně. */
   static open(page) {
+    const panel = panelPJ();
+    if (panel) return panel.openTab("frakce", Vlozene.strana(page));
+    return this.okno({ ...(page ? { page } : {}) });
+  }
+  static okno(stav = {}) {
     this.instance ??= new ZakladnaApp();
-    if (page) this.instance.page = page;
+    Object.assign(this.instance, stav);
     this.instance.render({ force: true });
     return this.instance;
   }
   static obnov() {
     if (this.instance?.rendered) this.instance.render();
+    Vlozene.obnov();
   }
 
   get pj() {
@@ -823,10 +830,21 @@ ${this.pj ? `<div class="rup-buttons"><button type="button" data-action="adjust"
     this.render();
   }
   static #onOci() {
+    // Z PJ panelu se pohled hráčů otevře ve vlastním okně a tlačítkem Zpět zase zmizí.
+    if (this instanceof Vlozene) return ZakladnaApp.okno({ page: "stul", ocimaHracu: true, ukazka: false });
+    if (this.ocimaHracu && panelPJ()) {
+      this.ocimaHracu = false;
+      return this.close();
+    }
     this.ocimaHracu = !this.ocimaHracu;
     this.render();
   }
   static #onUkazka() {
+    if (this instanceof Vlozene) return ZakladnaApp.okno({ page: "panstvi", sub: "osady", ocimaHracu: false, ukazka: true });
+    if (this.ukazka && panelPJ()) {
+      this.ukazka = false;
+      return this.close();
+    }
     this.ukazka = !this.ukazka;
     this.page = this.ukazka ? "panstvi" : "pj";
     this.sub = this.ukazka ? "osady" : "prehled";
@@ -932,6 +950,91 @@ ${this.pj ? `<div class="rup-buttons"><button type="button" data-action="adjust"
   }
 }
 
+/** PJ panel od 1.9 má Stůl a frakce v sobě, PJ pak nepotřebuje druhou věž na liště. */
+const pjPanelUmi = () => {
+  const m = game.modules.get("rise-upira-pj");
+  return !!m?.active && foundry.utils.isNewerVersion(m.version, "1.8.99");
+};
+/** PJ panel, pokud je zapnutý a umí záložku Frakce. */
+const panelPJ = () => {
+  const api = game.user.isGM ? game.modules.get("rise-upira-pj")?.api : null;
+  return api?.openTab ? api : null;
+};
+
+/** Totéž okno jako záložka v PJ panelu. Samo se nevykresluje: panel si vezme html() a předá mu kořen. */
+class Vlozene extends ZakladnaApp {
+  static vlozene;
+  koren = null;
+  prekresli = () => {};
+
+  static strana(page) {
+    return { pj: "stul", undefined: null }[page] ?? page ?? null;
+  }
+  /** prekresli = jak se má překreslit panel, ve kterém záložka je. */
+  static vPanelu(prekresli) {
+    const v = (this.vlozene ??= new Vlozene());
+    if (prekresli) v.prekresli = prekresli;
+    return v;
+  }
+  static obnov() {
+    const v = this.vlozene;
+    if (!v?.koren?.isConnected) return;
+    // Rozepsaný text se nesmí ztratit jen proto, že se ve světě něco pohnulo.
+    const pise = v.koren.ownerDocument.activeElement;
+    if (pise?.matches?.('input[type="text"], textarea') && v.koren.contains(pise)) return;
+    v.prekresli();
+  }
+
+  get element() {
+    return this.koren;
+  }
+  get pj() {
+    return true;
+  }
+  async render() {
+    await this.prekresli();
+    return this;
+  }
+  /** Kolik věcí čeká na PJ, kolik leží na stole. */
+  pocty() {
+    const D = Frakce.pohled(true);
+    return { ceka: Okno.ceka(D), stul: D.karty.filter((k) => k.stav === "stul").length };
+  }
+  /** svet = obsah, který panel dá na začátek stránky Svět (hlavní události). */
+  async html({ svet = "" } = {}) {
+    const st = Base.state();
+    const D = Frakce.pohled(true);
+    const strany = [["stul", "Stůl", Okno.ceka(D)], ["frakce", "Frakce a cechy", 0], ["svet", "Svět", 0], ...(st.base ? [["panstvi", "Panství", 0]] : []), ["kronika", "Kronika", 0]];
+    this.page = Vlozene.strana(this.page);
+    if (!strany.some(([id]) => id === this.page)) this.page = "stul";
+    const nav = strany
+      .map(([id, t, n]) => `<button type="button" class="rise-zalozka ${this.page === id ? "vybrana" : ""}" data-action="rupPage" data-page="${id}" ${this.page === id ? 'aria-current="page"' : ""}>${t}${n ? ` <b>${n}</b>` : ""}</button>`)
+      .join("");
+    let body = "";
+    if (this.page === "stul") body = Okno.zalezitosti(D, this.ui);
+    else if (this.page === "frakce") body = Okno.frakce(D, true, this.ui);
+    else if (this.page === "svet") body = svet + Okno.svet(D, this.ui, true) + this._pjPanstvi(st);
+    else if (this.page === "kronika") body = Okno.kronika(D, true, [...(st.log ?? []).filter((l) => !l.gm), ...GMNotes.list()]);
+    else body = await this._panstvi(st);
+    return `<div class="rise-vlozene" data-page="${this.page}/${this.sub}"><nav class="rise-podnav">${nav}<button type="button" class="rise-ocima" data-action="rupOci"><i class="fa-solid fa-eye"></i> Jak to vidí hráči</button></nav>${body}</div>`;
+  }
+  /** Volá panel po každém vykreslení. Akce, které neznáme, necháme panelu. */
+  pripoj(koren) {
+    if (!koren || koren === this.koren) return;
+    this.koren = koren;
+    koren.addEventListener("click", (ev) => {
+      const el = ev.target.closest("[data-action]");
+      const akce = el && koren.contains(el) ? ZakladnaApp.DEFAULT_OPTIONS.actions[el.dataset.action] : null;
+      if (!akce) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      akce.call(this, ev, el);
+    });
+    this._changeBound = null;
+    this._onRender({}, {});
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Registrace                                                           */
 /* ------------------------------------------------------------------ */
@@ -987,7 +1090,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
     icon: "fa-solid fa-chess-rook",
     order: Object.keys(tokens.tools).length + 1,
     button: true,
-    visible: true,
+    visible: !(game.user.isGM && pjPanelUmi()),
     onChange: () => ZakladnaApp.open()
   };
 });
@@ -1055,7 +1158,7 @@ Hooks.on("updateWorldTime", async (worldTime, dt) => {
 });
 
 Hooks.once("ready", () => {
-  game.modules.get(MOD).api = { open: (page) => ZakladnaApp.open(typeof page === "string" ? page : undefined), Frakce, Base, Realm, Journal, GMNotes, FACILITIES, EVENTS };
+  game.modules.get(MOD).api = { open: (page) => ZakladnaApp.open(typeof page === "string" ? page : undefined), vPanelu: (prekresli) => Vlozene.vPanelu(prekresli), Frakce, Base, Realm, Journal, GMNotes, FACILITIES, EVENTS };
   game.socket.on(SOCKET, async (msg) => {
     if (msg?.type === "warn") {
       if (msg.to === game.user.id) ui.notifications.warn(msg.text);
@@ -1071,4 +1174,4 @@ Hooks.once("ready", () => {
   });
 });
 
-export { Base, Realm, Frakce, ZakladnaApp };
+export { Base, Realm, Frakce, ZakladnaApp, Vlozene };

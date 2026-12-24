@@ -266,9 +266,9 @@ export const Frakce = {
     },
 
     /* --- Pověst a členství --- */
-    async povest({ id, o }) {
+    async povest({ id, o, duvod }) {
       const d = this.data();
-      await this._povest(d, id, Number(o) || 0, "", true);
+      await this._povest(d, id, Number(o) || 0, String(duvod ?? "").slice(0, 200), true);
       await this.uloz(d);
     },
     async zna({ id, zna }) {

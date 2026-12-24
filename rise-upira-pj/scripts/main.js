@@ -147,6 +147,9 @@ function deleriumOf(actor) {
   return out;
 }
 
+/** Položka kompendia podle původního jména, i když ji čeština (Babele) přejmenovala. */
+const vKompendiu = (pack, name) => pack?.index.find((e) => [e.name, e.originalName, e.flags?.babele?.originalName].includes(name));
+
 function itemQty(actor, name) {
   const lower = name.toLowerCase();
   return actor.items
@@ -478,7 +481,7 @@ ${html}`
     if (r.result.world) src = game.items.getName(r.result.world);
     if (!src && r.result.pack) {
       const pack = game.packs.get(r.result.pack);
-      const idx = pack?.index.find((e) => e.name === r.result.name);
+      const idx = vKompendiu(pack, r.result.name);
       if (idx) src = await pack.getDocument(idx._id);
     }
     if (!src) return null;
@@ -661,7 +664,7 @@ const Harvest = {
       for (const p of h.parts) {
         const q = Math.max(0, (await new Roll(String(p.qty)).evaluate()).total + (cr >= 7 ? 1 : 0));
         if (!q) continue;
-        const idx = pack?.index.find((e) => e.name === p.name);
+        const idx = vKompendiu(pack, p.name);
         const src = idx ? await pack.getDocument(idx._id) : null;
         if (!src) {
           lines.push(`${q}× ${esc(p.name)} <em>(PJ přidá ručně)</em>`);
@@ -1111,6 +1114,7 @@ function around() {
 const TABS = [
   ["stul", "Sezení", "fa-scroll"],
   ["overview", "Družina", "fa-users"],
+  ["frakce", "Frakce", "fa-flag"],
   ["rules", "Pravidla", "fa-scale-balanced"],
   ["notes", "Poznámky", "fa-book-open"],
   ["more", "Nástroje", "fa-toolbox"]
@@ -1131,6 +1135,13 @@ const MORE = [
     ["auto", "Zápis po sezení", "fa-gears", "Jen pro Clauda, nic tu nemusíš"]
   ]]
 ];
+/** Stůl, frakce a panství z modulu Panství. Bez něj (nebo se starším) zůstávají záložky Reputace a Co se blíží ve světě. */
+const frakceApi = () => {
+  const m = game.modules.get("rise-upira-panstvi");
+  return m?.api?.vPanelu ? m.api : null;
+};
+/** Kam se přestěhovalo, co je teď ve Frakcích. */
+const VE_FRAKCICH = { fronts: "svet", renown: "frakce" };
 const MORE_TABS = new Map(MORE.flatMap(([, tabs]) => tabs.map((t) => [t[0], t])));
 
 class PJPanel extends ApplicationV2 {
@@ -1235,12 +1246,51 @@ class PJPanel extends ApplicationV2 {
     return this.instance;
   }
 
+  /** Otevře panel rovnou na záložce, u Frakcí i na stránce (stul, frakce, svet, panstvi, kronika). */
+  static openTab(tab, page = null) {
+    const p = this.open();
+    if (p && tab) p.show(tab, page);
+    return p;
+  }
+  show(tab, page = null) {
+    if (frakceApi() && VE_FRAKCICH[tab]) [tab, page] = ["frakce", VE_FRAKCICH[tab]];
+    if (tab === "frakce" && !frakceApi()) tab = "renown";
+    if (tab === "frakce" && page) this.frakce().page = page;
+    if (tab !== this.tab || page) this.scrollTo = "top";
+    this.tab = tab;
+    return this.render();
+  }
+  /** Obsah záložky Frakce. Stará se o něj modul Panství, panel mu jen půjčuje místo. */
+  frakce() {
+    return frakceApi().vPanelu(() => {
+      if (this.tab !== "frakce" || !this.rendered) return;
+      const v = frakceApi().vPanelu();
+      const misto = `${v.page}/${v.sub}`;
+      if (this._frakceMisto && this._frakceMisto !== misto) this.scrollTo = "top";
+      this._frakceMisto = misto;
+      return this.render();
+    });
+  }
+
+  /** Pro zkratku v Sezení: kolik záležitostí čeká a kolik leží na stole. null = bez modulu Panství. */
+  pocetFrakci() {
+    try {
+      return frakceApi() ? this.frakce().pocty() : null;
+    } catch (e) {
+      console.error(MOD, e);
+      return null;
+    }
+  }
+
   async _renderHTML() {
     const sub = MORE_TABS.get(this.tab);
-    const nav = TABS.map(
-      ([id, label, icon]) =>
-        `<a class="rup-tab ${this.tab === id || (id === "more" && sub) ? "active" : ""}" data-action="rupTab" data-tab="${id}"><i class="fa-solid ${icon}"></i> <span>${label}</span></a>`
-    ).join("");
+    const ceka = this.pocetFrakci()?.ceka ?? 0;
+    const nav = TABS.filter(([id]) => id !== "frakce" || frakceApi())
+      .map(
+        ([id, label, icon]) =>
+          `<a class="rup-tab ${this.tab === id || (id === "more" && sub) ? "active" : ""}" data-action="rupTab" data-tab="${id}"><i class="fa-solid ${icon}"></i> <span>${label}</span>${id === "frakce" && ceka ? ` <b class="rup-pocet" aria-label="čeká na tebe: ${ceka}">${ceka}</b>` : ""}</a>`
+      )
+      .join("");
     let body = "";
     try {
       body = await this[`_tab_${this.tab}`]();
@@ -1264,6 +1314,8 @@ class PJPanel extends ApplicationV2 {
     // Rozbalené části platí, i když si PJ mezitím odskočí na jinou stránku nebo záložku.
     this.opened ??= new Set();
     for (const d of old?.querySelectorAll("details[data-keep]") ?? []) this.opened[d.open ? "add" : "delete"](d.dataset.keep);
+    const stranka = (el) => el?.querySelector(".rise-vlozene")?.dataset.page;
+    const pole = same && stranka(old) ? [stranka(old), [...old.querySelectorAll(".rise-vlozene :is(input:not([type=checkbox]), textarea, select)[name]")].map((x) => [x.name, x.value])] : null;
     const typed = same ? (old.querySelector('input[name="todo"]')?.value ?? "") : "";
     // Obsah rozbalený na telefonu se nesmí zavřít jen proto, že se panel mezitím sám překreslil.
     const shownKey = (el) => JSON.stringify({ ...el?.querySelector(".rup-toc .rup-step.shown")?.dataset });
@@ -1273,6 +1325,7 @@ class PJPanel extends ApplicationV2 {
     if (!body) return;
     if (tocOpen && tocOpen === shownKey(body)) body.querySelector(".rup-toc")?.classList.remove("closed");
     for (const d of body.querySelectorAll("details[data-keep]")) d.open = this.opened.has(d.dataset.keep);
+    if (pole && pole[0] === stranka(body)) for (const [n, h] of pole[1]) for (const x of body.querySelectorAll(`.rise-vlozene [name="${n}"]`)) x.value = h;
     const todo = body.querySelector('input[name="todo"]');
     if (todo && typed) todo.value = typed;
     const side = body.querySelector(".rup-side .rup-toc");
@@ -1302,13 +1355,19 @@ class PJPanel extends ApplicationV2 {
     return Kontrola.render(this);
   }
 
+  async _tab_frakce() {
+    const v = this.frakce();
+    this._frakceMisto = `${v.page}/${v.sub}`;
+    return v.html({ svet: v.page === "svet" ? `<h2>Hlavní události</h2>${await this._tab_fronts()}` : "" });
+  }
+
   async _tab_more() {
     const groups = MORE.map(
       ([title, tabs]) =>
-        `<h3>${title}</h3><div class="rup-menu">${tabs.map(([id, label, icon, hint]) => `<button type="button" data-action="rupTab" data-tab="${id}"><i class="fa-solid ${icon}"></i><span>${label}<small>${hint}</small></span></button>`).join("")}</div>`
+        `<h3>${title}</h3><div class="rup-menu">${tabs.filter(([id]) => !(frakceApi() && VE_FRAKCICH[id])).map(([id, label, icon, hint]) => `<button type="button" data-action="rupTab" data-tab="${id}"><i class="fa-solid ${icon}"></i><span>${label}<small>${hint}</small></span></button>`).join("")}</div>`
     ).join("");
     const extra = [
-      game.modules.get("rise-upira-panstvi")?.active ? `<button type="button" data-action="openRealm"><i class="fa-solid fa-house-flag"></i> Panství</button>` : "",
+      !frakceApi() && game.modules.get("rise-upira-panstvi")?.active ? `<button type="button" data-action="openRealm"><i class="fa-solid fa-house-flag"></i> Panství</button>` : "",
       game.modules.get("gm-screen")?.active ? `<button type="button" data-action="gmScreen"><i class="fa-solid fa-table-columns"></i> Zástěna vypravěče</button>` : ""
     ].join("");
     const phone = document.body.classList.contains("rup-phone")
@@ -1623,6 +1682,7 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
   _onRender(context, options) {
     super._onRender?.(context, options);
     const el = this.element;
+    if (this.tab === "frakce") this.frakce().pripoj(el.querySelector(".rise-vlozene"));
     if (this.tab === "stul") Stul.bind(el);
     else if (this.tab === "notes") Notes.bind(el, this);
     else if (this.tab === "rules") Pravidla.bind(el, this);
@@ -1698,10 +1758,10 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
       if (tab === "stul") this.stul.page = null;
       if (tab === "rules") this.rule = { q: "", id: null };
       if (tab === "notes") this.note = { j: null, p: null, q: "" };
+      if (tab === "frakce") this.frakce().page = "stul";
       this.scrollTo = "top";
     }
-    this.tab = tab;
-    this.render();
+    this.show(tab, target.dataset.page);
   }
   static #onRefresh() {
     this.render();
@@ -2032,13 +2092,7 @@ Hooks.once("init", () => {
   });
 });
 
-CARD_ACTIONS.panel = (tab) => {
-  const p = PJPanel.open();
-  if (p && tab) {
-    p.tab = tab;
-    p.render();
-  }
-};
+CARD_ACTIONS.panel = (tab) => PJPanel.openTab(tab);
 CARD_ACTIONS.macro = (name) => runMacro(name);
 CARD_ACTIONS.weather = async () => {
   if (!(await Weather.regenerate())) ui.notifications.warn("Počasí se nezměnilo, doplněk na počasí je vypnutý. Hraj dál.");
@@ -2071,7 +2125,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
 Hooks.once("ready", async () => {
   const mod = game.modules.get(MOD);
   mod.api = {
-    open: () => PJPanel.open(), craft: () => CraftApp.open(),
+    open: () => PJPanel.open(), openTab: (tab, page) => PJPanel.openTab(tab, page), craft: () => CraftApp.open(),
     Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate,
     // Pro Clauda: celý stav kampaně jedním voláním a balíček změn po sezení (jde vrátit).
     Notes, Phone, Nahled, Stul, Pravidla, Boj, Kontrola,

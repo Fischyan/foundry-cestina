@@ -2,6 +2,13 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.9.0
+
+- **Frakce:** Stůl, frakce a cechy, svět, kronika a panství jsou nová záložka panelu (potřebuje modul Panství 0.4.0 a novější). PJ už neotvírá druhé okno, hráčům zůstává jejich.
+- Záložka Frakce ukáže číslem, kolik věcí čeká na rozhodnutí. V Sezení je na ni zkratka.
+- Reputace a „Co se blíží ve světě“ se přestěhovaly z Nástrojů do Frakcí. Bez modulu Panství zůstávají na starém místě.
+- Výsledky receptů se v kompendiu najdou i pod přeloženým jménem.
+
 ## Novinky 1.8.3
 
 - **Kořist:** nová truhla se jmenuje „Kořist“, prázdná truhla sama zmizí a dvojklik na truhlu otevře okno s kořistí. Hláška o smrti hráčům neukáže jméno cizí postavy. Platí pro moduly Easy Loot 5e a Oh You Dead!.

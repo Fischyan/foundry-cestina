@@ -4,6 +4,8 @@ Modul pro Foundry VTT v14 a D&D 5e 6.x. Jedno okno (věž na levé liště, vid�
 
 Vzhled a nápad se Stolem vycházejí z modulu [Ultimate Kingdom Manager](https://github.com/Drxogs/ultimate-kingdom-manager) od Drxogs (MIT, jen pro Pathfinder 2e). Obrázky osad v `styles/osady` jsou převzaté odtud, licence je v `styles/osady/LICENSE-ultimate-kingdom-manager.txt`.
 
+**0.4.0:** s PJ panelem 1.9.0 a novějším má PJ celý obsah v jeho záložce Frakce (`api.vPanelu`), samostatné okno je pro hráče a pro náhled „Jak to vidí hráči“.
+
 ## Stůl, frakce a cechy (0.3.0)
 - **Stůl:** záležitosti s lhůtou. Nabídka, problém, nebo slyšení (volba bez hodu). Každá postava vyřeší jednu za herní týden vlastní dovedností, jednou týdně může družina někoho poslat (k20 + 2, bez odměny). Výsledek sám změní pověst, peníze i plány frakcí. PJ může poslední věc vrátit.
 - **Frakce a cechy:** pověst, výhody, u cechů hodnosti s jednorázovým poplatkem. Body pověsti vede PJ panel. Nová frakce je skrytá, dokud ji PJ neukáže.

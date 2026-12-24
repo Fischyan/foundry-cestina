@@ -71,7 +71,7 @@ function karta(k, D, pj) {
     akce = `${radky}<div class="rise-tl">${Frakce.poslatJde(D) ? tl("poslat", { id: k.id }, "fa-user-tie", `Pošleme někoho (${zn(POSLANY)}, bez odměny)`) : `<em class="rise-mala">Tento týden už jste někoho poslali.</em>`}</div>`;
   }
   const tajne = pj
-    ? `<details class="rise-tajne"><summary><i class="fa-solid fa-user-secret"></i> Jen pro PJ</summary>${k.pj ? `<p>${esc(k.pj)}</p>` : ""}
+    ? `<details class="rise-tajne" data-keep="rise-${k.id}"><summary><i class="fa-solid fa-user-secret"></i> Jen pro PJ</summary>${k.pj ? `<p>${esc(k.pj)}</p>` : ""}
 ${k.druh === "slyseni" ? k.volby.map((v) => `<p><strong>${esc(v.nazev)}:</strong> ${dopad(D, v)}</p>`).join("") : `<p><strong>SO ${k.so}.</strong></p><p><strong>Úspěch:</strong> ${dopad(D, k.uspech)}</p><p><strong>Neúspěch:</strong> ${dopad(D, k.neuspech)}</p>`}
 <div class="rise-tl">${tl("stahnout", { id: k.id }, "fa-xmark", "Stáhnout ze stolu")}</div></details>`
     : "";
@@ -146,9 +146,9 @@ function frakce1(f, D, pj, otevrene) {
 <span class="rise-pov">${pj ? tl("povest", { id: f.id, o: -1 }, "fa-minus", "", "rise-krok") : ""}<span class="rise-pov2">${pruh(f.povest)}</span>${pj ? tl("povest", { id: f.id, o: 1 }, "fa-plus", "", "rise-krok") : ""}</span></summary>
 <div class="rise-telo">
 ${sl ? `<div class="rise-tl">${tl("zna", { id: f.id, zna: 1 }, "fa-eye", "Ukázat hráčům")}</div>` : ""}
-${f.heslo ? `<p class="rise-hacek">„${esc(f.heslo)}“</p>` : ""}${f.sidlo ? `<p class="rise-meta"><span><i class="fa-solid fa-location-dot"></i> ${esc(f.sidlo)}</span></p>` : ""}<p>${esc(f.popis)}</p>${vyhody(f)}${cech(f, pj)}
-${pj ? `<details class="rise-tajne"><summary><i class="fa-solid fa-user-secret"></i> Tajné</summary>${f.tajne ? `<p>${esc(f.tajne)}</p>` : ""}
-${f.plan ? `<p><strong>${esc(f.plan.nazev)}</strong> ${dilky(f.plan)}<br>${esc(f.plan.dalsi)}</p><p><strong>Až se to splní:</strong> ${esc(f.plan.splneno)}</p>` : f.fronta ? `<p>Patří k frontě <strong>${esc(f.fronta)}</strong>. Tu posouváš v PJ panelu.</p>` : `<p>Zrovna nic neplánuje.</p>`}
+${pj ? `<div class="rise-tl rise-zmena"><span>Změnit pověst</span>${[-4, -2, 2, 3].map((o) => tl("povest", { id: f.id, o }, "", zn(o), "rise-krok")).join("")}<input type="text" name="duvod-${f.id}" placeholder="Důvod (nemusíš)"></div>` : ""}${f.heslo ? `<p class="rise-hacek">„${esc(f.heslo)}“</p>` : ""}${f.sidlo ? `<p class="rise-meta"><span><i class="fa-solid fa-location-dot"></i> ${esc(f.sidlo)}</span></p>` : ""}<p>${esc(f.popis)}</p>${vyhody(f)}${cech(f, pj)}
+${pj ? `<details class="rise-tajne" data-keep="rise-tajne-${f.id}"><summary><i class="fa-solid fa-user-secret"></i> Tajné</summary>${f.tajne ? `<p>${esc(f.tajne)}</p>` : ""}
+${f.plan ? `<p><strong>${esc(f.plan.nazev)}</strong> ${dilky(f.plan)}<br>${esc(f.plan.dalsi)}</p><p><strong>Až se to splní:</strong> ${esc(f.plan.splneno)}</p>` : f.fronta ? `<p>Patří k frontě <strong>${esc(f.fronta)}</strong>. Tu posouváš v PJ panelu, Frakce a potom Svět.</p>` : `<p>Zrovna nic neplánuje.</p>`}
 ${souperi.length ? `<p><strong>Soupeři:</strong> ${souperi.map(esc).join(", ")}</p>` : ""}
 <div class="rise-tl"><button type="button" data-action="frkUprav" data-id="${f.id}"><i class="fa-solid fa-pen"></i> Upravit</button>${f.zna ? tl("zna", { id: f.id, zna: 0 }, "fa-eye-slash", "Skrýt před hráči") : ""}</div></details>` : ""}
 </div></details>`;
@@ -196,7 +196,19 @@ export function kronika(D, pj, zbytek = []) {
 
 const cisloS = (s) => Number(String(s ?? "").match(/\d+/)?.[0]) || 0;
 
-export function pjStrana(D, ui) {
+/** Splněné plány, propadlé lhůty a volby hráčů. */
+function cekaNaPJ(D) {
+  const splnene = D.f.filter((f) => f.plan && f.plan.hodnota >= f.plan.dilku);
+  const rozhodni = D.karty.filter((k) => k.stav !== "stul");
+  const html = [
+    ...splnene.map((f) => `<article class="rise-karta problem"><header><h3>${esc(f.jmeno)}: ${esc(f.plan.nazev)}</h3><span class="rise-stitek">Plán je hotový</span></header><p>${esc(f.plan.splneno)}</p>${f.plan.zprava ? `<p class="rise-hacek">Hráči uslyší: „${esc(f.plan.zprava)}“</p>` : ""}<div class="rise-tl">${tl("stalose", { id: f.id }, "fa-check", "Stalo se")}${tl("odlozit", { id: f.id }, "fa-hourglass-half", "Odložit")}</div></article>`),
+    ...rozhodni.map((k) => karta(k, D, true))
+  ].join("");
+  return html ? `<h2>Čeká na tebe</h2>${html}` : "";
+}
+
+/** Zásoba karet: co se hodí na příští sezení, co až později, a vlastní záležitost. */
+function pripravene(D, ui) {
   let sezeni = 0;
   try {
     sezeni = Number(game.settings.get("rise-upira-pj", "session")?.no) || 0;
@@ -204,22 +216,14 @@ export function pjStrana(D, ui) {
     /* PJ panel není zapnutý */
   }
   const dalsi = sezeni + 1;
-  const splnene = D.f.filter((f) => f.plan && f.plan.hodnota >= f.plan.dilku);
-  const rozhodni = D.karty.filter((k) => k.stav !== "stul");
-  const cekaHtml = [
-    ...splnene.map((f) => `<article class="rise-karta problem"><header><h3>${esc(f.jmeno)}: ${esc(f.plan.nazev)}</h3><span class="rise-stitek">Plán je hotový</span></header><p>${esc(f.plan.splneno)}</p>${f.plan.zprava ? `<p class="rise-hacek">Hráči uslyší: „${esc(f.plan.zprava)}“</p>` : ""}<div class="rise-tl">${tl("stalose", { id: f.id }, "fa-check", "Stalo se")}${tl("odlozit", { id: f.id }, "fa-hourglass-half", "Odložit")}</div></article>`),
-    ...rozhodni.map((k) => karta(k, D, true))
-  ].join("");
   const naStole = D.karty.length;
   const zasoba = [...D.zasoba].sort((a, b) => cisloS(a.od) - cisloS(b.od));
   const radek = (z) => {
     const f = D.f.find((x) => x.id === z.fid);
-    return `<details class="rise-radek"><summary>${ikona(f, "maly")}<span class="rise-jmeno"><strong>${esc(z.nazev)}</strong><small>${DRUHY[z.druh].nazev}${f ? ` · ${esc(f.jmeno)}` : ""}</small></span>${tl("polozit", { id: z.id }, "fa-arrow-down", f && !f.zna ? "Na stůl a ukázat frakci" : "Na stůl")}</summary><div class="rise-telo"><p class="rise-hacek">${esc(z.text)}</p>${z.pj ? `<p>${esc(z.pj)}</p>` : ""}<div class="rise-tl">${tl("zahodit", { id: z.id }, "fa-trash", "Zahodit")}</div></div></details>`;
+    return `<details class="rise-radek" data-keep="rise-${esc(z.id)}"><summary>${ikona(f, "maly")}<span class="rise-jmeno"><strong>${esc(z.nazev)}</strong><small>${DRUHY[z.druh].nazev}${f ? ` · ${esc(f.jmeno)}` : ""}</small></span>${tl("polozit", { id: z.id }, "fa-arrow-down", f && !f.zna ? "Na stůl a ukázat frakci" : "Na stůl")}</summary><div class="rise-telo"><p class="rise-hacek">${esc(z.text)}</p>${z.pj ? `<p>${esc(z.pj)}</p>` : ""}<div class="rise-tl">${tl("zahodit", { id: z.id }, "fa-trash", "Zahodit")}</div></div></details>`;
   };
   const hodi = zasoba.filter((z) => cisloS(z.od) <= dalsi);
   const pozdeji = zasoba.filter((z) => cisloS(z.od) > dalsi);
-  const fr = fronty(D);
-  const plany = D.f.filter((f) => f.plan && f.plan.hodnota < f.plan.dilku).sort((a, b) => b.plan.hodnota / b.plan.dilku - a.plan.hodnota / a.plan.dilku);
   const nova = ui.novaKarta
     ? `<div class="rise-ram"><div class="rup-grid"><label>Název <input type="text" name="knazev"></label><label>Druh <select name="kdruh"><option value="nabidka">Nabídka</option><option value="problem">Problém</option></select></label>
 <label class="rup-wide">Co se děje <input type="text" name="ktext"></label>
@@ -229,15 +233,30 @@ export function pjStrana(D, ui) {
 <label>nebo <select name="kd2"><option value="">–</option>${Object.entries(DOVEDNOSTI).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label></div>
 <div class="rise-tl"><button type="button" data-action="frkKarta"><i class="fa-solid fa-arrow-down"></i> Položit na stůl</button><button type="button" data-action="frkUi" data-k="novaKarta" data-v="">Zavřít</button></div><p class="rise-mala">Úspěch dá +1 pověst u vybrané frakce.</p></div>`
     : `<div class="rise-tl"><button type="button" data-action="frkUi" data-k="novaKarta" data-v="1"><i class="fa-solid fa-feather"></i> Vlastní záležitost</button></div>`;
-  return `${cekaHtml ? `<h2>Čeká na tebe</h2>${cekaHtml}` : ""}
-<h2>Připravené záležitosti</h2>${naStole >= MAX_KARET ? `<p class="rise-pozor">Na stole už leží ${naStole}. Víc než ${MAX_KARET} najednou hráče zahltí.</p>` : `<p class="rise-mala">Vyber jednu, dvě na začátek sezení. Hráčům přijde zpráva do chatu.</p>`}
+  return `<h2>Připravené záležitosti</h2>${naStole >= MAX_KARET ? `<p class="rise-pozor">Na stole už leží ${naStole}. Víc než ${MAX_KARET} najednou hráče zahltí.</p>` : `<p class="rise-mala">Vyber jednu, dvě na začátek sezení. Hráčům přijde zpráva do chatu.</p>`}
 ${hodi.map(radek).join("") || `<p class="rise-prazdno">Pro příští sezení nic nezbývá.</p>`}
-${pozdeji.length ? `<details class="rise-vic"><summary>Na později (${pozdeji.length})</summary>${pozdeji.map((z) => `<h4>od sezení ${cisloS(z.od)}</h4>${radek(z)}`).join("")}</details>` : ""}${nova}
-<h2>Co se děje ve světě</h2>
+${pozdeji.length ? `<details class="rise-vic" data-keep="rise-pozdeji"><summary>Na později (${pozdeji.length})</summary>${pozdeji.map((z) => `<h4>od sezení ${cisloS(z.od)}</h4>${radek(z)}`).join("")}</details>` : ""}${nova}`;
+}
+
+/** Plány frakcí a týdenní dění. V PJ panelu jsou nad nimi hlavní události. */
+export function svet(D, ui, vPanelu = false) {
+  const fr = vPanelu ? [] : fronty(D);
+  const plany = D.f.filter((f) => f.plan && f.plan.hodnota < f.plan.dilku).sort((a, b) => b.plan.hodnota / b.plan.dilku - a.plan.hodnota / a.plan.dilku);
+  const tabulka = `<table class="rup-table"><tbody>${plany.map((f) => `<tr><td>${ikona(f, "maly")} ${esc(f.jmeno)}<br><small>${esc(f.plan.nazev)}</small></td><td>${dilky(f.plan)}</td><td class="rise-kroky">${tl("plan", { id: f.id, o: -1 }, "fa-minus", "", "rise-krok")}${tl("plan", { id: f.id, o: 1 }, "fa-plus", "", "rise-krok")}</td></tr>`).join("")}</tbody></table>`;
+  return `<h2>${vPanelu ? "Co chystají frakce" : "Co se děje ve světě"}</h2>
 ${fr.length ? `<div class="rise-fronty">${fr.map((c) => `<div><strong>${esc(c.name)}</strong>${dilky({ hodnota: c.value, dilku: c.max })}</div>`).join("")}</div><p class="rise-mala">Hlavní fronty posouváš jen ty v PJ panelu.</p>` : ""}
-<details class="rise-vic" ${ui.plany ? "open" : ""} data-ui="plany"><summary>Plány frakcí (${plany.length})</summary><table class="rup-table"><tbody>${plany.map((f) => `<tr><td>${ikona(f, "maly")} ${esc(f.jmeno)}<br><small>${esc(f.plan.nazev)}</small></td><td>${dilky(f.plan)}</td><td class="rise-kroky">${tl("plan", { id: f.id, o: -1 }, "fa-minus", "", "rise-krok")}${tl("plan", { id: f.id, o: 1 }, "fa-plus", "", "rise-krok")}</td></tr>`).join("")}</tbody></table></details>
+${vPanelu ? tabulka : `<details class="rise-vic" ${ui.plany ? "open" : ""} data-ui="plany"><summary>Plány frakcí (${plany.length})</summary>${tabulka}</details>`}
 <div class="rise-tl">${tl("tyden", {}, "fa-forward", "Nechat svět jít o týden")}</div>
 <p class="rise-mala">Svět se pohne sám každých ${TYDEN} herních dní. Tlačítko pohne jen plány, hodiny ve hře zůstanou.</p>`;
+}
+
+export const pjStrana = (D, ui) => cekaNaPJ(D) + pripravene(D, ui) + svet(D, ui);
+
+/** Stůl v PJ panelu: rozhodnutí, karty na stole a zásoba na jedné stránce. */
+export function zalezitosti(D, ui) {
+  const lezi = D.karty.filter((k) => k.stav === "stul").sort((a, b) => a.do - b.do);
+  const postavy = partyActors().map((a) => (Frakce.volny(D, a.id) ? `${esc(a.name)} má volno` : `${esc(a.name)} má práci (${dni(zbyva(D.hrdinove[a.id]))})`));
+  return `${cekaNaPJ(D)}${lezi.length ? `<h2>Na stole</h2><p class="rise-mala">Vidí to hráči. ${postavy.join(" · ")}</p><div class="rise-sloupce">${lezi.map((k) => karta(k, D, true)).join("")}</div>` : ""}${pripravene(D, ui)}`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -250,9 +269,12 @@ export const akce = {
     ev.stopPropagation?.();
     if (this.ukazka) return warn("Tohle je jen ukázka.");
     const { typ, id, i, o, zna } = el.dataset;
+    const duvod = typ === "povest" ? this.element.querySelector(`[name="duvod-${id}"]`) : null;
+    const text = duvod?.value.trim();
+    if (duvod) duvod.value = "";
     el.disabled = true;
     try {
-      await Frakce.zadost(typ, { id, ...(i !== undefined ? { i: Number(i) } : {}), ...(o !== undefined ? { o: Number(o) } : {}), ...(zna !== undefined ? { zna: zna === "1" } : {}) });
+      await Frakce.zadost(typ, { id, ...(i !== undefined ? { i: Number(i) } : {}), ...(o !== undefined ? { o: Number(o) } : {}), ...(zna !== undefined ? { zna: zna === "1" } : {}), ...(text ? { duvod: text } : {}) });
     } finally {
       el.disabled = false;
     }

@@ -784,3 +784,6 @@ body.rup-phone .rup-nahled button { min-height: 44px; }
 }
 body.rup-phone .rup-panel .rup-toc .rup-step { border-radius: 6px; align-items: center; }
 body.rup-phone .rup-panel .rup-toc-head { padding-top: 10px; padding-bottom: 10px; }
+
+/* Kolik věcí na záložce čeká na PJ. */
+.rup-panel .rup-pocet { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--rup-blood-hi); color: #fff; font: 700 11px/18px sans-serif; text-align: center; }
