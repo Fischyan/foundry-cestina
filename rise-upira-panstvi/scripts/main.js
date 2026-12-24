@@ -3,7 +3,7 @@
 // Společná základna družiny: stavby, příkazy, týdenní tahy, události, pokladna a sklad.
 // Data: world setting "rise-upira-panstvi.state". Změny dělá jen aktivní PJ; hráči posílají žádosti přes socket.
 import { RANKS, FACILITIES, EVENTS, MORALE } from "./data.js";
-import { MOD, SOCKET, Who, warn, esc, num, daySeconds, period, gameDate, partyActors, roll, purseCp, changeMoney, kraje, GMNotes } from "./util.js";
+import { MOD, SOCKET, Who, warn, esc, num, daySeconds, period, gameDate, partyActors, roll, purseCp, changeMoney, kraje, GMNotes, napovedaSveta } from "./util.js";
 import { Realm, RealmViews } from "./realm.js";
 import { Frakce } from "./frakce.js";
 import * as Okno from "./frakce-okno.js";
@@ -91,6 +91,21 @@ const Base = {
     await this.save(st);
     await this.announce(`<p><strong>${esc(st.base.name)}</strong>: družina má vlastní základnu${place ? ` – ${esc(place)}` : ""}.</p>`);
     await Journal.update();
+  },
+
+  /** Zruší základnu i území, jako by nikdy nevznikly. Sklad s věcmi zůstává. */
+  async zrusit() {
+    const st = this.state();
+    if (!st.base) return;
+    const jmeno = st.realm?.name ?? st.base.name;
+    for (const h of st.realm?.hexes ?? []) {
+      const sc = game.scenes.get(h.sceneId);
+      if (h.drawingId && sc?.drawings?.get(h.drawingId)) await sc.deleteEmbeddedDocuments("Drawing", [h.drawingId]);
+    }
+    this.log(st, `Založení se zrušilo: ${esc(jmeno)}.`);
+    await this.save({ log: st.log });
+    const p = Journal.find()?.pages.getName("Přehled");
+    if (p) await p.update({ "text.content": "<p>Družina teď žádnou základnu nemá.</p>" });
   },
 
   async ensureStore(name) {
@@ -253,6 +268,11 @@ const Base = {
       if (b.treasury >= up) {
         b.treasury = Math.round((b.treasury - up) * 100) / 100;
         b.unpaid = 0;
+        // Rozpad není past: po vyplacené mzdě se lidé vrátí k práci.
+        if (b.morale <= 0) {
+          b.morale = 1;
+          pub.push("Služebnictvo dostalo zaplaceno a vrací se k práci.");
+        }
         pub.push(`Výplaty a údržba: −${num(up)} zl.`);
       } else {
         b.unpaid = (b.unpaid ?? 0) + 1;
@@ -265,18 +285,21 @@ const Base = {
       }
     }
 
-    // 3) Příkazy
+    // 3) Opravy po útoku (i bez příkazu) a příkazy
     let gold = 0;
+    const opravene = new Set();
+    for (const f of st.facilities) {
+      if (f.status !== "hotovo" || !f.damaged) continue;
+      f.damaged = 0;
+      opravene.add(f.id);
+      pub.push(`${esc(f.name)}: opravuje se po útoku, tento týden nepracuje.`);
+    }
     if (b.morale <= 0) {
       pub.push("Služebnictvo nepracuje, dokud se nezlepší nálada (zaplaťte výplaty, kaple, oslava).");
     } else {
       for (const f of st.facilities) {
         if (f.status !== "hotovo" || !f.order) continue;
-        if (f.damaged) {
-          pub.push(`${esc(f.name)}: opravuje se po útoku, tento týden nepracuje.`);
-          f.damaged = 0;
-          continue;
-        }
+        if (opravene.has(f.id)) continue;
         const o = FAC[f.type]?.orders.find((x) => x.id === f.order);
         if (!o) continue;
         const out = o.out;
@@ -382,6 +405,7 @@ const Base = {
         break;
     }
     b.treasury = Math.round(b.treasury * 100) / 100;
+    if (ev.pj) gm.push(`${esc(ev.name)}: ${esc(ev.pj)}`);
     if (ev.id !== "klid") pub.push(`<em>Událost – ${esc(ev.name)}:</em> ${evText}`);
 
     // 5) Uložení a zprávy
@@ -413,16 +437,7 @@ const Base = {
     }
   },
 
-  frontHint() {
-    try {
-      const fr = game.settings.get("rise-upira-pj", "fronts") ?? [];
-      const top = [...fr].sort((a, b) => b.value / b.max - a.value / a.max).slice(0, 2);
-      if (!top.length) return "";
-      return `Nejblíž k naplnění: ${top.map((c) => `${esc(c.name)} (${c.value}/${c.max})`).join(", ")}. Zvěst může naznačit, co se chystá.`;
-    } catch (e) {
-      return "";
-    }
-  },
+  frontHint: napovedaSveta,
 
   async announce(content) {
     await ChatMessage.create({ speaker: { alias: "Základna" }, content });
@@ -438,9 +453,19 @@ const Base = {
     game.socket.emit(SOCKET, { type, data });
   },
 
-  async handle(type, data) {
+  /** Změny jdou jedna po druhé. Každá čte celý stav a zapisuje ho zpátky, dvě najednou by se přepsaly. */
+  _rada: Promise.resolve(),
+  poRade(fn) {
+    const beh = this._rada.then(fn);
+    this._rada = beh.catch(() => {});
+    return beh;
+  },
+  handle(type, data) {
+    return this.poRade(() => this._handle(type, data));
+  },
+  async _handle(type, data) {
     const user = game.users.get(data.userId);
-    const gmOnly = ["found", "demolish", "adjust", "turn", "realmFound", "unclaim", "terrain", "unblock", "role", "radjust", "rturn", "redraw"];
+    const gmOnly = ["found", "zrusit", "demolish", "adjust", "turn", "realmFound", "unclaim", "terrain", "unblock", "role", "radjust", "rturn", "redraw"];
     if (gmOnly.includes(type) && !user?.isGM) return;
     Who.userId = data.userId ?? null;
     try {
@@ -460,6 +485,7 @@ const Base = {
   async _run(type, data) {
     switch (type) {
       case "found": return this.found(data);
+      case "zrusit": return this.zrusit();
       case "build": return this.build(data);
       case "demolish": return this.demolish(data);
       case "order": return this.order(data);
@@ -530,7 +556,7 @@ const Views = {
       .map((f) => {
         const def = FAC[f.type];
         const o = def?.orders.find((x) => x.id === f.order);
-        const state = f.status === "stavba" ? `staví se, hotovo ${gameDate(f.readyAt)}` : f.damaged ? "poškozená" : "v provozu";
+        const state = f.status === "stavba" ? `staví se, hotovo s tahem po ${gameDate(f.readyAt)}` : f.damaged ? "poškozená" : "v provozu";
         return `<tr><td><i class="fa-solid ${def?.icon ?? "fa-house"}"></i> ${esc(f.name)}</td><td>${state}</td><td>${o ? esc(o.name) + (f.repeat ? " (opakovat)" : "") : "–"}</td></tr>`;
       })
       .join("");
@@ -578,6 +604,7 @@ class ZakladnaApp extends ApplicationV2 {
       rupUkazka: ZakladnaApp.#onUkazka,
       rupPanel: () => game.modules.get("rise-upira-pj")?.api?.open?.(),
       found: ZakladnaApp.#onFound,
+      zrusit: ZakladnaApp.#onZrusit,
       build: ZakladnaApp.#onBuild,
       demolish: ZakladnaApp.#onDemolish,
       setOrder: ZakladnaApp.#onOrder,
@@ -636,7 +663,9 @@ class ZakladnaApp extends ApplicationV2 {
       ["kronika", "Kronika", 0],
       ...(pj ? [["pj", "PJ", cekaPJ]] : [])
     ];
-    if (!zalozky.some(([id]) => id === this.page)) this.page = "stul";
+    // Ukázka je vymyšlené panství. Ostatní záložky by z ní měnily skutečnou hru.
+    if (this.ukazka) zalozky.splice(0, zalozky.length, ["panstvi", "Panství", 0]);
+    if (!zalozky.some(([id]) => id === this.page)) this.page = zalozky[0][0];
     const nav = zalozky
       .map(([id, t, n]) => `<button type="button" class="rise-zalozka ${this.page === id ? "vybrana" : ""}" data-action="rupPage" data-page="${id}" ${this.page === id ? 'aria-current="page"' : ""}>${t}${n ? ` <b>${n}</b>` : ""}</button>`)
       .join("");
@@ -683,18 +712,28 @@ ${game.user.isGM && !this.ocimaHracu ? `<button type="button" class="rise-oko" d
     return `<div class="rise-lista">${pod}</div><div ${this.ukazka ? "inert" : ""}>${telo}</div>`;
   }
 
-  /** Panství na straně PJ: ukázka a založení, dokud ho družina nemá. */
+  /** Panství, dokud ho družina nemá: co to je, ukázka a založení. Vidí jen PJ. */
   _pjPanstvi(st) {
     if (st.base) return "";
-    return `<h2>Vlastní panství družiny</h2><p class="rise-mala">Přijde na řadu po Drakkenheimu. Hráči o něm zatím nic nevidí.</p>
+    return `<h2>Vlastní panství družiny</h2>
+<p>Nejdřív družina získá základnu: dům, hostinec, tvrz nebo statek. Stavby vydělávají a dávají výhody. Když si pak zabere i okolní půdu, vznikne z ní panství s osadami.</p>
+<p class="rise-mala">V kampani se s ním počítá po Drakkenheimu. Hráči o něm zatím nic nevidí.</p>
 <div class="rise-tl"><button type="button" data-action="rupUkazka"><i class="fa-solid fa-eye"></i> Prohlédnout ukázku</button></div>
-<details class="rise-vic"><summary>Založit doopravdy</summary>${this._noBase()}</details>`;
+<div class="rise-ram"><h3>Založit základnu</h3>${this._noBase()}</div>`;
   }
 
   _replaceHTML(result, content) {
     const y = content.querySelector(".rise-obsah")?.scrollTop ?? 0;
     const strana = `${this.page}/${this.sub}`;
+    const klic = (x) => JSON.stringify([x.name, { ...x.dataset }]);
+    const pole = ":is(input, select, textarea)[name]";
+    const psane = this._strana === strana ? new Map([...content.querySelectorAll(pole)].filter((x) => x._rupPsane).map((x) => [klic(x), x.type === "checkbox" ? x.checked : x.value])) : new Map();
     content.innerHTML = result;
+    for (const x of content.querySelectorAll(pole)) {
+      if (!psane.has(klic(x))) continue;
+      x[x.type === "checkbox" ? "checked" : "value"] = psane.get(klic(x));
+      x._rupPsane = true;
+    }
     const o = content.querySelector(".rise-obsah");
     if (o && this._strana === strana) o.scrollTop = y;
     this._strana = strana;
@@ -710,6 +749,10 @@ ${game.user.isGM && !this.ocimaHracu ? `<button type="button" class="rise-oko" d
       if (el.dataset.change === "realmRole") Base.request("role", { role: el.dataset.role, actorId: el.value });
       else if (el.dataset.change === "realmTerrain") Base.request("terrain", { key: el.dataset.key, terrain: el.value });
       else Okno.zmena(el);
+    });
+    // „Potichu“ platí pro všechny frakce, dokud ho PJ zase nevypne.
+    this.element.addEventListener("change", (ev) => {
+      if (ev.target.matches?.("[data-tise]")) this.ui.tise = ev.target.checked;
     });
     // Rozbalené frakce zůstanou rozbalené i po překreslení.
     this.element.addEventListener("toggle", (ev) => {
@@ -730,17 +773,18 @@ ${game.user.isGM && !this.ocimaHracu ? `<button type="button" class="rise-oko" d
   }
 
   _noBase() {
+    const tady = aktualniKraj();
     const opts = Object.entries(kraje())
-      .map(([kod, k]) => `<option value="${esc(kod)}">${esc(k.nazev)} (×${k.nasobek})</option>`)
+      .map(([kod, k]) => `<option value="${esc(kod)}" ${kod === tady ? "selected" : ""}>${esc(k.nazev)} (ceny ×${num(k.nasobek)})</option>`)
       .join("");
     return `
-<p class="rup-hint">Společné útočiště družiny: dům, hostinec, tvrz nebo statek. Roste s úrovní postav. Každý týden herního času proběhne tah: stavby pracují podle příkazů, platí se výplaty a hodí se na událost.</p>
 <div class="rup-grid">
 <label>Název <input type="text" name="name" placeholder="např. Mlýn u Brodu"></label>
 <label>Kraj <select name="kraj">${opts}</select></label>
 <label class="rup-wide">Místo <input type="text" name="place" placeholder="např. za kovárnou"></label>
 </div>
-<div class="rup-buttons"><button type="button" data-action="found"><i class="fa-solid fa-flag"></i> Založit</button></div>`;
+<div class="rup-buttons"><button type="button" class="rup-primary" data-action="found"><i class="fa-solid fa-flag"></i> Založit základnu</button></div>
+<p class="rup-hint">Nejdřív se zeptám, jestli to myslíš vážně. Omyl jde vrátit tlačítkem Zrušit základnu.</p>`;
   }
 
   async _page_prehled(st) {
@@ -763,12 +807,27 @@ ${game.user.isGM && !this.ocimaHracu ? `<button type="button" class="rise-oko" d
 <label>Velikost <select name="brank">${ropts}</select></label>
 </div>
 <div class="rup-buttons"><button type="button" data-action="saveBase">Uložit</button></div>
-<p class="rup-hint">Tah proběhne sám, když herní čas přejde přes další tah (${game.settings.get(MOD, "auto") ? "zapnuto" : "vypnuto"} v nastavení modulu). Po delší pauze proběhnou nejvýš 4 tahy najednou.</p>`;
+<p class="rup-hint">Tah proběhne sám, když herní čas přejde přes další tah (${game.settings.get(MOD, "auto") ? "zapnuto" : "vypnuto"} v nastavení modulu). Po delší pauze proběhnou nejvýš 4 tahy najednou.</p>
+<div class="rup-buttons rise-pryc"><button type="button" data-action="zrusit"><i class="fa-solid fa-trash"></i> Zrušit základnu</button></div>`;
     }
     const j = Journal.find();
-    return `${Views.overview(st)}
+    return `${this._prvniKroky(st)}${Views.overview(st)}
 <div class="rup-buttons">${j ? `<button type="button" data-action="openJournal"><i class="fa-solid fa-book"></i> Deník základny</button>` : ""}
 <button type="button" data-action="openStore"><i class="fa-solid fa-box-open"></i> Sklad</button></div>${tools}`;
+  }
+
+  /** Po založení: tři kroky, aby bylo jasné, co dál. Po splnění zmizí. */
+  _prvniKroky(st) {
+    const f = st.facilities ?? [];
+    const nejmin = Math.min(...FACILITIES.map((x) => Base.buildCost(st, x.id)));
+    const kroky = [
+      [`Vložte do pokladny aspoň ${num(nejmin)} zl na první stavbu`, "pokladna", st.base.treasury >= nejmin || f.length > 0],
+      ["Postavte první stavbu", "stavby", f.length > 0],
+      ["Dejte stavbě příkaz, co má dělat", "stavby", f.some((x) => x.order)]
+    ];
+    if (kroky.every((k) => k[2])) return "";
+    const ted = kroky.findIndex((k) => !k[2]);
+    return `<div class="rise-ram rise-kroky1"><h3>Co teď</h3><ol>${kroky.map(([t, sub, ok], i) => `<li class="${ok ? "ok" : ""}">${ok ? `<i class="fa-solid fa-check"></i> ${t}` : i === ted ? `<button type="button" data-action="rupSub" data-sub="${sub}">${t}</button>` : t}</li>`).join("")}</ol></div>`;
   }
 
   async _page_stavby(st) {
@@ -778,7 +837,7 @@ ${game.user.isGM && !this.ocimaHracu ? `<button type="button" class="rise-oko" d
       .map((f) => {
         const def = FAC[f.type];
         const opts = [`<option value="">– bez příkazu –</option>`, ...(def?.orders ?? []).map((o) => `<option value="${o.id}" ${o.id === f.order ? "selected" : ""}>${esc(o.name)}</option>`)].join("");
-        const status = f.status === "stavba" ? `<em>staví se do ${gameDate(f.readyAt)}</em>` : f.damaged ? "<em>poškozená</em>" : "";
+        const status = f.status === "stavba" ? `<em>staví se, hotovo s tahem po ${gameDate(f.readyAt)}</em>` : f.damaged ? "<em>poškozená</em>" : "";
         return `<div class="rup-recipe"><div class="rup-row"><strong><i class="fa-solid ${def?.icon}"></i> ${esc(f.name)}</strong> ${status}
 ${this.pj ? `<button type="button" data-action="demolish" data-id="${f.id}" style="width:auto" data-tooltip="Zrušit stavbu"><i class="fa-solid fa-trash"></i></button>` : ""}</div>
 <p class="rup-hint">${esc(def?.text)}</p>
@@ -793,11 +852,12 @@ ${def?.orders.length ? `<div class="rup-form"><label>Příkaz <select data-fac="
       const lock = f.rank > rank.rank ? `od velikosti ${RANKS[f.rank - 1].name}` : "";
       const can = !lock && free > 0 && st.base.treasury >= cost;
       return `<tr class="${lock ? "rup-unknown" : ""}"><td><i class="fa-solid ${f.icon}"></i> ${esc(f.name)}</td><td class="rup-num">${num(cost)} zl</td><td class="rup-num">${f.days} dní</td><td class="rup-num">${num(f.upkeep * k.nasobek)} zl</td>
-<td>${lock || `<button type="button" data-action="build" data-type="${f.id}" ${can ? "" : "disabled"} style="width:auto">Postavit</button>`}</td></tr>
+<td>${lock || `<button type="button" data-action="build" data-type="${f.id}" ${can ? "" : "disabled"} style="width:auto">Postavit</button>${can ? "" : ` <small>${free > 0 ? `chybí ${num(cost - st.base.treasury)} zl` : "není volné místo"}</small>`}`}</td></tr>
 <tr class="${lock ? "rup-unknown" : ""}"><td colspan="5" class="rup-hint">${esc(f.text)}${f.orders.length ? ` Příkazy: ${f.orders.map((o) => esc(o.name)).join(", ")}.` : ""}</td></tr>`;
     }).join("");
-    return `<h3>Stavby základny (${(st.facilities ?? []).length}/${rank.slots})</h3>${mine || "<p>Zatím žádné.</p>"}
+    return `${this._prvniKroky(st)}<h3>Stavby základny (${(st.facilities ?? []).length}/${rank.slots})</h3>${mine || "<p>Zatím žádné.</p>"}
 <h3>Postavit (platí se z pokladny základny, ceny ×${k.nasobek} podle kraje)</h3>
+<p>V pokladně <strong>${num(st.base.treasury)} zl</strong>, volná místa pro stavby: <strong>${Math.max(0, free)}</strong>.</p>
 <table class="rup-table"><thead><tr><th>Stavba</th><th>Cena</th><th>Doba</th><th>Údržba/týden</th><th></th></tr></thead><tbody>${catalog}</tbody></table>`;
   }
 
@@ -854,7 +914,36 @@ ${this.pj ? `<div class="rup-buttons"><button type="button" data-action="adjust"
     return app.element.querySelector(`[name="${name}"]`)?.value ?? "";
   }
   static async #onFound() {
-    await Base.request("found", { name: ZakladnaApp.#val(this, "name").trim(), kraj: ZakladnaApp.#val(this, "kraj"), place: ZakladnaApp.#val(this, "place").trim() });
+    const name = ZakladnaApp.#val(this, "name").trim();
+    if (!name) return warn("Napiš, jak se základna jmenuje.");
+    const kraj = ZakladnaApp.#val(this, "kraj");
+    const place = ZakladnaApp.#val(this, "place").trim();
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "Založit základnu?" },
+      content: `<p>Založit <strong>${esc(name)}</strong>${place ? ` (${esc(place)})` : ""}, kraj ${esc(kraje()[kraj]?.nazev ?? kraj)}?</p><p>Hráčům přijde zpráva do chatu a v jejich okně přibude záložka Panství.</p>`,
+      yes: { label: "Založit" },
+      no: { label: "Ještě ne", default: true },
+      rejectClose: false
+    });
+    if (!ok) return;
+    this.sub = "prehled";
+    this.page = "panstvi";
+    await Base.request("found", { name, kraj, place });
+    this.render();
+  }
+  static async #onZrusit() {
+    const st = Base.state();
+    if (!st.base) return;
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "Zrušit základnu?" },
+      content: `<p>Zrušit <strong>${esc(st.base.name)}</strong>? Zmizí ${st.facilities?.length ? `stavby (${st.facilities.length}), ` : ""}pokladna (${num(st.base.treasury)} zl)${st.realm ? ` i celé panství ${esc(st.realm.name)}` : ""}. Vrátit to nejde. Věci ve skladu zůstanou.</p>`,
+      yes: { label: "Ano, zrušit" },
+      no: { label: "Ne, nechat", default: true },
+      rejectClose: false
+    });
+    if (!ok) return;
+    await Base.request("zrusit");
+    this.render();
   }
   static async #onBuild(ev, el) {
     const f = FAC[el.dataset.type];
@@ -950,6 +1039,12 @@ ${this.pj ? `<div class="rup-buttons"><button type="button" data-action="adjust"
   }
 }
 
+/** Kraj, kde družina zrovna je (kód z mapy). Neznámý = první v seznamu. */
+function aktualniKraj() {
+  const k = game.modules.get("rise-upira-pj")?.api?.currentKraj?.();
+  return Object.entries(kraje()).find(([kod, x]) => kod === k?.kod || x.nazev === k?.nazev)?.[0] ?? "";
+}
+
 /** PJ panel od 1.9 má Stůl a frakce v sobě, PJ pak nepotřebuje druhou věž na liště. */
 const pjPanelUmi = () => {
   const m = game.modules.get("rise-upira-pj");
@@ -1004,7 +1099,7 @@ class Vlozene extends ZakladnaApp {
   async html({ svet = "" } = {}) {
     const st = Base.state();
     const D = Frakce.pohled(true);
-    const strany = [["stul", "Stůl", Okno.ceka(D)], ["frakce", "Frakce a cechy", 0], ["svet", "Svět", 0], ...(st.base ? [["panstvi", "Panství", 0]] : []), ["kronika", "Kronika", 0]];
+    const strany = [["stul", "Stůl", Okno.ceka(D)], ["frakce", "Frakce a cechy", 0], ["svet", "Svět", 0], ["panstvi", "Panství", 0], ["kronika", "Kronika", 0]];
     this.page = Vlozene.strana(this.page);
     if (!strany.some(([id]) => id === this.page)) this.page = "stul";
     const nav = strany
@@ -1013,10 +1108,10 @@ class Vlozene extends ZakladnaApp {
     let body = "";
     if (this.page === "stul") body = Okno.zalezitosti(D, this.ui);
     else if (this.page === "frakce") body = Okno.frakce(D, true, this.ui);
-    else if (this.page === "svet") body = svet + Okno.svet(D, this.ui, true) + this._pjPanstvi(st);
+    else if (this.page === "svet") body = svet + Okno.svet(D, this.ui, true);
     else if (this.page === "kronika") body = Okno.kronika(D, true, [...(st.log ?? []).filter((l) => !l.gm), ...GMNotes.list()]);
-    else body = await this._panstvi(st);
-    return `<div class="rise-vlozene" data-page="${this.page}/${this.sub}"><nav class="rise-podnav">${nav}<button type="button" class="rise-ocima" data-action="rupOci"><i class="fa-solid fa-eye"></i> Jak to vidí hráči</button></nav>${body}</div>`;
+    else body = st.base ? await this._panstvi(st) : this._pjPanstvi(st);
+    return `<div class="rise-vlozene" data-page="${this.page}/${this.sub}"><nav class="rise-podnav">${nav}<button type="button" class="rise-ocima" data-action="rupOci" aria-label="Jak to vidí hráči"><i class="fa-solid fa-eye"></i> <span>Jak to vidí hráči</span></button></nav>${body}</div>`;
   }
   /** Volá panel po každém vykreslení. Akce, které neznáme, necháme panelu. */
   pripoj(koren) {
@@ -1118,16 +1213,17 @@ Hooks.on("updateWorldTime", async (worldTime, dt) => {
   ZakladnaApp.obnov();
 });
 
-let turnBusy = false;
-Hooks.on("updateWorldTime", async (worldTime, dt) => {
-  if (!game.users.activeGM?.isSelf || turnBusy || !(dt > 0)) return;
-  if (!game.settings.get(MOD, "auto")) return;
+Hooks.on("updateWorldTime", (worldTime, dt) => {
+  if (!game.users.activeGM?.isSelf || !(dt > 0) || !game.settings.get(MOD, "auto")) return;
+  return Base.poRade(() => dobehniTahy(worldTime)).catch((e) => console.error(MOD, e));
+});
+/** Tahy, které měly do daného času proběhnout (nejvýš 4 týdny a 2 měsíce najednou). */
+async function dobehniTahy(worldTime) {
   const st0 = Base.state();
   if (!st0.base) return;
   const due = Math.floor((worldTime - (st0.base.lastTurn ?? worldTime)) / period());
   const rdue = st0.realm ? Math.floor((worldTime - (st0.realm.lastTurn ?? worldTime)) / Realm.period()) : 0;
   if (due < 1 && rdue < 1) return;
-  turnBusy = true;
   try {
     const runs = Math.min(Math.max(due, 0), 4);
     for (let i = 0; i < runs; i++) {
@@ -1152,19 +1248,29 @@ Hooks.on("updateWorldTime", async (worldTime, dt) => {
     if (rruns) await Journal.update();
   } catch (e) {
     console.error(MOD, e);
-  } finally {
-    turnBusy = false;
   }
-});
+}
+
+// Po překreslení se vrací jen to, co člověk opravdu rozepsal. Ostatní pole ukážou nový stav.
+const NASE = ".rise-vlozene, .rup-rise";
+for (const typ of ["input", "change"]) document.addEventListener(typ, (ev) => ev.target.name && ev.target.closest?.(NASE) && (ev.target._rupPsane = true), true);
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest?.("[data-action]");
+  if (!b?.closest(NASE)) return;
+  // Odeslané hodnoty si akce přečte hned, pak už rozepsané nejsou.
+  setTimeout(() => b.closest(".rup-form, .rise-ram, .rise-obsah, .rise-vlozene")?.querySelectorAll("[name]").forEach((x) => (x._rupPsane = false)));
+}, true);
 
 Hooks.once("ready", () => {
   game.modules.get(MOD).api = { open: (page) => ZakladnaApp.open(typeof page === "string" ? page : undefined), vPanelu: (prekresli) => Vlozene.vPanelu(prekresli), Frakce, Base, Realm, Journal, GMNotes, FACILITIES, EVENTS };
-  game.socket.on(SOCKET, async (msg) => {
+  game.socket.on(SOCKET, async (msg, odesilatel) => {
     if (msg?.type === "warn") {
       if (msg.to === game.user.id) ui.notifications.warn(msg.text);
       return;
     }
     if (!game.users.activeGM?.isSelf || !msg?.type) return;
+    // Kdo žádá, říká Foundry, ne zpráva sama. Hráč se tak nemůže vydávat za PJ.
+    if (msg.data && typeof odesilatel === "string") Object.assign(msg.data, { userId: odesilatel, userName: game.users.get(odesilatel)?.name });
     try {
       if (msg.type.startsWith("frk:")) await Frakce.proved(msg.type.slice(4), msg.data ?? {});
       else await Base.handle(msg.type, msg.data ?? {});

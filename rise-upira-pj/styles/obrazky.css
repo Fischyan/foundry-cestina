@@ -1,0 +1,30 @@
+/* Ukázat obrázek přes odkaz. Barvy a písma jen z proměnných --rup-* */
+.rup-obrazky .window-content { overflow: auto; }
+.rup-obr { display: flex; flex-direction: column; gap: 10px; padding: 12px; min-height: 100%; }
+.rup-obr > * { flex: 0 0 auto; }
+.rup-obr.nad { outline: 2px dashed var(--rup-gold); outline-offset: -6px; }
+.rup-obr p, .rup-obr h3, .rup-obr fieldset { margin: 0; }
+.rup-obr-pole input { display: block; width: 100%; margin-top: 4px; }
+.rup-obr-nahled { display: flex; justify-content: center; align-items: center; min-height: 120px; border: 1px solid var(--rup-line); border-radius: 6px; background: var(--rup-night); }
+.rup-obr-nahled:empty::before { content: "Tady uvidíš náhled"; color: var(--rup-text-dim); }
+.rup-obr-nahled img { max-width: 100%; max-height: 240px; border: none; object-fit: contain; }
+.rup-obr [data-druh="chyba"] { color: var(--rup-bad); }
+.rup-obr [data-druh="pozor"] { color: var(--rup-warn); }
+.rup-obr-hraci { border: 1px solid var(--rup-line); border-radius: 6px; padding: 6px 10px; }
+.rup-obr-hraci .rup-pick { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.rup-obr-stav { margin-left: auto; color: var(--rup-text-dim); }
+.rup-obr-stav[data-stav="vidi"] { color: var(--rup-ok); }
+.rup-obr-stav[data-stav="chyba"], .rup-obr-stav[data-stav="mlci"] { color: var(--rup-warn); }
+.rup-obr .rup-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.rup-obr .rup-buttons button { flex: 1 1 150px; min-height: 36px; }
+.rup-obr button[hidden] { display: none; }
+.rup-obr button:disabled { opacity: 0.45; cursor: default; }
+.rup-obr-radek { display: flex; gap: 6px; margin-bottom: 4px; }
+.rup-obr-radek .rup-obr-vyber { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-start; gap: 10px; height: auto; padding: 4px; text-align: left; }
+.rup-obr-vyber img { width: 48px; height: 48px; flex: 0 0 48px; object-fit: cover; border: none; border-radius: 4px; }
+.rup-obr-vyber span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rup-obr-vyber small { display: block; color: var(--rup-text-dim); }
+.rup-obr-radek .rup-obr-smaz { flex: 0 0 40px; height: auto; }
+.rup-obrazek figure { margin: 0; padding: 8px; text-align: center; }
+.rup-obrazek figure img { display: block; margin: 0 auto; max-width: 90vw; max-height: 80vh; border: none; }
+.rup-obrazek figcaption { padding-top: 8px; font-family: var(--rup-title-font); font-size: 1.3em; color: var(--rup-parchment); }

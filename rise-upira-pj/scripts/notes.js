@@ -1,5 +1,6 @@
 // Říše upíra – Poznámky PJ (čtení deníků přímo v panelu) a režim pro telefon.
 
+import { norm } from "./pravidla.js";
 import { layout, headings, headingItems } from "./rozvrzeni.js";
 
 const MOD = "rise-upira-pj";
@@ -51,18 +52,18 @@ export const Notes = {
 
   /** Hledání v názvech deníků, stránek i v textu. Originál se přeskočí. */
   search(q) {
-    q = String(q ?? "").trim().toLocaleLowerCase("cs");
+    q = norm(q);
     if (q.length < 2) return [];
     const out = [];
     for (const j of game.journal) {
       if (j.id === ORIGINAL) continue;
-      const jHit = j.name.toLocaleLowerCase("cs").includes(q);
+      const jHit = norm(j.name).includes(q);
       for (const p of j.pages) {
         const name = p.name ?? "";
         const text = p.type === "text" ? this.plain(p.text?.content) : "";
-        const low = text.toLocaleLowerCase("cs");
+        const low = norm(text);
         const i = low.indexOf(q);
-        const nHit = name.toLocaleLowerCase("cs").includes(q);
+        const nHit = norm(name).includes(q);
         if (!nHit && i < 0 && !jHit) continue;
         const snip = i >= 0 ? `${i > 40 ? "…" : ""}${text.slice(Math.max(0, i - 40), i + q.length + 60)}…` : "";
         out.push({ j, p, snip, score: (nHit ? 2 : 0) + (jHit ? 1 : 0) + (i >= 0 ? 1 : 0) });

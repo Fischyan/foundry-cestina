@@ -2,7 +2,7 @@
   "id": "rise-upira-pj",
   "title": "Říše upíra – PJ panel",
   "description": "Český panel pro vypravěče. Sezení (obsah večera, další scéna s mapou a hudbou, tajemství), družina, hledání v pravidlech, poznámky, síla boje, kontrola přípravy, výroba, pokladna, fronty a reputace. Data ukládá do deníků světa.",
-  "version": "1.9.1",
+  "version": "1.10.0",
   "authors": [
     {
       "name": "Yancho"
@@ -16,7 +16,8 @@
     "scripts/main.js"
   ],
   "styles": [
-    "styles/panel.css"
+    "styles/panel.css",
+    "styles/obrazky.css"
   ],
   "socket": true,
   "relationships": {

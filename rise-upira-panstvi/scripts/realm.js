@@ -2,7 +2,7 @@
 // Vlastní pravidla pro D&D 5e. Kontroly: k20 + ukazatel proti DC 10 + hexy/4.
 import { STATS, ROLES, RESOURCES, REALM_SIZES, TERRAIN, IMPROVEMENTS, SETTLEMENT_SIZES, BUILDINGS, ACTIVITIES, REALM_EVENTS } from "./data.js";
 import { renderPanorama } from "./panorama.js";
-import { MOD, warn, esc, num, daySeconds, gameDate, partyActors, roll, kraje, GMNotes } from "./util.js";
+import { MOD, warn, esc, num, daySeconds, gameDate, partyActors, roll, kraje, GMNotes, napovedaSveta } from "./util.js";
 
 const BLD = Object.fromEntries(BUILDINGS.map((b) => [b.id, b]));
 const ACT = Object.fromEntries(ACTIVITIES.map((a) => [a.id, a]));
@@ -690,6 +690,7 @@ export const Realm = {
         break;
       }
     }
+    if (ev.pj) gm.push(`${esc(ev.name)}: ${esc(ev.pj)}`);
     if (ev.id !== "klid") pub.push(`<em>Událost – ${esc(ev.name)}:</em> ${evTxt}`);
 
     // 7) Následky neklidu (jen při dlouhém zanedbání)
@@ -724,15 +725,7 @@ export const Realm = {
       });
   },
 
-  frontHint() {
-    try {
-      const fr = game.settings.get("rise-upira-pj", "fronts") ?? [];
-      const top = [...fr].sort((a, b) => b.value / b.max - a.value / a.max).slice(0, 2);
-      return top.length ? `Nejblíž k naplnění: ${top.map((c) => `${esc(c.name)} (${c.value}/${c.max})`).join(", ")}.` : "";
-    } catch (e) {
-      return "";
-    }
-  },
+  frontHint: napovedaSveta,
 
   period: realmPeriod
 };
@@ -852,7 +845,7 @@ ${gm ? `<a data-action="realmUnclaim" data-key="${h.key}" data-tooltip="Odebrat 
       const sz = Realm.settlementSize(S);
       const h = R.hexes.find((x) => x.key === S.hexKey);
       const nas = K[h?.kraj]?.nasobek ?? 1;
-      const blds = S.buildings.map((b) => `<li>${esc(BLD[b.type]?.name)}${b.status === "stavba" ? ` <em>(staví se do ${gameDate(b.readyAt)})</em>` : ""}</li>`).join("");
+      const blds = S.buildings.map((b) => `<li>${esc(BLD[b.type]?.name)}${b.status === "stavba" ? ` <em>(hotovo s prvním tahem po ${gameDate(b.readyAt)})</em>` : ""}</li>`).join("");
       const opts = BUILDINGS.map((d) => `<option value="${d.id}">${esc(d.name)} – ${Math.round(d.cost * nas)} zl, ${Realm.matText(d.mat)}: ${esc(d.text)}</option>`).join("");
       return `<div class="rup-recipe rise-osada"><h3>${R.settlements[0] === S ? `<i class="fa-solid fa-crown"></i> ` : ""}${esc(S.name)} <small>${sz.name}</small></h3>${renderPanorama(S, h?.terrain)}
 <p class="rise-meta"><span><i class="fa-solid fa-trowel-bricks"></i> ${S.buildings.length} z ${sz.slots} budov</span><span><i class="fa-solid fa-wheat-awn"></i> jídlo ${sz.food} za měsíc</span></p>

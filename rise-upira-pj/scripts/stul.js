@@ -279,7 +279,8 @@ export const Stul = {
       .join("");
     return `<h3>Dořešit po sezení</h3>
 <div class="rup-inline"><input type="text" name="todo" value="${esc(value)}" placeholder="Zapiš otázku a hraj dál" enterkeyhint="done"><button type="button" data-action="stul" data-do="todoAdd">Zapsat</button></div>
-${items ? `<ul class="rup-checks">${items}</ul>` : ""}`;
+${items ? `<ul class="rup-checks">${items}</ul>` : ""}
+<button type="button" class="rup-obrazek-tl" data-action="obrazek"><i class="fa-solid fa-image"></i> Ukázat hráčům obrázek</button>`;
   },
 
   async render(panel) {

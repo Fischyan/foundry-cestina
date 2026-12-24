@@ -1,5 +1,5 @@
 // Říše upíra – PJ panel (Foundry v14, dnd5e 6.x)
-import { DEFAULT_RECIPES, PART_SOURCES, PART_ALIASES } from "./recipes.js";
+import { DEFAULT_RECIPES, PART_ALIASES } from "./recipes.js";
 import { card, CARD_ACTIONS } from "./ui.js";
 import { initAutomation, snapshot, Bundle } from "./automation.js";
 import { Notes, Phone } from "./notes.js";
@@ -10,8 +10,10 @@ import { Stul, initStul } from "./stul.js";
 import { Pravidla } from "./pravidla.js";
 import { Boj, initBoj } from "./boj.js";
 import { Kontrola } from "./kontrola.js";
+import { Vyroba, hlidejVyrobu } from "./vyroba.js";
 import "./skryta-jmena.js";
 import "./korist.js";
+import { Obrazky } from "./obrazky.js";
 
 const MOD = "rise-upira-pj";
 const W = "world";
@@ -140,11 +142,18 @@ function deleriumOf(actor) {
     const m = it.name.match(DEL_RE);
     if (!m) continue;
     const size = DEL_SIZES.find((s) => s.toLowerCase() === m[1].toLowerCase());
-    const q = Number(it.system.quantity ?? 1) || 1;
+    const q = kusu(it);
+    if (!q) continue;
     out.count[size] = (out.count[size] ?? 0) + q;
     out.value += q * (Number(it.system.price?.value) || 0);
   }
   return out;
+}
+
+/** Kolik kusů předmět má. Nula je nula, jen chybějící údaj znamená jeden kus. */
+function kusu(it) {
+  const q = Number(it?.system?.quantity ?? 1);
+  return Number.isFinite(q) ? Math.max(0, q) : 1;
 }
 
 /** Položka kompendia podle původního jména, i když ji čeština (Babele) přejmenovala. */
@@ -156,7 +165,7 @@ function itemsNamed(actor, name) {
   return actor.items.filter((i) => names.includes(i.name.toLowerCase()));
 }
 function itemQty(actor, name) {
-  return itemsNamed(actor, name).reduce((s, i) => s + (Number(i.system.quantity ?? 1) || 1), 0);
+  return itemsNamed(actor, name).reduce((s, i) => s + kusu(i), 0);
 }
 /** Cena jednoho kusu ve zlatých (stříbrné a měděné se přepočtou). */
 function priceGp(item) {
@@ -167,7 +176,8 @@ async function consumeItem(actor, name, qty) {
   let left = qty;
   for (const it of itemsNamed(actor, name)) {
     if (left <= 0) break;
-    const q = Number(it.system.quantity ?? 1) || 1;
+    const q = kusu(it);
+    if (!q) continue;
     if (q > left) {
       await it.update({ "system.quantity": q - left });
       left = 0;
@@ -236,7 +246,7 @@ const Renown = {
     const items = st.log
       .slice()
       .reverse()
-      .filter((l) => typeof l === "string" || st.f[l.fid]?.known)
+      .filter((l) => typeof l === "string" || (st.f[l.fid]?.known && !l.tise))
       .map((l) => {
         if (typeof l === "string") return `<li>${esc(l)}</li>`;
         const sign = l.delta > 0 ? "+" : "";
@@ -245,7 +255,8 @@ const Renown = {
       .join("");
     await setPage(j, "Záznam", `<h1>Záznam změn</h1><ul>${items}</ul>`);
   },
-  async change(fid, delta, reason, announce) {
+  /** tise: změna i důvod zůstanou jen v záznamu pro PJ, na stránku pro hráče se nepíšou. */
+  async change(fid, delta, reason, announce, { tise = false } = {}) {
     const st = this.state();
     const fj = game.journal.get(fid);
     const e = st.f[fid];
@@ -253,7 +264,7 @@ const Renown = {
     const after = Math.max(-10, Math.min(10, before + delta));
     e.value = after;
     // Skrytá frakce zůstává skrytá: body se vedou tajně a nic se neoznamuje.
-    st.log.push({ d: gameDate(), real: Date.now(), fid, name: fj?.name, delta, before, after, r: reason || "" });
+    st.log.push({ d: gameDate(), real: Date.now(), fid, name: fj?.name, delta, before, after, r: reason || "", ...(tise ? { tise } : {}) });
     await this.save(st);
     if (announce && e.known) {
       const up = level(after) !== level(before);
@@ -455,16 +466,11 @@ ${html}`
     const ok = parts.every((p) => p.have >= p.qty) && (r.scroll == null || spells.length > 0);
     return { parts, ok, spells };
   },
-  /** Seznam surovin: co postava má a u chybějících i kde je vzít. */
-  partsList(s, have) {
-    if (!s.parts.length) return "<li>Bez surovin.</li>";
-    return s.parts
-      .map((p) => {
-        const ok = p.have >= p.qty;
-        const kde = ok ? "" : PART_SOURCES[p.name];
-        return `<li class="${ok ? "ok" : "bad"}">${p.qty}× ${esc(p.name)} (${have} ${p.have})${kde ? ` – ${esc(kde)}` : ""}</li>`;
-      })
-      .join("");
+  /** Umí postava s nástrojem nebo dovedností z receptu? Bez toho je hod o dost těžší. */
+  umi(actor, r) {
+    if (r.check?.tool) return Number(actor.system.tools?.[r.check.tool]?.value) > 0;
+    if (r.check?.skill) return Number(actor.system.skills?.[r.check.skill]?.value) > 0;
+    return true;
   },
   /** HTML výběru kouzla pro svitek (prázdné, když recept není svitek). */
   spellSelect(actor, r, spellId) {
@@ -476,6 +482,13 @@ ${html}`
       .map((sp) => `<option value="${sp.id}" ${sp.id === spellId ? "selected" : ""}>${esc(sp.name)}</option>`)
       .join("");
     return `<div class="rup-form"><label>Kouzlo na svitek <select name="craftSpell">${opts}</select></label></div>`;
+  },
+  /** Obrázek výrobku do seznamu, jen z rejstříku, nic se nenačítá. */
+  img(r) {
+    if (r.scroll != null) return "icons/sundries/scrolls/scroll-bound-brown-tan.webp";
+    if (!r.result) return null;
+    const obr = (r.result.world && game.items.getName(r.result.world)?.img) || vKompendiu(game.packs.get(r.result.pack), r.result.name)?.img;
+    return obr || null;
   },
   async resultData(r, actor = null, opts = {}) {
     if (r.scroll != null) {
@@ -546,12 +559,25 @@ ${html}`
       return;
     }
     game.socket.emit(SOCKET, { type: "craft", actorId: actor.id, recipeId: r.id, total, userId: game.user.id, spellId: opts.spellId ?? null });
-    ui.notifications.info("Hotovo, PJ zpracovává výsledek…");
+    return "odeslano";
   },
-  async apply(actor, r, total, opts = {}) {
+  /** Výsledky se zpracují po jednom: dva hody za sebou nesmí vzít tytéž suroviny dvakrát. */
+  _rada: Promise.resolve(),
+  apply(actor, r, total, opts = {}) {
+    const beh = this._rada.then(() => this._apply(actor, r, total, opts));
+    this._rada = beh.catch(() => {});
+    return beh;
+  },
+  async _apply(actor, r, total, opts) {
+    const stav = this.status(actor, r);
+    if (!stav.ok) {
+      ui.notifications.warn(`${actor.name}: ${r.name}, na výrobu už chybí suroviny. Nic se nezměnilo.`);
+      return false;
+    }
     const success = total >= r.dc;
     const badFail = !success && total <= r.dc - 5;
     let lines = [];
+    let chyba = false;
     if (success) {
       // Cena výrobku = hodnota surovin, aby se nedal prodat se ziskem.
       let inputValue = 0;
@@ -559,27 +585,28 @@ ${html}`
         const [src] = itemsNamed(actor, p.name);
         inputValue += priceGp(src) * p.qty;
       }
-      for (const p of r.parts ?? []) await consumeItem(actor, p.name, p.qty);
+      // Nejdřív výrobek, až potom suroviny. Když se výrobek nepovede vložit, postava o nic nepřijde.
       const data = await this.resultData(r, actor, opts);
       if (data) {
         data.flags.world.rupCrafted.by = actor.name;
         const q = data.system.quantity || 1;
         data.system.price = { value: Math.round((inputValue / q) * 100) / 100, denomination: "gp" };
         const made = await actor.createEmbeddedDocuments("Item", [data]);
-        if (!made?.length) lines.push(`<em>Předmět se nepodařilo vložit do inventáře, přidej ho ručně.</em>`);
-        else lines.push(`Hotovo: <strong>${esc(data.name)}</strong>${data.system.quantity > 1 ? ` ×${data.system.quantity}` : ""}.`);
-      } else {
-        lines.push(`Hotovo. <em>PJ přidá výrobek ručně.</em>`);
-      }
+        if (made?.length) lines.push(`Hotovo: <strong>${esc(data.name)}</strong>${data.system.quantity > 1 ? ` ×${data.system.quantity}` : ""}.`);
+        else chyba = true;
+      } else if (r.result === null) lines.push("Hotovo. <em>Výrobek předá PJ.</em>");
+      else chyba = true;
+      if (chyba) lines.push("Hod se povedl, ale výrobek se nepodařilo vložit do batohu. Suroviny zůstaly, dořeší to PJ.");
+      else for (const p of r.parts ?? []) await consumeItem(actor, p.name, p.qty);
     } else {
       if (badFail) for (const p of r.parts ?? []) await consumeItem(actor, p.name, p.qty);
       lines.push(
         badFail
-          ? "Nezdar o 5 a více: čas i suroviny jsou pryč."
-          : "Nezdar: čas je ztracen, suroviny zůstaly."
+          ? "Nevyšlo to, a hodně: čas i suroviny jsou pryč."
+          : "Nevyšlo to: čas je pryč, suroviny zůstaly."
       );
     }
-    if (r.risk) lines.push(`${esc(r.risk.text)} [[/save ability=con dc=${r.risk.dc}]]`);
+    if (r.risk && !chyba) lines.push(`${esc(r.risk.text)} [[/save ability=con dc=${r.risk.dc}]]`);
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
       content: card({
@@ -590,8 +617,7 @@ ${html}`
         body: `<p>${lines.join("</p><p>")}</p>`
       })
     });
-    PJPanel.instance?.rendered && PJPanel.instance.render();
-    CraftApp.instance?.rendered && CraftApp.instance.render();
+    return true;
   }
 };
 
@@ -631,7 +657,7 @@ const Harvest = {
     const type = String(actor.system.details?.type?.value ?? "").toLowerCase();
     if (/krysán|krysí|ratling/.test(name)) return by("krysan");
     if (/up[ií]r|vampir|hnusokrev|spawn/.test(name)) return by("upir");
-    if (/opar|haze|husk|m[aá]toha|schr[aá]nka|kolos/.test(name)) return by("opar");
+    if (/(^|[^a-zá-ž])opar|haze|husk|m[aá]toha|schr[aá]nka|kolos/.test(name)) return by("opar");
     if (/vyvrhel|delerium|deleri/.test(name)) return by("vyvrhel");
     if (type === "undead") return by("nemrtvy");
     if (type === "beast") return by("lov");
@@ -680,7 +706,7 @@ const Harvest = {
           continue;
         }
         const have = actor.items.find((i) => i.name === p.name);
-        if (have) await have.update({ "system.quantity": (Number(have.system.quantity) || 1) + q });
+        if (have) await have.update({ "system.quantity": kusu(have) + q });
         else {
           const data = src.toObject();
           delete data._id;
@@ -711,95 +737,70 @@ const Harvest = {
 
 class CraftApp extends ApplicationV2 {
   static instance;
-  actorId = null;
-  recipeId = null;
-  spellId = null;
+  vyroba = Vyroba.stav();
 
   static DEFAULT_OPTIONS = {
     id: "rup-craft",
     classes: ["rup-panel"],
     window: { title: "Výroba", icon: "fa-solid fa-hammer", resizable: true },
-    position: { width: 520, height: 560 },
-    actions: { craftDo: CraftApp.#onCraft, openRecipes: CraftApp.#onRecipes }
+    position: { width: 900, height: 680 },
+    actions: { vyr: CraftApp.#onVyr }
   };
 
+  /** PJ má výrobu v panelu, hráč v tomhle okně. */
   static open() {
+    if (game.user.isGM) return PJPanel.openTab("craft");
     this.instance ??= new CraftApp();
     this.instance.render({ force: true });
     return this.instance;
   }
 
-  actors() {
-    return game.user.isGM ? partyActors() : game.actors.filter((a) => a.type === "character" && a.isOwner);
-  }
-
   async _renderHTML() {
-    const actors = this.actors();
-    if (!actors.length) return `<section class="rup-body"><p>Nemáš žádnou postavu.</p></section>`;
-    const actor = game.actors.get(this.actorId) ?? game.user.character ?? actors[0];
-    const recipes = Crafting.recipes().filter((x) => x.result !== null || game.user.isGM);
-    const r = recipes.find((x) => x.id === this.recipeId) ?? recipes[0];
-    this.actorId = actor.id;
-    this.recipeId = r.id;
-    const s = Crafting.status(actor, r);
-    const aOpts = actors.map((a) => `<option value="${a.id}" ${a.id === actor.id ? "selected" : ""}>${esc(a.name)}</option>`).join("");
-    const cats = [...new Set(recipes.map((x) => x.cat))];
-    const rOpts = cats
-      .map((c) => `<optgroup label="${esc(c)}">${recipes.filter((x) => x.cat === c).map((x) => `<option value="${x.id}" ${x.id === r.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`)
-      .join("");
-    return `<section class="rup-body">
-<div class="rup-form rup-grid">
-<label>Postava <select name="craftActor">${aOpts}</select></label>
-<label>Recept <select name="craftRecipe">${rOpts}</select></label>
-</div>
-<div class="rup-recipe">
-<h3>${esc(r.name)}</h3>
-<p><strong>Hod:</strong> ${esc(Crafting.checkLabel(r))}, SO ${r.dc} · <strong>Doba:</strong> ${esc(r.time)}</p>
-${r.requires ? `<p><strong>Podmínka:</strong> ${esc(r.requires)}</p>` : ""}
-<ul class="rup-parts">${Crafting.partsList(s, "máš")}</ul>
-${Crafting.spellSelect(actor, r, this.spellId)}
-${r.risk ? `<p class="rup-warn"><i class="fa-solid fa-biohazard"></i> ${esc(r.risk.text)} (SO ${r.risk.dc})</p>` : ""}
-${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}
-</div>
-<div class="rup-buttons"><button type="button" data-action="craftDo" ${s.ok ? "" : "disabled"}><i class="fa-solid fa-hammer"></i> Vyrobit</button>
-<button type="button" data-action="openRecipes"><i class="fa-solid fa-book"></i> Všechny recepty</button></div>
-<p class="rup-hint">Výrobu ohlas PJ: potřebuješ volný čas (dny volna). Úspěch: suroviny se spotřebují a předmět je v inventáři. Neúspěch: ztratíš jen čas, o 5 a víc i suroviny.</p>
-</section>`;
+    return `<section class="rup-body" data-tab="craft">${await Vyroba.render(this.vyroba)}</section>`;
   }
-
   _replaceHTML(result, content) {
-    content.innerHTML = result;
+    vymenVyrobu(content, () => (content.innerHTML = result), this.nahoru);
+    this.nahoru = false;
   }
-
   _onRender(context, options) {
     super._onRender?.(context, options);
-    const el = this.element;
-    el.querySelector('select[name="craftActor"]')?.addEventListener("change", (ev) => {
-      this.actorId = ev.target.value;
-      this.render();
-    });
-    el.querySelector('select[name="craftRecipe"]')?.addEventListener("change", (ev) => {
-      this.recipeId = ev.target.value;
-      this.spellId = null;
-      this.render();
-    });
-    const sp = el.querySelector('select[name="craftSpell"]');
-    if (sp) {
-      this.spellId = sp.value;
-      sp.addEventListener("change", (ev) => (this.spellId = ev.target.value));
-    }
+    Vyroba.bind(this.element, this.vyroba, () => this.render());
   }
+  static async #onVyr(ev, target) {
+    await spustVyrobu(this, target);
+  }
+}
 
-  static async #onCraft() {
-    const actor = game.actors.get(this.actorId);
-    const r = Crafting.recipes().find((x) => x.id === this.recipeId);
-    if (!actor || !r) return;
-    await Crafting.craft(actor, r, { spellId: this.spellId });
-    this.render();
+/** Akce výroby pro obě okna: dvojklik ji nespustí podruhé a chyba nezůstane potichu. */
+async function spustVyrobu(okno, target) {
+  if (okno.vyrabi) return;
+  okno.vyrabi = true;
+  try {
+    okno.nahoru = await Vyroba.action(okno.vyroba, target, () => okno.render());
+  } catch (e) {
+    console.error(MOD, e);
+    ui.notifications.error(`Nepovedlo se: ${e.message}`);
+  } finally {
+    okno.vyrabi = false;
   }
-  static #onRecipes() {
-    findJournal("recipes")?.sheet?.render(true);
-  }
+  okno.render();
+}
+
+/** Překreslení výroby: seznam vlevo zůstane tam, kde byl, detail vpravo začne při nové volbě nahoře. */
+function vymenVyrobu(content, vymen, detailNahoru) {
+  const kde = [".rup-body", ".rup-vyr-seznam", ".rup-vyr-detail"];
+  const cast = (el) => el.querySelector(".rup-vyroba")?.dataset.cast;
+  const stara = cast(content);
+  const y = kde.map((k) => content.querySelector(k)?.scrollTop ?? 0);
+  const otevrene = [...content.querySelectorAll(".rup-vyroba details[data-keep][open]")].map((d) => d.dataset.keep);
+  vymen();
+  if (!stara || stara !== cast(content)) return;
+  if (detailNahoru) y[2] = 0;
+  kde.forEach((k, i) => {
+    const el = content.querySelector(k);
+    if (el) el.scrollTop = y[i];
+  });
+  for (const d of content.querySelectorAll(".rup-vyroba details[data-keep]")) if (otevrene.includes(d.dataset.keep)) d.open = true;
 }
 
 /* ------------------------------------------------------------------ */
@@ -979,7 +980,7 @@ const Fronts = {
     if (!c) return;
     c.value = Math.max(0, Math.min(c.max, c.value + d));
     await this.save(l);
-    if (c.value >= c.max) ui.notifications.warn(`Fronta „${c.name}“ je naplněná – nastává její událost.`);
+    if (c.value >= c.max) ui.notifications.warn(`Událost „${c.name}“ právě nastává, je naplněná.`);
   },
   async setTempo(id, tempo) {
     const l = this.list();
@@ -1131,7 +1132,7 @@ const MORE = [
   ["Při hře", [
     ["fight", "Síla boje", "fa-skull-crossbones", "Zvládne to družina?"],
     ["time", "Čas a počasí", "fa-cloud-sun", "Posunout čas, vylosovat počasí"],
-    ["craft", "Výroba", "fa-hammer", "Recepty a sběr z nestvůr"],
+    ["craft", "Výroba", "fa-hammer", "Běžné věci, velká díla, suroviny"],
     ["ledger", "Pokladna", "fa-coins", "Kdo má kolik, příjmy a výdaje"]
   ]],
   ["Mezi sezeními", [
@@ -1151,6 +1152,10 @@ const frakceApi = () => {
 const VE_FRAKCICH = { fronts: "svet", renown: "frakce" };
 const MORE_TABS = new Map(MORE.flatMap(([, tabs]) => tabs.map((t) => [t[0], t])));
 
+const KLIDNE = new Set(["read", "secret", "todoAdd", "todoDone"]);
+/** Pole se stejným jménem (příkazy staveb, osady) rozliší i jejich data-*. */
+const klicPole = (x) => JSON.stringify([x.name, { ...x.dataset }]);
+
 class PJPanel extends ApplicationV2 {
   static instance;
   tab = "stul";
@@ -1158,9 +1163,7 @@ class PJPanel extends ApplicationV2 {
   rule = { q: "", id: null };
   boj = { items: [], q: "" };
   check = { id: null };
-  craftActor = null;
-  craftRecipe = null;
-  craftSpell = null;
+  vyroba = Vyroba.stav();
   showHidden = false;
   note = { j: null, p: null, q: "" };
 
@@ -1171,7 +1174,11 @@ class PJPanel extends ApplicationV2 {
     position: { width: 1000, height: 800 },
     actions: {
       rupTab: PJPanel.#onTab,
-      stul: PJPanel.guard((panel, t) => Stul.action(panel, t)),
+      stul: function (ev, t) {
+        // Přepnutí mapy a hudby trvá. Číst, odškrtávat a zapisovat jde i mezitím.
+        return (KLIDNE.has(t.dataset.do) ? PJPanel.klidne : PJPanel.guard((panel, el) => Stul.action(panel, el))).call(this, ev, t);
+      },
+      obrazek: () => Obrazky.open(),
       rule: PJPanel.guard((panel, t) => Pravidla.action(panel, t)),
       boj: PJPanel.guard((panel, t) => Boj.action(panel, t)),
       check: PJPanel.guard((panel, t) => Kontrola.action(panel, t)),
@@ -1180,28 +1187,28 @@ class PJPanel extends ApplicationV2 {
       sceneView: PJPanel.#onSceneView,
       sceneActivate: PJPanel.#onSceneActivate,
       openSheet: PJPanel.#onOpenSheet,
-      advance: PJPanel.#onAdvance,
-      morning: PJPanel.#onMorning,
+      advance: PJPanel.jednou(PJPanel.#onAdvance),
+      morning: PJPanel.jednou(PJPanel.#onMorning),
       weather: PJPanel.#onWeather,
       macro: PJPanel.#onMacro,
-      renown: PJPanel.#onRenown,
+      renown: PJPanel.jednou(PJPanel.#onRenown),
       known: PJPanel.#onKnown,
       openJournal: PJPanel.#onOpenJournal,
-      ledgerAdd: PJPanel.#onLedgerAdd,
+      ledgerAdd: PJPanel.jednou(PJPanel.#onLedgerAdd),
       ledgerRefresh: PJPanel.#onLedgerRefresh,
-      craft: PJPanel.#onCraft,
+      vyr: function (ev, t) {
+        return spustVyrobu(this, t);
+      },
       refresh: PJPanel.#onRefresh,
       sessionNo: PJPanel.#onSessionNo,
       openPrep: PJPanel.#onOpenPrep,
       gmScreen: PJPanel.#onGmScreen,
-      front: PJPanel.#onFront,
+      front: PJPanel.jednou(PJPanel.#onFront),
       frontAdd: PJPanel.#onFrontAdd,
       frontDel: PJPanel.#onFrontDel,
       showHidden: PJPanel.#onShowHidden,
       openCraft: () => CraftApp.open(),
       openRealm: () => game.modules.get("rise-upira-panstvi")?.api?.open?.(),
-      harvest: PJPanel.#onHarvest,
-      harvestToken: PJPanel.#onHarvestToken,
       bundleCheck: PJPanel.#onBundleCheck,
       bundleApply: PJPanel.#onBundleApply,
       bundleUndo: PJPanel.#onBundleUndo,
@@ -1241,6 +1248,23 @@ class PJPanel extends ApplicationV2 {
         this.busy = false;
       }
     };
+  }
+
+  static async klidne(ev, t) {
+    if (this.busyCteni) return;
+    this.busyCteni = true;
+    try {
+      await Stul.action(this, t);
+    } catch (e) {
+      console.error(MOD, e);
+      ui.notifications.error(`Nepovedlo se: ${e.message}`);
+    } finally {
+      this.busyCteni = false;
+    }
+  }
+  /** Totéž pro starší akce, které pracují s this. */
+  static jednou(fn) {
+    return PJPanel.guard((panel, t) => fn.call(panel, null, t));
   }
 
   static open() {
@@ -1322,8 +1346,13 @@ class PJPanel extends ApplicationV2 {
     this.opened ??= new Set();
     for (const d of old?.querySelectorAll("details[data-keep]") ?? []) this.opened[d.open ? "add" : "delete"](d.dataset.keep);
     const stranka = (el) => el?.querySelector(".rise-vlozene")?.dataset.page;
-    const pole = same && stranka(old) ? [stranka(old), [...old.querySelectorAll(".rise-vlozene :is(input:not([type=checkbox]), textarea, select)[name]")].map((x) => [x.name, x.value])] : null;
+    const pole = same && stranka(old) ? [stranka(old), [...old.querySelectorAll(".rise-vlozene :is(input, textarea, select)[name]")].filter((x) => x._rupPsane).map((x) => [klicPole(x), x.type === "checkbox" ? x.checked : x.value])] : null;
     const typed = same ? (old.querySelector('input[name="todo"]')?.value ?? "") : "";
+    if (same && this.tab === "craft" && !this.scrollTo) {
+      const nahoru = this.nahoru;
+      this.nahoru = false;
+      return vymenVyrobu(content, () => (content.innerHTML = result), nahoru);
+    }
     // Obsah rozbalený na telefonu se nesmí zavřít jen proto, že se panel mezitím sám překreslil.
     const shownKey = (el) => JSON.stringify({ ...el?.querySelector(".rup-toc .rup-step.shown")?.dataset });
     const tocOpen = same && !this.scrollTo && old.querySelector(".rup-toc:not(.closed)") ? shownKey(old) : null;
@@ -1332,7 +1361,14 @@ class PJPanel extends ApplicationV2 {
     if (!body) return;
     if (tocOpen && tocOpen === shownKey(body)) body.querySelector(".rup-toc")?.classList.remove("closed");
     for (const d of body.querySelectorAll("details[data-keep]")) d.open = this.opened.has(d.dataset.keep);
-    if (pole && pole[0] === stranka(body)) for (const [n, h] of pole[1]) for (const x of body.querySelectorAll(`.rise-vlozene [name="${n}"]`)) x.value = h;
+    if (pole && pole[0] === stranka(body)) {
+      const psane = new Map(pole[1]);
+      for (const x of body.querySelectorAll(".rise-vlozene [name]")) {
+        if (!psane.has(klicPole(x))) continue;
+        x[x.type === "checkbox" ? "checked" : "value"] = psane.get(klicPole(x));
+        x._rupPsane = true;
+      }
+    }
     const todo = body.querySelector('input[name="todo"]');
     if (todo && typed) todo.value = typed;
     const side = body.querySelector(".rup-side .rup-toc");
@@ -1371,7 +1407,7 @@ class PJPanel extends ApplicationV2 {
   async _tab_more() {
     const groups = MORE.map(
       ([title, tabs]) =>
-        `<h3>${title}</h3><div class="rup-menu">${tabs.filter(([id]) => !(frakceApi() && VE_FRAKCICH[id])).map(([id, label, icon, hint]) => `<button type="button" data-action="rupTab" data-tab="${id}"><i class="fa-solid ${icon}"></i><span>${label}<small>${hint}</small></span></button>`).join("")}</div>`
+        `<h3>${title}</h3><div class="rup-menu">${tabs.filter(([id]) => !(frakceApi() && VE_FRAKCICH[id])).map(([id, label, icon, hint]) => `<button type="button" data-action="rupTab" data-tab="${id}"><i class="fa-solid ${icon}"></i><span>${label}<small>${hint}</small></span></button>`).join("")}${title === "Mezi sezeními" && frakceApi() ? `<button type="button" data-action="rupTab" data-tab="frakce" data-page="panstvi"><i class="fa-solid fa-house-flag"></i><span>Panství družiny<small>Založit základnu, stavby a území</small></span></button>` : title === "Při hře" ? `<button type="button" data-action="obrazek"><i class="fa-solid fa-image"></i><span>Ukázat obrázek<small>Vložíš odkaz a hráči ho hned uvidí</small></span></button>` : ""}</div>`
     ).join("");
     const extra = [
       !frakceApi() && game.modules.get("rise-upira-panstvi")?.active ? `<button type="button" data-action="openRealm"><i class="fa-solid fa-house-flag"></i> Panství</button>` : "",
@@ -1619,7 +1655,7 @@ ${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-act
 <h3>Nový záznam</h3>
 <div class="rup-form rup-grid">
 <label>Částka (zl) <input type="number" name="amt" step="0.01" min="0" value="0"></label>
-<label>Směr <select name="dir"><option value="1">Příjem</option><option value="-1">Výdaj</option></select></label>
+<label>Směr <select name="dir"><option value="">Vyber…</option><option value="1">Příjem</option><option value="-1">Výdaj</option></select></label>
 <label>Druh <select name="cat">${LEDGER_CATS.map((c) => `<option>${c}</option>`).join("")}</select></label>
 <label>Peníze postavě <select name="who">${opts}</select></label>
 <label class="rup-wide">Poznámka <input type="text" name="note" placeholder="např. výkup 2 úlomků u Gainsburyho"></label>
@@ -1632,52 +1668,7 @@ ${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-act
   }
 
   async _tab_craft() {
-    const party = partyActors();
-    const recipes = Crafting.recipes();
-    const actor = game.actors.get(this.craftActor) ?? party[0];
-    const r = recipes.find((x) => x.id === this.craftRecipe) ?? recipes[0];
-    if (!actor) return "<p>Žádná hráčská postava.</p>";
-    this.craftActor = actor.id;
-    this.craftRecipe = r.id;
-    const s = Crafting.status(actor, r);
-    const aOpts = party.map((a) => `<option value="${a.id}" ${a.id === actor.id ? "selected" : ""}>${esc(a.name)}</option>`).join("");
-    const cats = [...new Set(recipes.map((x) => x.cat))];
-    const rOpts = cats
-      .map(
-        (c) =>
-          `<optgroup label="${esc(c)}">${recipes
-            .filter((x) => x.cat === c)
-            .map((x) => `<option value="${x.id}" ${x.id === r.id ? "selected" : ""}>${esc(x.name)}</option>`)
-            .join("")}</optgroup>`
-      )
-      .join("");
-    const rj = findJournal("recipes");
-    return `
-<div class="rup-form rup-grid">
-<label>Postava <select name="craftActor">${aOpts}</select></label>
-<label>Recept <select name="craftRecipe">${rOpts}</select></label>
-</div>
-<div class="rup-recipe">
-<h3>${esc(r.name)}</h3>
-<p><strong>Hod:</strong> ${esc(Crafting.checkLabel(r))}, SO ${r.dc} · <strong>Doba:</strong> ${esc(r.time)}</p>
-${r.requires ? `<p><strong>Podmínka:</strong> ${esc(r.requires)}</p>` : ""}
-<ul class="rup-parts">${Crafting.partsList(s, "má")}</ul>
-${Crafting.spellSelect(actor, r, this.craftSpell)}
-${r.risk ? `<p class="rup-warn"><i class="fa-solid fa-biohazard"></i> ${esc(r.risk.text)} (SO ${r.risk.dc})</p>` : ""}
-${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}
-</div>
-<div class="rup-buttons"><button type="button" data-action="craft" ${s.ok ? "" : "disabled"}><i class="fa-solid fa-hammer"></i> Vyrobit: hodí a odečte suroviny</button>
-${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><i class="fa-solid fa-book"></i> Recepty pro hráče</button>` : ""}</div>
-<p class="rup-hint">Výroba nestojí mince. Úspěch: spotřebuje suroviny a předmět dá postavě. Neúspěch: ztráta času, o 5 a víc i surovin. Hráči mají vlastní okno Výroba (kladivo na levé liště).</p>
-<h3>Sběr surovin</h3>
-<div class="rup-buttons"><button type="button" data-action="harvestToken"><i class="fa-solid fa-crosshairs"></i> Sebrat suroviny z označené nestvůry</button></div>
-<p class="rup-hint">Najeď na tělo nestvůry a zmáčkni T, tím ji označíš. Hází postava vybraná nahoře. Druh, SO a suroviny se poznají samy a z jednoho těla jde sbírat jen jednou. Ruční výběr níže je pro výjimky.</p>
-<div class="rup-form rup-grid">
-<label>Co se sbírá <select name="harvest">${harvestList().map((h) => `<option value="${h.id}">${esc(h.name)}</option>`).join("")}</select></label>
-<label>Nebezpečnost <select name="harvestCr"><option value="1">0–2 (SO 12)</option><option value="4">3–6 (SO 15)</option><option value="8">7 a víc (SO 18)</option></select></label>
-</div>
-<div class="rup-buttons"><button type="button" data-action="harvest"><i class="fa-solid fa-skull"></i> Sebrat suroviny podle výběru</button></div>
-<p class="rup-hint">Po boji: postava stráví 10 minut nad tělem a hodí dovedností podle nestvůry. Suroviny se přičtou do inventáře a jdou do receptů. Byliny: celý den hledání, nebezpečnost nech na 0–2.</p>`;
+    return Vyroba.render(this.vyroba);
   }
 
   _onRender(context, options) {
@@ -1723,20 +1714,7 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
     const key = `${this.tab}/${this.note.j}/${this.note.p}/${this.note.q}`;
     if (this.tab === "notes" && this._noteKey !== key) el.querySelector(".rup-body")?.scrollTo(0, 0);
     this._noteKey = key;
-    el.querySelector('select[name="craftActor"]')?.addEventListener("change", (ev) => {
-      this.craftActor = ev.target.value;
-      this.render();
-    });
-    el.querySelector('select[name="craftRecipe"]')?.addEventListener("change", (ev) => {
-      this.craftRecipe = ev.target.value;
-      this.craftSpell = null;
-      this.render();
-    });
-    const sp = el.querySelector('select[name="craftSpell"]');
-    if (sp) {
-      this.craftSpell = sp.value;
-      sp.addEventListener("change", (ev) => (this.craftSpell = ev.target.value));
-    }
+    if (this.tab === "craft") Vyroba.bind(el, this.vyroba, () => this.render());
     for (const sel of el.querySelectorAll("select[data-front-tempo]"))
       sel.addEventListener("change", async (ev) => {
         await Fronts.setTempo(sel.dataset.frontTempo, ev.target.value);
@@ -1848,6 +1826,7 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
   static async #onLedgerAdd() {
     const raw = Number(this.val("amt"));
     if (!raw || raw < 0) return ui.notifications.warn("Zadej kladnou částku.");
+    if (!this.val("dir")) return ui.notifications.warn("Vyber, jestli je to příjem, nebo výdaj.");
     const amt = raw * Number(this.val("dir"));
     const cat = this.val("cat");
     const note = this.val("note");
@@ -1913,19 +1892,6 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
     if (ok) await Fronts.remove(target.dataset.id);
     this.render();
   }
-  static async #onHarvest() {
-    const actor = game.actors.get(this.craftActor);
-    const h = harvestList().find((x) => x.id === this.val("harvest"));
-    if (!actor || !h) return;
-    await Harvest.run(actor, h, Number(this.val("harvestCr")) || 1);
-    this.render();
-  }
-  static async #onHarvestToken() {
-    const actor = game.actors.get(this.craftActor);
-    if (!actor) return;
-    await Harvest.fromToken(actor, Harvest.targetToken());
-    this.render();
-  }
   static bundleText() {
     const raw = String(this.val("bundle") || "").trim();
     if (!raw) throw new Error("Vlož balíček (JSON).");
@@ -1973,13 +1939,6 @@ ${rj ? `<button type="button" data-action="openJournal" data-uuid="${rj.uuid}"><
     this.showHidden = !this.showHidden;
     this.render();
   }
-  static async #onCraft() {
-    const actor = game.actors.get(this.craftActor);
-    const r = Crafting.recipes().find((x) => x.id === this.craftRecipe);
-    if (!actor || !r) return;
-    await Crafting.craft(actor, r, { spellId: this.craftSpell });
-    this.render();
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1994,6 +1953,15 @@ export {
 
 initStul({ findJournal, ensureJournal, gameDate, around, session: () => Session.get(), sessionNo: () => (Session.get().no || 0) + (Session.get().active ? 0 : 1) });
 initBoj({ partyActors });
+Vyroba.init({
+  Crafting, Harvest, harvestList, partyActors, itemQty, toolName: (k) => TOOL_CZ[k] ?? k,
+  otevriPJ: (stav) => {
+    const p = PJPanel.open();
+    if (p) Object.assign(p.vyroba, stav);
+    return p?.show("craft");
+  }
+});
+hlidejVyrobu(() => [CraftApp.instance, PJPanel.instance?.tab === "craft" ? PJPanel.instance : null]);
 
 // Odškrtnutí na telefonu se hned ukáže i na počítači (a naopak).
 let redraw = null;
@@ -2127,9 +2095,9 @@ Hooks.once("ready", async () => {
   const mod = game.modules.get(MOD);
   mod.api = {
     open: () => PJPanel.open(), openTab: (tab, page) => PJPanel.openTab(tab, page), craft: () => CraftApp.open(),
-    Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate,
+    Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate, currentKraj,
     // Pro Clauda: celý stav kampaně jedním voláním a balíček změn po sezení (jde vrátit).
-    Notes, Phone, Nahled, Stul, Pravidla, Boj, Kontrola,
+    Notes, Phone, Nahled, Stul, Pravidla, Boj, Kontrola, Obrazky,
     snapshot, Bundle, applyBundle: (b, o) => Bundle.apply(b, o), undoBundle: () => Bundle.undo()
   };
   initShop();
@@ -2138,14 +2106,31 @@ Hooks.once("ready", async () => {
   if (game.settings.settings.has("simple-weather.useCelsius") && !game.settings.get("simple-weather", "useCelsius")) {
     await game.settings.set("simple-weather", "useCelsius", true);
   }
-  game.socket.on(SOCKET, async (msg) => {
+  game.socket.on(SOCKET, async (msg, odesilatel) => {
+    // Kdo zprávu poslal, doplňuje Foundry. Tomu, co o sobě tvrdí zpráva, se věří jen bez něj.
+    const kdo = typeof odesilatel === "string" ? odesilatel : msg?.userId;
+    if (msg?.type === "craftHotovo" && msg.userId === game.user.id) {
+      const o = CraftApp.instance;
+      if (!o) return;
+      o.vyroba.odeslano = null;
+      if (msg.chyba) ui.notifications.error("Výroba se nedokončila. Řekni PJ, ať zkontroluje tvůj batoh.");
+      else if (!msg.ok) ui.notifications.warn("Na výrobu už chybí suroviny, nic se nezměnilo.");
+      return o.rendered && o.render();
+    }
     if (!game.users.activeGM?.isSelf) return;
     if (msg?.type === "craft") {
       const actor = game.actors.get(msg.actorId);
       const r = Crafting.recipes().find((x) => x.id === msg.recipeId);
-      const user = game.users.get(msg.userId);
+      const user = game.users.get(kdo);
       if (!actor || !r || !user || !actor.testUserPermission(user, "OWNER")) return;
-      await Crafting.apply(actor, r, Number(msg.total), { spellId: msg.spellId ?? null });
+      let ok = false;
+      let chyba = true;
+      try {
+        ok = await Crafting.apply(actor, r, Number(msg.total), { spellId: msg.spellId ?? null });
+        chyba = false;
+      } finally {
+        game.socket.emit(SOCKET, { type: "craftHotovo", userId: user.id, ok, chyba });
+      }
     }
   });
   if (await Phone.restoreMap()) return;

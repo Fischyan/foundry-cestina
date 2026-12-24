@@ -33,7 +33,7 @@ export const FACILITIES = [
     id: "kuchyne", name: "Kuchyně a spižírna", icon: "fa-bowl-food", cost: 100, days: 7, upkeep: 1, rank: 1,
     text: "Teplé jídlo a zásoby na cestu.",
     orders: [
-      { id: "zasoby", name: "Připravit zásoby", out: { kind: "item", pack: EQ, name: "Rations", czName: "Dávka jídla", qty: "2d6", price: 0.5 } }
+      { id: "zasoby", name: "Připravit zásoby", out: { kind: "item", pack: "world.zbozi-rise-upira", name: "Zásoby (1 den)", czName: "Zásoby (1 den)", qty: "2d6", price: 0.5 } }
     ]
   },
   {
@@ -157,13 +157,13 @@ export const EVENTS = [
   { max: 50, id: "klid", name: "Klidný týden", text: "Nic zvláštního se nestalo." },
   { max: 56, id: "utok", name: "Útok", text: "Na základnu zaútočili lupiči nebo něco z Oparu." },
   { max: 61, id: "pomoc", name: "Žádost o pomoc", text: "Sousedé prosí o pomoc (ztracené dítě, vlk u stáda, hádka o pole). Pomůže-li družina nebo pošle obránce, nálada +1." },
-  { max: 66, id: "kupec", name: "Kupec s nabídkou", text: "Přijel kupec s jedním neobvyklým předmětem. PJ: nabídni běžný kouzelný předmět za tržní cenu, nebo vzácnost z Drakkenheimu." },
+  { max: 66, id: "kupec", name: "Kupec s nabídkou", text: "Přijel kupec s jedním neobvyklým předmětem.", pj: "Nabídni běžný kouzelný předmět za tržní cenu, nebo vzácnost z Drakkenheimu." },
   { max: 71, id: "nalez", name: "Nález", text: "Služebnictvo našlo při práci zapomenutou skrýš." },
   { max: 76, id: "vydelek", name: "Dobrý týden", text: "Práce se dařila a něco navíc zbylo." },
   { max: 81, id: "novacek", name: "Nový obyvatel", text: "Do základny přišel někdo, kdo chce zůstat a pomáhat." },
   { max: 86, id: "zlodeji", name: "Zloději", text: "V noci se někdo vloupal do pokladny." },
   { max: 91, id: "spor", name: "Spor služebnictva", text: "Služebnictvo se pohádalo." },
-  { max: 96, id: "posel", name: "Posel frakce", text: "Přišel posel frakce, kterou družina zná. PJ: nabídni práci nebo varování." },
+  { max: 96, id: "posel", name: "Posel frakce", text: "Přišel posel frakce, kterou družina zná.", pj: "Nabídni práci nebo varování." },
   { max: 100, id: "oslava", name: "Oslava", text: "Služebnictvo slaví (svátek, svatba, narození). Všichni v družině dostanou hrdinskou inspiraci." }
 ];
 
@@ -281,12 +281,12 @@ export const REALM_EVENTS = [
   { max: 40, id: "klid", name: "Klidný měsíc", text: "Země žije svým životem." },
   { max: 48, id: "uroda", name: "Bohatá úroda", text: "Pole se letos vydařila. Jídlo +1k4+2." },
   { max: 54, id: "trh", name: "Výroční trh", text: "Do země se sjeli kupci. +2k6 zl." },
-  { max: 60, id: "poutnici", name: "Uprchlíci", text: "Z okolí přicházejí lidé, kteří utekli před Oparem. Přijmout je (jídlo −2, Domy zdarma v hlavní osadě), nebo odmítnout (neklid +1)? PJ: nech hráče rozhodnout." },
+  { max: 60, id: "poutnici", name: "Uprchlíci", text: "Z okolí přicházejí lidé, kteří utekli před Oparem. Přijmout je (jídlo −2, Domy zdarma v hlavní osadě), nebo odmítnout (neklid +1)?", pj: "Nech hráče rozhodnout." },
   { max: 67, id: "bandite", name: "Bandité", text: "Na cestách řádí bandité." },
-  { max: 72, id: "nestvura", name: "Nestvůra", text: "V jednom z hexů se usadila nestvůra. Dokud ji družina nezažene, hex nic nevynáší. PJ: připrav krátké setkání." },
+  { max: 72, id: "nestvura", name: "Nestvůra", text: "V jednom z hexů se usadila nestvůra. Dokud ji družina nezažene, hex nic nevynáší.", pj: "Připrav krátké setkání." },
   { max: 77, id: "spor", name: "Spor šlechticů", text: "Dva vlivní poddaní se hádají o hranice." },
   { max: 82, id: "nemoc", name: "Nemoc", text: "Ve vsi se šíří horečka." },
-  { max: 87, id: "posel", name: "Posel frakce", text: "Frakce z okolí posílá posla: nabízí spojenectví, nebo hrozí. PJ: vyber frakci podle kraje." },
+  { max: 87, id: "posel", name: "Posel frakce", text: "Frakce z okolí posílá posla: nabízí spojenectví, nebo hrozí.", pj: "Vyber frakci podle kraje." },
   { max: 92, id: "neura", name: "Neúroda", text: "Sucho nebo plíseň zničily část úrody. Jídlo −1k4." },
   { max: 96, id: "objev", name: "Objev", text: "Lovci nebo horníci narazili na něco cenného. +1k4 rudy nebo luxusu." },
   { max: 100, id: "svatek", name: "Svátek", text: "Lid slaví a chválí své pány. Neklid −1, družina má hrdinskou inspiraci." }

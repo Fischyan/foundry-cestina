@@ -119,6 +119,18 @@ export const GMNotes = {
   }
 };
 
+/** Dvě události ve světě, které jsou nejblíž k naplnění. Jen pro PJ. */
+export function napovedaSveta() {
+  try {
+    const l = game.modules.get("rise-upira-pj")?.api?.Fronts?.list?.() ?? [];
+    const top = [...l].filter((c) => c.value < c.max).sort((a, b) => b.value / b.max - a.value / a.max).slice(0, 2);
+    return top.length ? `Nejblíž k naplnění: ${top.map((c) => `${esc(c.name)} (${c.value}/${c.max})`).join(", ")}.` : "";
+  } catch (e) {
+    console.error(MOD, e);
+    return "";
+  }
+}
+
 /** Upozornění tomu, kdo akci vyvolal (i když ji provádí PJ za hráče přes socket). */
 export const Who = { userId: null };
 export function warn(text) {

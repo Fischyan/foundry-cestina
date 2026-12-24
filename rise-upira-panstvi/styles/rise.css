@@ -1,15 +1,18 @@
-/* Okno „Říše upíra“ (Stůl, Frakce, Panství, Kronika, PJ): pergamen, rudá hlavička, karty s barevným pruhem.
+/* Okno „Říše upíra“ (Stůl, Frakce, Panství, Kronika, PJ): stejné tmavé barvy jako PJ panel a Nexus.
    Vzhled inspirovaný modulem Ultimate Kingdom Manager (Drxogs, MIT). */
-.rup-rise, .rise-chat, .rise-formular {
-  --papir: #f3ece1; --papir2: #fbf7f0; --inkoust: #2b2118; --tlumeny: #66574a; --linka: #cdbfab; --rudy: #6d0f16; --zlaty: #a8812c;
-  --modry: #2f5d86; --zeleny: #2f6b39; --cerveny: #a32a22; --titul: "Amiri", "Palatino Linotype", Georgia, serif;
+.rup-rise, .rise-chat, .rise-formular, .rise-vlozene {
+  --papir: var(--rup-bg, #0d1316); --papir2: var(--rup-bg-karta, #151719); --hover: var(--rup-bg-hover, #202426); --inkoust: var(--rup-text, #e7dfcf); --tlumeny: var(--rup-text-2, #b8ad9c);
+  --linka: var(--rup-line, rgba(191, 145, 63, 0.28)); --linka2: var(--rup-line-2, rgba(191, 145, 63, 0.68)); --rudy: var(--rup-accent-text, #d0b27a); --zlaty: var(--rup-accent, #bf913f);
+  --vyber: var(--rup-vyber, #30291f); --hlavni: var(--rup-hlavni, #624e2a); --krev: var(--rup-blood, #8e1b22);
+  --modry: var(--rup-info, #8fb8dd); --zeleny: var(--rup-ok, #8fc07a); --cerveny: var(--rup-bad, #e8777c); --titul: var(--rup-title-font, "Amiri", "Palatino Linotype", Georgia, serif);
 }
 .rup-rise { --color-text-primary: var(--inkoust); min-width: 320px; }
-.rup-rise .window-content { padding: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--inkoust); background: linear-gradient(135deg, #f7f1e7, #ece2d3); container-type: inline-size; font-size: 14px; line-height: 1.4; }
+.rup-rise .window-header { background: var(--rup-bg-lista, #090d0f); border-bottom: 1px solid var(--linka); color: var(--inkoust); }
+.rup-rise .window-content { padding: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--inkoust); background: var(--papir); container-type: inline-size; font-size: 14px; line-height: 1.4; }
 .rup-rise p { margin: 4px 0; }
 .rup-rise h1, .rup-rise h2, .rup-rise h3, .rup-rise h4 { font-family: var(--titul); border: none; text-shadow: none; }
-.rup-rise h2 { margin: 16px 0 6px; font-size: 20px; color: var(--rudy); border-bottom: 1px solid var(--linka); }
-.rup-rise h3 { margin: 10px 0 4px; font-size: 17px; color: var(--rudy); }
+.rup-rise h2 { margin: 16px 0 6px; font-size: 24px; font-weight: 400; line-height: 28px; color: var(--inkoust); border-bottom: 1px solid var(--linka); }
+.rup-rise h3 { margin: 10px 0 4px; font-size: 18px; color: var(--rudy); }
 .rup-rise h4 { margin: 10px 0 2px; font-size: 14px; color: var(--tlumeny); }
 .rup-rise a { color: var(--rudy); }
 
@@ -32,15 +35,16 @@
 .rup-rise .rise-pruh { flex: 0 0 auto; margin: 0; padding: 4px 14px; background: #f0cf6b; color: #2b2118; font-weight: 600; }
 
 /* Záložky a tlačítka */
-.rise-nav { flex: 0 0 auto; display: flex; background: var(--papir2); border-bottom: 1px solid var(--linka); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15); z-index: 1; }
-.rup-rise .rise-nav button { flex: 1; min-height: 44px; margin: 0; border: none; border-radius: 0; border-right: 1px solid var(--linka); background: none; box-shadow: none; font: 17px var(--titul); color: var(--tlumeny); cursor: pointer; }
-.rup-rise .rise-nav button:last-child { border-right: none; }
-.rup-rise .rise-nav button.vybrana { color: var(--rudy); font-weight: 700; box-shadow: inset 0 -3px var(--rudy); }
-.rise-nav b { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--rudy); color: #fff; font: 700 12px/20px sans-serif; }
-.rup-rise .window-content button:not(.rise-zalozka, .rise-oko) { width: auto; min-height: 32px; height: auto; margin: 0; padding: 3px 11px; border: 1px solid #a99880; border-radius: 2px; background: var(--papir2); color: var(--rudy); font-size: 13px; font-weight: 600; line-height: 1.3; cursor: pointer; }
-.rup-rise .window-content button:not(.rise-zalozka, .rise-oko):hover { background: #fff; border-color: var(--rudy); box-shadow: none; }
-.rup-rise button:focus-visible, .rup-rise summary:focus-visible { outline: 2px solid var(--modry); outline-offset: 1px; }
-.rup-rise .window-content button.vybrane:not(.rise-zalozka, .rise-oko), .rup-rise .window-content button.vybrane:not(.rise-zalozka, .rise-oko):hover { background: var(--rudy); color: #fff; border-color: var(--rudy); }
+.rise-nav { flex: 0 0 auto; display: flex; background: var(--rup-bg-lista, #090d0f); border-bottom: 1px solid var(--linka); z-index: 1; }
+.rup-rise .rise-nav button { flex: 1; min-height: 44px; margin: 0; border: none; border-radius: 0; background: none; box-shadow: none; font-size: 14px; color: var(--tlumeny); cursor: pointer; }
+.rup-rise .rise-nav button:hover { background: var(--hover); color: var(--inkoust); }
+.rup-rise .rise-nav button.vybrana { color: var(--inkoust); font-weight: 700; box-shadow: inset 0 -2px var(--zlaty); }
+.rise-nav b { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--krev); color: #fff; font: 700 12px/20px sans-serif; }
+.rup-rise .window-content button:not(.rise-zalozka, .rise-oko) { width: auto; min-height: 32px; height: auto; margin: 0; padding: 3px 11px; border: 1px solid var(--linka); border-radius: 3px; background: var(--papir2); color: var(--inkoust); font-size: 13px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+.rup-rise .window-content button:not(.rise-zalozka, .rise-oko):hover { background: var(--hover); border-color: var(--linka2); box-shadow: none; }
+.rup-rise .window-content button.rup-primary:not(.rise-zalozka, .rise-oko) { min-height: 36px; background: var(--hlavni); border-color: var(--linka2); color: #fff; }
+.rup-rise button:focus-visible, .rup-rise summary:focus-visible { outline: 2px solid var(--zlaty); outline-offset: 1px; }
+.rup-rise .window-content button.vybrane:not(.rise-zalozka, .rise-oko), .rup-rise .window-content button.vybrane:not(.rise-zalozka, .rise-oko):hover { background: var(--vyber); color: var(--inkoust); border-color: var(--linka2); }
 .rup-rise .window-content button:disabled { opacity: 0.5; cursor: default; }
 .rup-rise .rup-table button.rise-krok, .rup-rise .rise-krok { min-width: 32px; }
 .rise-tl, .rise-lista { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-items: center; }
@@ -48,28 +52,28 @@
 .rise-lista { margin-top: 0; }
 
 .rise-obsah { flex: 1 1 auto; overflow-y: auto; padding: 12px 14px 18px; }
-.rise-mala, .rup-rise .rup-hint, .rup-rise small { font-size: 12px; color: var(--tlumeny); opacity: 1; }
+.rise-mala, .rup-rise .rup-hint, .rup-rise small { font-size: 13px; color: var(--tlumeny); opacity: 1; }
 .rise-prazdno { text-align: center; font-style: italic; color: var(--tlumeny); padding: 14px 0; }
 .rise-pozor, .rup-rise .rup-warn { color: var(--cerveny); font-weight: 600; }
 .rise-ram { border: 1px solid var(--linka); background: var(--papir2); padding: 8px 10px; margin: 6px 0; }
 
 /* Stůl */
-.rise-rada { border-left: 4px solid var(--zlaty); background: #ebe0cb; padding: 8px 12px; margin-bottom: 12px; }
+.rise-rada { border-left: 4px solid var(--zlaty); background: var(--papir2); padding: 8px 12px; margin-bottom: 12px; }
 .rup-rise .rise-rada h2 { margin: 0; border: none; font-size: 18px; }
 .rise-hrdinove { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 8px; }
 .rise-hrdina { display: flex; gap: 8px; align-items: center; }
-.rise-hrdina img { width: 44px; height: 44px; object-fit: cover; object-position: top; border: 2px solid #8a7a66; border-radius: 3px; }
+.rise-hrdina img { width: 44px; height: 44px; object-fit: cover; object-position: top; border: 2px solid var(--linka2); border-radius: 3px; }
 .rise-hrdina div { display: flex; flex-direction: column; }
 .rise-hrdina span { font-size: 12px; color: var(--zeleny); }
 .rise-hrdina.zaneprazdnen img { filter: grayscale(1); opacity: 0.7; }
 .rise-hrdina.zaneprazdnen span { color: var(--tlumeny); }
 .rise-sloupce { columns: 2; column-gap: 12px; }
 .rise-sloupce > * { break-inside: avoid; }
-.rise-karta { background: var(--papir2); border: 1px solid var(--linka); border-left: 4px solid var(--zlaty); padding: 8px 12px; margin: 0 0 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
+.rise-karta { background: var(--papir2); border: 1px solid var(--linka); border-left: 4px solid var(--zlaty); padding: 8px 12px; margin: 0 0 12px; }
 .rise-karta.nabidka { border-left-color: var(--zeleny); } .rise-karta.problem { border-left-color: var(--cerveny); } .rise-karta.slyseni { border-left-color: var(--modry); }
 .rise-karta header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .rup-rise .rise-karta h3 { margin: 0; }
-.rise-stitek { flex: 0 0 auto; border: 1px solid currentColor; border-radius: 3px; padding: 0 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--zlaty); }
+.rise-stitek { flex: 0 0 auto; border: 1px solid currentColor; border-radius: 3px; padding: 0 6px; font-size: 12px; font-weight: 700; color: var(--zlaty); }
 .rise-stitek.nabidka { color: var(--zeleny); } .rise-stitek.problem { color: var(--cerveny); } .rise-stitek.slyseni { color: var(--modry); }
 .rise-hacek { font-style: italic; }
 .rise-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; align-items: center; }
@@ -88,13 +92,13 @@
 .rise-frakce > summary, .rise-radek > summary { display: flex; align-items: center; gap: 10px; padding: 6px 10px; cursor: pointer; list-style: none; }
 .rise-frakce > summary::-webkit-details-marker, .rise-radek > summary::-webkit-details-marker { display: none; }
 .rise-frakce[open] > summary, .rise-radek[open] > summary { border-bottom: 1px solid var(--linka); }
-.rise-frakce.neznama { background: #e6ddd0; }
+.rise-frakce.neznama { background: none; border-style: dashed; }
 .rise-frakce.neznama .rise-znak { filter: grayscale(0.75); }
 .rise-jmeno { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .rise-jmeno strong { font: 700 16px/1.25 var(--titul); }
 .rise-pov { display: flex; align-items: center; gap: 6px; }
 .rise-pov2 { display: flex; flex-direction: column; align-items: center; width: 128px; gap: 3px; }
-.rise-povest { position: relative; width: 100%; height: 9px; background: #d8ccb9; border: 1px solid #b3a48d; }
+.rise-povest { position: relative; width: 100%; height: 9px; background: var(--hover); border: 1px solid var(--linka); }
 .rise-povest span { position: absolute; top: 0; bottom: 0; }
 .rise-povest .plus { background: var(--zeleny); } .rise-povest .minus { background: var(--cerveny); }
 .rise-povest i { position: absolute; left: calc(50% - 1px); top: -3px; bottom: -3px; width: 2px; background: var(--inkoust); }
@@ -103,8 +107,8 @@
 .rise-telo { padding: 6px 12px 10px; }
 .rise-dal { color: var(--tlumeny); }
 .rise-dilky { display: inline-flex; gap: 2px; vertical-align: middle; }
-.rise-dilky i { width: 13px; height: 9px; border: 1px solid #8a7a66; background: transparent; }
-.rise-dilky i.plny { background: var(--rudy); border-color: var(--rudy); }
+.rise-dilky i { width: 13px; height: 9px; border: 1px solid var(--linka2); background: transparent; }
+.rise-dilky i.plny { background: var(--zlaty); border-color: var(--zlaty); }
 .rise-kroky { white-space: nowrap; text-align: right; }
 /* Foundry dělá z tlačítek blok, bez tohohle by − a + byly pod sebou. */
 .rise-kroky button, .rise-kroky button.rise-krok { display: inline-flex; vertical-align: middle; }
@@ -115,16 +119,16 @@
 
 /* Kronika */
 .rise-zaznam { border-left: 3px solid var(--linka); padding: 2px 0 2px 10px; }
-.rise-zaznam.jenpj { border-left-color: var(--rudy); background: rgba(109, 15, 22, 0.07); }
+.rise-zaznam.jenpj { border-left-color: var(--rudy); background: var(--papir2); }
 .rise-zaznam.jenpj::before { font: 900 11px "Font Awesome 6 Pro", "Font Awesome 6 Free"; content: "\f21b"; margin-right: 6px; color: var(--rudy); }
 
 /* Panství: původní stránky v novém vzhledu */
 .rup-rise .rup-table { width: 100%; border-collapse: collapse; margin: 6px 0; background: none; border: none; color: var(--inkoust); }
 .rup-rise .rup-table thead, .rup-rise .rup-table tr, .rup-rise .rup-table tr:nth-child(even) { background: none; color: inherit; }
 .rup-rise .rup-table th { text-align: left; font-size: 12px; color: var(--tlumeny); border-bottom: 1px solid var(--linka); padding: 3px 6px; text-shadow: none; }
-.rup-rise .rup-table td { padding: 5px 6px; border-bottom: 1px solid rgba(160, 140, 110, 0.35); vertical-align: middle; }
+.rup-rise .rup-table td { padding: 5px 6px; border-bottom: 1px solid var(--linka); vertical-align: middle; }
 .rup-rise .rup-num { text-align: right; white-space: nowrap; }
-.rup-rise .rup-unknown td { opacity: 0.6; }
+.rup-rise .rup-unknown td { color: var(--rup-text-3, #8b877f); font-style: italic; }
 .rup-rise .rup-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .rup-rise .rup-buttons, .rup-rise .rup-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .rup-rise .rup-form label, .rup-rise .rup-grid label { display: flex; align-items: center; gap: 6px; }
@@ -132,7 +136,7 @@
 .rup-rise .rup-grid label > :is(input, select) { flex: 1; min-width: 0; }
 .rup-rise .rup-wide { grid-column: 1 / -1; }
 .rup-rise .rup-recipe { background: var(--papir2); border: 1px solid var(--linka); padding: 8px 12px; margin: 0 0 12px; }
-.rup-rise :is(input[type="text"], input[type="number"], select, textarea) { background: #fff; color: var(--inkoust); border: 1px solid #a99880; border-radius: 2px; min-height: 30px; height: auto; width: auto; max-width: 100%; }
+.rup-rise :is(input[type="text"], input[type="number"], select, textarea) { background: var(--rup-bg-lista, #090d0f); color: var(--inkoust); border: 1px solid var(--linka); border-radius: 3px; min-height: 30px; height: auto; width: auto; max-width: 100%; }
 .rup-rise .rise-osada h3 { font-size: 20px; border-bottom: 1px solid var(--linka); margin-top: 0; }
 .rup-rise .rise-osada h3 i { color: var(--zlaty); }
 .rise-budovy { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; padding: 0; margin: 6px 0; }
@@ -142,11 +146,11 @@
 
 /* Karta v chatu */
 .rise-chat { background: var(--papir2); color: var(--inkoust); border: 1px solid var(--linka); border-left: 4px solid var(--zlaty); padding: 8px 10px; }
-.rise-chat.nabidka { border-left-color: var(--zeleny); } .rise-chat.problem { border-left-color: var(--cerveny); } .rise-chat.slyseni { border-left-color: var(--modry); } .rise-chat.pj { border-left-color: var(--rudy); }
+.rise-chat.nabidka { border-left-color: var(--zeleny); } .rise-chat.problem { border-left-color: var(--cerveny); } .rise-chat.slyseni { border-left-color: var(--modry); } .rise-chat.pj { border-left-color: var(--zlaty); }
 .rise-chat h3 { margin: 0 0 2px; font: 700 18px var(--titul); color: var(--rudy); border: none; }
 .rise-chat p { margin: 4px 0; }
-.rise-chat-stitek { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--tlumeny); }
-.rise-chat button { width: 100%; min-height: 40px; margin-top: 6px; background: var(--papir); color: var(--rudy); border: 1px solid #a99880; font-weight: 600; cursor: pointer; }
+.rise-chat-stitek { font-size: 12px; font-weight: 700; color: var(--tlumeny); }
+.rise-chat button { width: 100%; min-height: 40px; margin-top: 6px; background: var(--papir); color: var(--inkoust); border: 1px solid var(--linka); font-weight: 600; cursor: pointer; }
 .rise-formular .form-group { display: flex; flex-direction: column; align-items: stretch; margin: 6px 0; }
 .rise-formular summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 
@@ -167,38 +171,38 @@
 
 /* Vložené v PJ panelu: stejný obsah, tmavé barvy panelu. */
 .rup-panel .rup-body[data-tab="frakce"] { container-type: inline-size; padding-top: 0; }
-.rise-vlozene {
-  --papir: #1b1316; --papir2: rgba(255, 255, 255, 0.045); --inkoust: #e4dccd; --tlumeny: #b3a999; --linka: rgba(201, 204, 210, 0.2); --rudy: #d8b26a; --zlaty: #b8965a;
-  --modry: #8fb8dd; --zeleny: #8fc07a; --cerveny: #ee7a78; --titul: "Amiri", "Palatino Linotype", Georgia, serif;
-  line-height: 1.4;
-}
+.rise-vlozene { line-height: 1.4; }
 .rise-vlozene p { margin: 4px 0; }
-.rup-panel .rise-vlozene h2 { margin: 18px 0 6px; font-size: 1.45em; color: var(--rudy); border-bottom: 1px solid var(--linka); }
-.rup-panel .rise-vlozene h3 { margin: 10px 0 4px; font-size: 1.2em; font-weight: 700; letter-spacing: 0; text-transform: none; border: none; color: #f0e6d2; }
+.rup-panel .rise-vlozene h2 { margin: 18px 0 6px; font-size: 24px; color: var(--inkoust); border-bottom: 1px solid var(--linka); }
+.rup-panel .rise-vlozene h3 { margin: 10px 0 4px; font-size: 18px; font-weight: 700; border: none; color: var(--rudy); }
 .rup-panel .rise-vlozene h4 { margin: 10px 0 2px; font-size: 1em; color: var(--tlumeny); }
 .rup-panel .rise-vlozene button { width: auto; height: auto; min-height: 32px; margin: 0; padding: 3px 11px; line-height: 1.3; }
-.rup-panel .rise-vlozene button.vybrane { background: rgba(184, 150, 90, 0.28); border-color: var(--rup-gold, #b8965a); color: #fff; }
+.rup-panel .rise-vlozene button.vybrane { background: var(--vyber); border-color: var(--linka2); color: var(--inkoust); }
 .rup-panel .rise-vlozene button.rise-krok, .rup-panel .rise-vlozene .rup-btns button { min-width: 34px; padding: 3px 6px; }
-.rup-panel .rise-vlozene :is(input[type="text"], select) { width: auto; max-width: 100%; height: auto; min-height: 32px; }
+.rup-panel .rise-vlozene :is(input[type="text"], select) { width: auto; max-width: 100%; height: auto; min-height: 32px; padding: 2px 8px; }
+.rise-pryc { margin-top: 24px !important; padding-top: 12px; border-top: 1px solid var(--linka); }
 .rup-panel .rise-vlozene small { color: var(--tlumeny); }
-.rise-podnav { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; margin: 0 -14px 10px; padding: 8px 14px; background: #171013; border-bottom: 1px solid var(--linka); }
-.rup-panel .rise-vlozene .rise-zalozka { min-height: 34px; padding: 4px 14px; border-radius: 17px; }
-.rup-panel .rise-vlozene .rise-zalozka.vybrana { background: rgba(184, 150, 90, 0.28); border-color: var(--rup-gold, #b8965a); color: #fff; font-weight: 700; }
-.rise-podnav b { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #c0303a; color: #fff; font: 700 12px/20px sans-serif; text-align: center; }
+.rise-podnav { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; margin: 0 -14px 10px; padding: 8px 14px; background: var(--papir); border-bottom: 1px solid var(--linka); }
+.rup-panel .rise-vlozene .rise-zalozka { min-height: 32px; padding: 4px 12px; background: none; border-color: transparent; color: var(--tlumeny); }
+.rup-panel .rise-vlozene .rise-zalozka:hover { background: var(--hover); color: var(--inkoust); }
+.rup-panel .rise-vlozene .rise-zalozka.vybrana { background: var(--vyber); border-color: var(--linka2); color: var(--inkoust); font-weight: 700; }
+.rise-podnav b { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--krev); color: #fff; font: 700 12px/20px sans-serif; text-align: center; }
 .rup-panel .rise-vlozene .rise-ocima { margin-left: auto; }
-.rise-vlozene .rise-karta { box-shadow: none; }
-.rise-vlozene .rise-povest { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25); }
-.rise-vlozene .rise-povest .plus { background: #5f9a4c; } .rise-vlozene .rise-povest .minus { background: #c0464a; }
-.rise-vlozene .rise-frakce.neznama { background: none; border-style: dashed; }
-.rise-vlozene .rise-zaznam.jenpj { background: rgba(216, 178, 106, 0.08); }
 .rise-vlozene summary:hover .rise-jmeno strong { color: #fff; }
-.rise-zmena input { flex: 1 1 160px; }
+.rise-zmena input[type="text"] { flex: 1 1 160px; }
+.rise-tise { display: flex; align-items: center; gap: 6px; }
+.rise-kroky1 ol { margin: 4px 0; padding-left: 24px; }
+.rise-kroky1 li { padding: 3px 0; }
+.rise-kroky1 li.ok { color: var(--zeleny); }
+.rise-ram { border-radius: 4px; padding: 12px 16px; margin: 12px 0; }
+.rise-ram h3:first-child { margin-top: 0 !important; }
 .rise-vlozene .rise-telo table { width: 100%; }
 
 @container (max-width: 640px) {
-  .rise-podnav { position: static; margin: 0 -10px 8px; padding: 6px 10px; }
-  .rup-panel .rise-vlozene .rise-zalozka { flex: 1 1 auto; padding: 4px 8px; }
-  .rup-panel .rise-vlozene .rise-ocima { flex: 1 1 100%; margin: 0; }
+  .rise-podnav { position: static; margin: 0 -10px 8px; padding: 6px 10px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .rup-panel .rise-vlozene .rise-zalozka { flex: 0 0 auto; padding: 4px 6px; font-size: 14px; }
+  .rup-panel .rise-vlozene .rise-ocima { flex: 0 0 auto; min-width: 40px; margin: 0 0 0 auto; padding: 4px 8px; }
+  .rise-ocima span { display: none; }
   .rup-panel .rise-vlozene button { min-height: 44px; }
   .rise-vlozene .rise-radek > summary { flex-wrap: wrap; }
 }

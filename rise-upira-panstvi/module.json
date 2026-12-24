@@ -2,7 +2,7 @@
   "id": "rise-upira-panstvi",
   "title": "Říše upíra – Panství a frakce",
   "description": "Frakce a cechy s pověstí a hodnostmi, Stůl se záležitostmi a lhůtami, dění na pozadí a panství družiny (základna, osady, území) pro D&D 5e. Česky.",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "authors": [
     {
       "name": "Yancho"
@@ -17,7 +17,6 @@
     "scripts/vykon.js"
   ],
   "styles": [
-    "styles/zakladna.css",
     "styles/rise.css"
   ],
   "socket": true,

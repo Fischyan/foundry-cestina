@@ -266,9 +266,9 @@ export const Frakce = {
     },
 
     /* --- Pověst a členství --- */
-    async povest({ id, o, duvod }) {
+    async povest({ id, o, duvod, tise }) {
       const d = this.data();
-      await this._povest(d, id, Number(o) || 0, String(duvod ?? "").slice(0, 200), true);
+      await this._povest(d, id, Number(o) || 0, String(duvod ?? "").slice(0, 200), !tise, !!tise);
       await this.uloz(d);
     },
     async zna({ id, zna }) {
@@ -380,12 +380,12 @@ export const Frakce = {
     else (d.f[id] ??= {}).zna = zna;
   },
   /** Změní pověst a vrátí skutečný posun. */
-  async _povest(d, id, o, duvod, oznamit) {
+  async _povest(d, id, o, duvod, oznamit, tise = false) {
     if (!o) return 0;
     const pred = this.povesti(d)[id]?.value;
     if (pred === undefined) return 0;
     const r = panel()?.Renown;
-    if (r?.journal?.()) await r.change(id, o, duvod, oznamit);
+    if (r?.journal?.()) await r.change(id, o, duvod, oznamit, { tise });
     else (d.f[id] ??= {}).povest = Math.max(-10, Math.min(10, pred + o));
     return this.povesti(d)[id].value - pred;
   },
