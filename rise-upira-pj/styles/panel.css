@@ -874,3 +874,36 @@ body.rup-phone #notifications { zoom: var(--rup-phone-zoom, 1); }
 body.rup-phone #rup-pj-panel .window-header { pointer-events: none; }
 body.rup-phone #rup-pj-panel .window-header button,
 body.rup-phone #rup-pj-panel .window-header a { pointer-events: auto; }
+/* Telefon: široké tabulky jako kartičky (řádek pod řádkem, u buňky název sloupce). */
+body.rup-phone table[data-rup-stack="1"],
+body.rup-phone table[data-rup-stack="1"] tbody,
+body.rup-phone table[data-rup-stack="1"] tr,
+body.rup-phone table[data-rup-stack="1"] td { display: block !important; width: auto !important; overflow: visible !important; }
+body.rup-phone table[data-rup-stack="1"] thead,
+body.rup-phone table[data-rup-stack="1"] .rup-stack-head { display: none !important; }
+body.rup-phone table[data-rup-stack="1"] tr { border: 1px solid var(--rup-line, rgba(255,255,255,.15)); border-radius: 6px; margin: 0 0 8px; padding: 4px 8px; }
+body.rup-phone table[data-rup-stack="1"] td { padding: 3px 0 !important; border: none !important; }
+body.rup-phone table[data-rup-stack="1"] td:empty { display: none !important; }
+body.rup-phone table[data-rup-stack="1"] td[data-label]::before { content: attr(data-label); display: block; font-size: 0.78em; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.04em; }
+body.rup-phone table[data-rup-stack="1"] td:not([data-label]) { font-size: 0.8em; opacity: 0.7; }
+.rup-phone-back { display: none; }
+body.rup-phone .rup-phone-ok > .rup-phone-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 1000;
+  min-height: 48px;
+  width: auto;
+  padding: 0 22px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: var(--rup-hlavni, #4f9b68);
+  color: #fff;
+  font-size: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}

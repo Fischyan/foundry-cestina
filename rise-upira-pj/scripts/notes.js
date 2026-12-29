@@ -304,6 +304,26 @@ export const Phone = {
     return true;
   },
 
+  /**
+   * Široké tabulky (4+ sloupce) se na telefonu nevejdou: každý řádek se ukáže jako kartička,
+   * u každé buňky je název sloupce (data-label, CSS dělá zbytek). Jen na telefonu.
+   */
+  stackTables(root) {
+    for (const t of root.querySelectorAll("table:not([data-rup-stack])")) {
+      const head = t.querySelector("thead tr") ?? t.rows[0];
+      const cols = head ? [...head.cells].map((c) => c.innerText.trim()) : [];
+      t.dataset.rupStack = cols.length >= 4 ? "1" : "0";
+      if (cols.length < 4) continue;
+      if (!t.querySelector("thead") && head) head.classList.add("rup-stack-head");
+      for (const r of t.rows) {
+        if (r === head) continue;
+        [...r.cells].forEach((c, i) => {
+          if (cols[i] && cols[i] !== "#") c.dataset.label = cols[i];
+        });
+      }
+    }
+  },
+
   /** Zapne telefonní vzhled: panel přes celou obrazovku, zbytek Foundry schovaný. */
   apply(open) {
     document.body.classList.add("rup-phone");
@@ -326,13 +346,35 @@ export const Phone = {
       }, true);
       const mark = (app, el) => {
         el = el instanceof HTMLElement ? el : el?.[0] ?? app?.element;
-        if (!(el instanceof HTMLElement) || el.id === "rup-pj-panel") return;
-        if (el.matches("dialog, .dialog, .rup-panel, .rup-zakladna") || Date.now() - (this._tap ?? 0) < 3000) el.classList.add("rup-phone-ok");
+        if (!(el instanceof HTMLElement)) return;
+        this.stackTables(el);
+        if (el.id === "rup-pj-panel") return;
+        if (!(el.matches("dialog, .dialog, .rup-panel, .rup-zakladna") || Date.now() - (this._tap ?? 0) < 3000)) return;
+        el.classList.add("rup-phone-ok");
+        // Okno přes celou obrazovku (např. karta postavy) nemusí mít vidět křížek: tlačítko zpět na panel dole.
+        if (!el.matches("dialog, .dialog") && !el.querySelector(":scope > .rup-phone-back")) {
+          const back = document.createElement("button");
+          back.type = "button";
+          back.className = "rup-phone-back";
+          back.innerHTML = '<i class="fa-solid fa-chevron-left"></i> Zpět na panel';
+          back.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            app?.close?.();
+          });
+          el.append(back);
+        }
       };
       Hooks.on("renderApplicationV2", mark);
       Hooks.on("renderApplication", mark);
       // Okna, která už jsou otevřená (např. otevřela je jiná rozšíření při startu), zůstanou schovaná.
     }
+    // Panel se překresluje i bez celého renderu (rozbalení scén apod.), tabulky hlídat průběžně.
+    const panelObs = new MutationObserver(() => {
+      const p = document.getElementById("rup-pj-panel");
+      if (p) this.stackTables(p);
+    });
+    panelObs.observe(document.body, { childList: true, subtree: true });
     // Plovoucí věž: vrátí panel, když je schovaný (vidět jen bez otevřeného panelu, viz CSS).
     if (!document.getElementById("rup-phone-fab")) {
       const fab = document.createElement("a");
