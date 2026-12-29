@@ -212,8 +212,9 @@
 .rise-pixel.erb { flex: 0 0 auto; width: 90px; height: 90px; }
 .rise-pixel.erb.velky { width: 126px; height: 126px; }
 .rise-pixel.maly { width: 36px; height: 36px; }
-.rise-pixel.tvar { flex: 0 0 60px; width: 60px; height: 60px; background: #1d2226; border: 1px solid var(--linka); }
-.rise-pixel.hlavicka { flex: 0 0 24px; width: 24px; height: 24px; vertical-align: middle; }
+.rise-clovek { border: 1px solid var(--linka2); border-radius: 4px; object-fit: cover; }
+.rise-clovek.tvar { flex: 0 0 60px; width: 60px; height: 60px; }
+.rise-clovek.hlavicka { flex: 0 0 24px; width: 24px; height: 24px; vertical-align: middle; }
 .rise-erb img.rise-pixel { object-fit: contain; }
 .rise-cech { border: 1px solid var(--linka); border-radius: 4px; background: var(--papir2); overflow: hidden; margin-bottom: 12px; }
 .rise-cech .rup-panorama { margin: 0; border: none; border-radius: 0; filter: saturate(0.7) brightness(0.72) sepia(0.15); }

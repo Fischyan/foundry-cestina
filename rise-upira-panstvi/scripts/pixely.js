@@ -1,4 +1,4 @@
-// Pixel art kreslený kódem: erb cechu a podobizny jeho lidí. Žádné soubory, ukládá se jen pár čísel.
+// Pixel art kreslený kódem: erb cechu. Žádné soubory, ukládá se jen pár čísel.
 
 export const TVARY = ["Štít", "Pavéza", "Kruh"];
 export const DELENI = ["Jednobarevný", "Půlený", "Dělený", "Šikmý", "Čtvrcený"];
@@ -73,37 +73,5 @@ export function erb(e, stupen = 1) {
     if (z(x, y)) return popredi;
     if (z(x - 1, y) || z(x + 1, y) || z(x, y - 1) || z(x, y + 1)) return obrys;
     return pole(x, y) ? b2 : b1;
-  });
-}
-
-const PLET = ["#e2b48c", "#cf9a72", "#a8714c", "#f0cba6", "#7d5238"];
-const VLASY = ["#2a1d16", "#5b3a22", "#8c5a2b", "#c79a4b", "#7a7a7e", "#a1401f"];
-const SATY = { straz: "#5c6670", kupci: "#7d2a2f", remeslo: "#7a5a2c", hledaci: "#35523c" };
-/** Podobizna 12 × 12 bodů ze semínka (číslo) a oboru. */
-export function podobizna(seminko, obor) {
-  const s = Math.abs(Math.trunc(Number(seminko)) || 0);
-  const plet = PLET[s % 5];
-  const vlas = VLASY[Math.floor(s / 5) % 6];
-  const uces = Math.floor(s / 30) % 4;
-  const vousy = Math.floor(s / 120) % 3 === 0;
-  const saty = SATY[obor] ?? "#555";
-  return obrazek(12, 12, (x, y) => {
-    if (y >= 10) return x >= 1 && x <= 10 ? (y === 10 && (x === 5 || x === 6) ? plet : saty) : null;
-    if (y === 9) return x >= 4 && x <= 7 ? plet : null;
-    const hlava = x >= 3 && x <= 8 && y >= 2 && y <= 8;
-    if (uces === 3) {
-      // kápě
-      if (y >= 1 && y <= 8 && x >= 2 && x <= 9 && !(x >= 4 && x <= 7 && y >= 3)) return y === 1 && (x === 2 || x === 9) ? null : saty;
-    } else {
-      if (y === 1 && x >= 3 && x <= 8) return vlas;
-      if (y === 2 && x >= 2 && x <= 9) return vlas;
-      if (y === 3 && (x === 2 || x === 9 || (uces === 1 && x < 6 && hlava))) return vlas;
-      if (uces === 2 && (x === 2 || x === 9) && y <= 8 && y >= 2) return vlas;
-    }
-    if (!hlava) return null;
-    if (y === 5 && (x === 4 || x === 7)) return "#1a1a1f";
-    if (vousy && (y === 8 || (y === 7 && x !== 5 && x !== 6))) return vlas;
-    if (y === 7 && (x === 5 || x === 6)) return "#8a4038";
-    return plet;
   });
 }

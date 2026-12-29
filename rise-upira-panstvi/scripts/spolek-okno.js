@@ -1,7 +1,7 @@
 // Stránka „Náš cech“: založení, erb, lidé, nástěnka zakázek, pokladna a výhody.
 import { esc, num, daySeconds, partyActors, purseCp, warn } from "./util.js";
 import { Frakce } from "./frakce.js";
-import { erb, podobizna, nahodnyErb, cistyErb, VYCHOZI_ERB, TVARY, DELENI, BARVY, ZNAKY } from "./pixely.js";
+import { erb, nahodnyErb, cistyErb, VYCHOZI_ERB, TVARY, DELENI, BARVY, ZNAKY } from "./pixely.js";
 import { renderPanorama } from "./panorama.js";
 import {
   OBORY, STUPNE_CECHU, VYHODY, POVAHY, OBTIZNOSTI, ZALOZENI, NAJEM, PLAT, STROP,
@@ -13,6 +13,17 @@ const zbyva = (t) => Math.max(1, Math.ceil((t - game.time.worldTime) / daySecond
 const tl = (op, data, ikona, text, cls = "", dalsi = "") =>
   `<button type="button" class="${cls}" data-action="cech" data-op="${op}" ${Object.entries(data).map(([k, v]) => `data-${k}="${esc(v)}"`).join(" ")} ${dalsi}>${ikona ? `<i class="fa-solid ${ikona}"></i> ` : ""}${text}</button>`;
 const obr = (src, cls, alt = "") => `<img class="rise-pixel ${cls}" src="${src}" alt="${esc(alt)}">`;
+// Lidé nemají pixelovou podobiznu (Yancho, 29. 12. 2026), ale malovaný obrázek svého řemesla ze základní sady Foundry.
+const REMESLA = {
+  straz: ["equipment/shield/round-wooden-boss-steel-brown", "weapons/polearms/spear-flared-steel", "equipment/shield/heater-steel-boss-red", "weapons/swords/sword-guard-brown"],
+  kupci: ["containers/bags/coinpouch-simple-leather-tan", "skills/social/diplomacy-handshake", "skills/social/trading-justice-scale-gold", "sundries/documents/document-sealed-brown-red"],
+  remeslo: ["tools/smithing/hammer-sledge-steel-grey", "tools/hand/hammer-and-nail", "skills/trades/smithing-tongs-metal-red", "skills/trades/construction-carpentry-hammer"],
+  hledaci: ["tools/navigation/map-marked-green", "tools/navigation/spyglass-telescope-brass", "tools/navigation/compass-brass-blue-red", "consumables/plants/herb-tied-bundle-green"]
+};
+const clovek = (c, cls) => {
+  const sada = REMESLA[c.obor] ?? REMESLA.straz;
+  return `<img class="rise-clovek ${cls}" src="icons/${sada[Math.abs(Math.trunc(Number(c.tvar)) || 0) % sada.length]}.webp" alt="">`;
+};
 const hvezdy = (n, z = 3) => `<span class="rise-hvezdy" role="img" aria-label="${n} ze ${z}">${"★".repeat(n)}<i>${"★".repeat(z - n)}</i></span>`;
 const mojePostavy = () => partyActors().filter((a) => a.isOwner);
 
@@ -89,19 +100,19 @@ function zakazka(S, q, ui) {
   const cesta = (naplno) => tl("poslat", { id: q.id, kdo: kdo.id, naplno: naplno ? 1 : "" }, naplno ? "fa-fire" : "fa-feather", `<span><strong>${naplno ? "Naplno" : "Opatrně"} · ${sance(S, q, kdo, naplno)} %</strong><small>${textOdmeny(odmena(S, q, naplno, kdo))}</small></span>`, "rise-cesta", S.dluh > 0 ? "disabled" : "");
   return `<article class="rise-karta rise-zakazka"><header><h3>${esc(q.nazev)}</h3>${hvezdy(q.t + 1)}</header>
 <p class="rise-hacek">${esc(q.text)}</p><p class="rise-meta"><span><i class="fa-solid ${OBORY[q.obor].ikona}"></i> ${OBORY[q.obor].nazev}</span><span><i class="fa-solid fa-dice-d20"></i> ${OBTIZNOSTI[q.t].nazev}</span><span><i class="fa-solid fa-hourglass-half"></i> ${dni(q.dni)}</span></p>
-${kdo ? `<div class="rise-koho" role="group" aria-label="Koho poslat">${volni.map((c) => `<button type="button" class="${c === kdo ? "vybrane" : ""}" data-action="cechKoho" data-id="${q.id}" data-kdo="${c.id}" aria-pressed="${c === kdo}">${obr(podobizna(c.tvar, c.obor), "hlavicka")} ${esc(c.jmeno)} +${bonusCloveka(S, c, q.obor)}</button>`).join("")}</div><div class="rise-cesty">${cesta(false)}${cesta(true)}</div>` : `<p class="rise-mala">Teď není koho poslat.</p>`}</article>`;
+${kdo ? `<div class="rise-koho" role="group" aria-label="Koho poslat">${volni.map((c) => `<button type="button" class="${c === kdo ? "vybrane" : ""}" data-action="cechKoho" data-id="${q.id}" data-kdo="${c.id}" aria-pressed="${c === kdo}">${clovek(c, "hlavicka")} ${esc(c.jmeno)} +${bonusCloveka(S, c, q.obor)}</button>`).join("")}</div><div class="rise-cesty">${cesta(false)}${cesta(true)}</div>` : `<p class="rise-mala">Teď není koho poslat.</p>`}</article>`;
 }
 
 const bezici = (S, b) => {
   const c = S.lide.find((x) => x.id === b.kdo);
   const p = Math.max(4, Math.min(100, ((game.time.worldTime - b.od) / (b.do - b.od)) * 100));
-  return `<div class="rise-bezi">${c ? obr(podobizna(c.tvar, c.obor), "hlavicka") : ""}<div><strong>${esc(b.nazev)}</strong><small>${esc(c?.jmeno ?? "")} · ${b.naplno ? "naplno" : "opatrně"} · ještě ${dni(zbyva(b.do))}</small><i><em style="width:${p}%"></em></i></div></div>`;
+  return `<div class="rise-bezi">${c ? clovek(c, "hlavicka") : ""}<div><strong>${esc(b.nazev)}</strong><small>${esc(c?.jmeno ?? "")} · ${b.naplno ? "naplno" : "opatrně"} · ještě ${dni(zbyva(b.do))}</small><i><em style="width:${p}%"></em></i></div></div>`;
 };
 
 function osoba(S, c, pata) {
   const u = urovenCloveka(c);
   const dal = u === 1 ? 3 : u === 2 ? 7 : 0;
-  return `<article class="rise-osoba">${obr(podobizna(c.tvar, c.obor), "tvar", "")}<div><strong>${esc(c.jmeno)}</strong> ${hvezdy(u)}<small><i class="fa-solid ${OBORY[c.obor].ikona}"></i> ${OBORY[c.obor].nazev}${dal && c.zk ? ` · zkušenosti ${c.zk}/${dal}` : ""}</small><small><strong>${POVAHY[c.povaha].nazev}:</strong> ${POVAHY[c.povaha].text}</small>${pata}</div></article>`;
+  return `<article class="rise-osoba">${clovek(c, "tvar")}<div><strong>${esc(c.jmeno)}</strong> ${hvezdy(u)}<small><i class="fa-solid ${OBORY[c.obor].ikona}"></i> ${OBORY[c.obor].nazev}${dal && c.zk ? ` · zkušenosti ${c.zk}/${dal}` : ""}</small><small><strong>${POVAHY[c.povaha].nazev}:</strong> ${POVAHY[c.povaha].text}</small>${pata}</div></article>`;
 }
 
 function lide(S) {
