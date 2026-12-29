@@ -342,7 +342,7 @@ export const Phone = {
     if (!this._watch) {
       this._watch = true;
       document.addEventListener("pointerdown", (ev) => {
-        if (ev.target?.closest?.("#rup-pj-panel, .rup-phone-ok")) this._tap = Date.now();
+        if (ev.target?.closest?.("#rup-pj-panel, .rup-phone-ok, .rup-nahled")) this._tap = Date.now();
       }, true);
       const mark = (app, el) => {
         el = el instanceof HTMLElement ? el : el?.[0] ?? app?.element;

@@ -1720,6 +1720,12 @@ ${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-act
             if (this.tab === "notes" && game.journal.get(this.note.j)?.getFlag(W, "rupRole") === "hub") this.showNote(doc);
             else Nahled.open(a, { pin: true, go: (d) => this.showNote(d) });
           }
+          // Mapa: nejdřív nabídnout, jestli jen pro mě, nebo pro všechny.
+          else if (Nahled.handles(a) && doc?.documentName === "Scene") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            Nahled.open(a, { pin: true });
+          }
         },
         true
       );

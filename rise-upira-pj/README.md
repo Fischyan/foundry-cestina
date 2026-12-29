@@ -2,6 +2,11 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.12.0
+
+- **Telefon:** náhled odkazu po ťuknutí je zase vidět (od 1.10.3 byl schovaný).
+- **Mapa z poznámek:** odkaz na mapu v textu (Sezení, Poznámky i obyčejný deník) ukáže její náhled a dvě tlačítka: „Otevřít jen pro mě“ a „Spustit pro všechny“. Po spuštění jde hráčům vrátit předchozí mapa. Na telefonu, kde je mapa vypnutá, se „jen pro mě“ otevře jako obrázek.
+
 ## Novinky 1.11.0
 
 Potřebuje modul Panství 0.6.0. Oba se nasazují najednou.

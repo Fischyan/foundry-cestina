@@ -675,6 +675,8 @@ body.rup-phone .rup-panel .rup-grid label > select { min-width: 0; }
 .rup-nahled .rup-nahled-actor { display: flex; gap: 12px; align-items: flex-start; }
 .rup-nahled .rup-nahled-actor img { flex: 0 0 auto; width: 96px; height: 96px; object-fit: cover; object-position: top; border-radius: 4px; }
 .rup-nahled .rup-nahled-actor ul { list-style: none; margin: 0; padding: 0; }
+.rup-nahled .rup-nahled-mapa img { display: block; margin: 0 auto; max-height: 220px; border-radius: 4px; }
+.rup-nahled .rup-nahled-mapa p { color: var(--rup-text-dim); }
 body.rup-phone .rup-nahled {
   zoom: var(--rup-phone-zoom, 1);
   z-index: 10001;
@@ -846,7 +848,7 @@ body.rup-phone .rup-panel .rup-toc-head { padding-top: 10px; padding-bottom: 10p
 /* ---------- Telefon: vidět je jen PJ panel (1.10.3) ----------
    Všechno ostatní z Foundry (lišty, mapa, chat, okna jiných modulů) je schované.
    Zůstanou jen dialogy, hlášky, nápovědy a okna otevřená ťuknutím v panelu (.rup-phone-ok). */
-body.rup-phone > *:not(#rup-pj-panel):not(.rup-phone-ok):not(dialog):not(.dialog):not(#notifications):not(#tooltip):not(#fast-tooltip):not(.locked-tooltip):not(#context-menu):not(#rup-phone-fab):not(script):not(style):not(link):not(template) {
+body.rup-phone > *:not(#rup-pj-panel):not(.rup-nahled):not(.rup-phone-ok):not(dialog):not(.dialog):not(#notifications):not(#tooltip):not(#fast-tooltip):not(.locked-tooltip):not(#context-menu):not(#rup-phone-fab):not(script):not(style):not(link):not(template) {
   display: none !important;
 }
 body.rup-phone { background: var(--rup-night, #110c0e) !important; overflow: hidden; }
