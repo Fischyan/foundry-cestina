@@ -1,11 +1,12 @@
 // Říše upíra – PJ panel (Foundry v14, dnd5e 6.x)
 import { DEFAULT_RECIPES, PART_ALIASES } from "./recipes.js";
 import { card, CARD_ACTIONS } from "./ui.js";
-import { initAutomation, snapshot, Bundle } from "./automation.js";
+import { initAutomation, snapshot, Bundle, konecDne } from "./automation.js";
 import { Notes, Phone } from "./notes.js";
 import { Nahled } from "./nahled.js";
 import { jump, toggleToc } from "./rozvrzeni.js";
 import { registerShopSettings, initShop } from "./obchod.js";
+import { initOpar } from "./opar.js";
 import { Stul, initStul } from "./stul.js";
 import { Pravidla } from "./pravidla.js";
 import { Boj, initBoj } from "./boj.js";
@@ -1496,9 +1497,9 @@ ${tile("macro", "fa-biohazard", "Opar: kontaminace postav", 'data-name="Kontamin
 ${alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lvl}"><i class="fa-solid ${a.icon}"></i> ${a.text}</li>`).join("")}</ul>` : ""}
 <div class="rup-party">${party || "<p>Žádná hráčská postava.</p>"}</div>
 <h3>Když jdou spát</h3><ol class="rup-night">
-<li><button type="button" data-action="macro" data-name="Konec dne – přežití"><i class="fa-solid fa-bowl-food"></i> Konec dne: odečíst jídlo a vodu</button></li>
-<li><span>Hráči si na své kartě dají Dlouhý odpočinek</span></li>
-<li><button type="button" data-action="morning"><i class="fa-solid fa-sun"></i> Posunout čas do rána</button></li></ol>
+<li><button type="button" data-action="macro" data-name="Konec dne – přežití"><i class="fa-solid fa-bowl-food"></i> ${konecDne().label}</button></li>
+${konecDne().nove ? "" : `<li><span>Hráči si na své kartě dají Dlouhý odpočinek</span></li>`}
+<li><button type="button" data-action="morning"><i class="fa-solid fa-sun"></i> ${konecDne().nove ? "Nebo jen posunout čas do rána, bez jídla a spánku" : "Posunout čas do rána"}</button></li></ol>
 <h3>Co se blíží ve světě</h3><div class="rup-fronts">${fronts || '<p class="rup-hint">Zatím nic.</p>'}</div>`;
   }
 
@@ -1595,7 +1596,7 @@ ${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-act
 <div class="rup-buttons"><button type="button" data-action="weather"><i class="fa-solid fa-cloud-showers-heavy"></i> Vylosovat nové počasí</button></div>
 <h3>Přežití a Opar</h3>
 <div class="rup-buttons">
-<button type="button" data-action="macro" data-name="Konec dne – přežití"><i class="fa-solid fa-bowl-food"></i> Konec dne: odečíst jídlo a vodu</button>
+<button type="button" data-action="macro" data-name="Konec dne – přežití"><i class="fa-solid fa-bowl-food"></i> ${konecDne().label}</button>
 <button type="button" data-action="macro" data-name="Kontaminace a Opar"><i class="fa-solid fa-biohazard"></i> Opar: kontaminace postav</button>
 </div>`;
   }
@@ -1986,7 +1987,7 @@ export {
 initStul({ findJournal, ensureJournal, gameDate, around, session: () => Session.get(), sessionNo: () => (Session.get().no || 0) + (Session.get().active ? 0 : 1) });
 initBoj({ partyActors });
 Vyroba.init({
-  Crafting, Harvest, harvestList, partyActors, itemQty, toolName: (k) => TOOL_CZ[k] ?? k,
+  Crafting, Harvest, harvestList, partyActors, itemQty, findJournal, toolName: (k) => TOOL_CZ[k] ?? k,
   otevriPJ: (stav) => {
     const p = PJPanel.open();
     if (p) Object.assign(p.vyroba, stav);
@@ -2013,6 +2014,7 @@ initAutomation({
 
 Hooks.once("init", () => {
   registerShopSettings();
+  initOpar();
   game.settings.register(MOD, "session", {
     scope: "world",
     config: false,

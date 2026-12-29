@@ -387,6 +387,13 @@ export const Bundle = {
 
 let lastDayCard = 0;
 
+const KONEC_DNE = "Konec dne – přežití";
+/** Nové makro (od prosince 2026) samo dá dlouhý odpočinek a posune čas do rána, staré jen odečte zásoby. */
+export const konecDne = () => {
+  const nove = /preziti/.test(game.macros?.getName?.(KONEC_DNE)?.command ?? "");
+  return { nove, label: nove ? "Konec dne: jídlo, spánek a posun do rána" : "Konec dne: odečíst jídlo a vodu" };
+};
+
 async function onWorldTime(worldTime, delta) {
   if (!game.user.isGM || !game.users.activeGM?.isSelf || !delta || delta < 0) return;
   const spd = D.secondsPerDay();
@@ -405,6 +412,9 @@ async function onWorldTime(worldTime, delta) {
     const s = D.suppliesOf(a);
     return s.food < 1 || s.water < 1;
   });
+  // Včerejšek už uzavřelo makro Konec dne, tak ho nenabízet podruhé.
+  const vcera = Math.floor(worldTime / spd) - 1;
+  const hotovo = D.partyActors().some((a) => (a.getFlag("world", "preziti")?.den ?? -1) >= vcera);
   await ChatMessage.create({
     whisper: ChatMessage.getWhisperRecipients("GM"),
     content: card({
@@ -412,9 +422,9 @@ async function onWorldTime(worldTime, delta) {
       icon: "fa-sun",
       title: days > 1 ? `Uplynulo ${days} dní` : "Nový den",
       sub: D.gameDate(),
-      body: `${frontHtml}${low.length ? `<p class="rup-warn">Bez jídla nebo vody: ${low.map((a) => esc(a.name)).join(", ")}</p>` : ""}<p>Jídlo a voda za včerejšek: ťukni, jen jestli jsi to neudělal už večer.</p>`,
+      body: `${frontHtml}${low.length ? `<p class="rup-warn">Bez jídla nebo vody: ${low.map((a) => esc(a.name)).join(", ")}</p>` : ""}${hotovo ? "" : "<p>Jídlo a voda za včerejšek: ťukni, jen jestli jsi to neudělal už večer.</p>"}`,
       buttons: [
-        { label: "Konec dne: odečíst jídlo a vodu", icon: "fa-bowl-food", action: "macro", arg: "Konec dne – přežití" },
+        ...(hotovo ? [] : [{ label: days > 1 ? "Konec dne: jídlo a voda" : "Konec dne: odečíst jídlo a vodu", icon: "fa-bowl-food", action: "macro", arg: KONEC_DNE }]),
         { label: "Otevřít Družinu", icon: "fa-users", action: "panel", arg: "overview" }
       ]
     })

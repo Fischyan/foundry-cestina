@@ -10,6 +10,11 @@ const pocet = (n, jeden, dva, pet) => `${n} ${n === 1 ? jeden : n >= 2 && n <= 4
 
 let H = null; // pomocné funkce z main.js
 
+/** Kde surovinu vzít: seznam z modulu, svět ho doplní vlajkou world.partSources na deníku receptů. */
+const kde = () => ({ ...PART_SOURCES, ...(H.findJournal?.("recipes")?.getFlag("world", "partSources") ?? {}) });
+const norm = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const hledani = (S, co) => `<input type="search" class="rup-vyr-hledat" name="vyrHledat" value="${esc(S.hledat ?? "")}" placeholder="${co}" aria-label="${co}" autocomplete="off">`;
+
 /** Popis plánu: hráč nevidí tajné části a do okna se nedostane nic spustitelného. */
 async function popis(html) {
   const TE = foundry.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
@@ -134,15 +139,15 @@ const tl = (dela, data, ikona, text, cls = "", dalsi = "") =>
   `<button type="button" class="${cls}" data-action="vyr" data-do="${dela}" ${Object.entries(data).map(([k, v]) => `data-${k}="${esc(v)}"`).join(" ")} ${dalsi}>${ikona ? `<i class="fa-solid ${ikona}"></i> ` : ""}${text}</button>`;
 
 /** Řádek seznamu vlevo. */
-const radek = (dela, data, vybrany, nazev, pod, stav = "", obr = "") =>
-  `<button type="button" class="rup-vyr-radek ${stav} ${vybrany ? "vybrany" : ""}" data-action="vyr" data-do="${dela}" ${Object.entries(data).map(([k, v]) => `data-${k}="${esc(v)}"`).join(" ")} ${vybrany ? 'aria-current="true"' : ""}>${obr}<span><strong>${esc(nazev)}</strong><small>${pod}</small></span></button>`;
+const radek = (dela, data, vybrany, nazev, pod, stav = "", obr = "", hledej = "") =>
+  `<button type="button" class="rup-vyr-radek ${stav} ${vybrany ? "vybrany" : ""}" data-action="vyr" data-do="${dela}" ${Object.entries(data).map(([k, v]) => `data-${k}="${esc(v)}"`).join(" ")} ${hledej ? `data-hledej="${esc(norm(hledej))}"` : ""} ${vybrany ? 'aria-current="true"' : ""}>${obr}<span><strong>${esc(nazev)}</strong><small>${pod}</small></span></button>`;
 
 const surovinyHtml = (parts, pj) =>
   `<ul class="rup-vyr-suroviny">${parts
     .map((p) => {
       const ok = p.have >= p.qty;
-      const kde = PART_SOURCES[p.name];
-      return `<li class="${ok ? "ok" : "bad"}"><i class="fa-solid ${ok ? "fa-check" : "fa-xmark"}"></i><span><strong>${p.qty}× ${esc(p.name)}</strong><small>${pj ? "má" : "máš"} ${p.have}${ok || !kde ? "" : `. Kde vzít: ${esc(kde)}.`}</small></span></li>`;
+      const odkud = kde()[p.name];
+      return `<li class="${ok ? "ok" : "bad"}"><i class="fa-solid ${ok ? "fa-check" : "fa-xmark"}"></i><span><strong>${p.qty}× ${esc(p.name)}</strong><small>${pj ? "má" : "máš"} ${p.have}${ok || !odkud ? "" : `. Kde vzít: ${esc(odkud)}.`}</small></span></li>`;
     })
     .join("")}</ul>`;
 
@@ -193,10 +198,10 @@ export const Vyroba = {
       const chybi = x.s.parts.filter((p) => p.have < p.qty).length;
       return chybi ? `chybí ${pocet(chybi, "surovina", "suroviny", "surovin")}` : "chybí vhodné kouzlo";
     };
-    const r1 = (x) => radek("recept", { id: x.r.id }, x === vybrany, x.r.name, pod(x), x.s.ok ? (x.umi ? "jde" : "jde pozor") : "", obrazek(C.img(x.r), "fa-flask"));
+    const r1 = (x) => radek("recept", { id: x.r.id }, x === vybrany, x.r.name, pod(x), x.s.ok ? (x.umi ? "jde" : "jde pozor") : "", obrazek(C.img(x.r), "fa-flask"), [x.r.name, x.r.cat, ...(x.r.parts ?? []).map((p) => p.name)].join(" "));
     const zbytek = vse.filter((x) => !jde.includes(x));
     const kat = [...new Set(zbytek.map((x) => x.r.cat))];
-    const seznam = `<h3>${pj ? "Může hned" : "Můžeš hned"} (${jde.length})</h3>${jde.map(r1).join("") || `<p class="rup-hint">Zatím nic. Vyber věc níž a uvidíš, co ${pj ? "postavě" : "ti"} chybí.</p>`}
+    const seznam = `${hledani(S, "Hledat věc nebo surovinu")}<h3>${pj ? "Může hned" : "Můžeš hned"} (${jde.length})</h3>${jde.map(r1).join("") || `<p class="rup-hint">Zatím nic. Vyber věc níž a uvidíš, co ${pj ? "postavě" : "ti"} chybí.</p>`}
 ${kat.map((k) => `<h3>${esc(k)}</h3>${zbytek.filter((x) => x.r.cat === k).map(r1).join("")}`).join("")}`;
     return this.dvojice(seznam, this.beznyDetail(S, a, pj, vybrany));
   },
@@ -271,7 +276,7 @@ ${r.note ? `<p class="rup-hint">${esc(r.note)}</p>` : ""}`;
       .map((g) => {
         const jiste = pocitat && g.every((o) => o.pocita); // mince a jiné podmínky neumíme spočítat
         const ok = !jiste || g.some((o) => o.have >= o.qty);
-        const pod = !jiste ? "" : `${game.user.isGM ? "má" : "máš"} ${g.map((o) => o.have).join(" / ")}${!ok && PART_SOURCES[g[0].name] ? `. Kde vzít: ${esc(PART_SOURCES[g[0].name])}.` : ""}`;
+        const pod = !jiste ? "" : `${game.user.isGM ? "má" : "máš"} ${g.map((o) => o.have).join(" / ")}${!ok && kde()[g[0].name] ? `. Kde vzít: ${esc(kde()[g[0].name])}.` : ""}`;
         return `<li class="${jiste ? (ok ? "ok" : "bad") : ""}"><i class="fa-solid ${!pocitat ? "fa-gift" : !jiste ? "fa-circle" : ok ? "fa-check" : "fa-xmark"}"></i><span><strong>${g.map((o) => `${o.qty}× ${esc(o.name)}`).join(" nebo ")}</strong>${pod ? `<small>${pod}</small>` : ""}</span></li>`;
       })
       .join("");
@@ -338,13 +343,13 @@ ${bezi && R.instruction ? `<details class="rup-more" data-keep="vyr-${esc(klic)}
     const naCo = (n) => [...plany.filter((p) => p.veci.includes(n)), ...recepty.filter((r) => r.parts?.some((p) => p.name === n))].map((r) => r.name);
     const r1 = (n) => {
       const co = naCo(n);
-      return `<tr><td><strong>${esc(n)}</strong></td><td class="rup-num">${H.itemQty(a, n)}</td><td>${esc(PART_SOURCES[n] ?? "zeptej se PJ")}</td><td>${esc(co.slice(0, 3).join(", "))}${co.length > 3 ? ` a ještě ${co.length - 3}` : ""}</td></tr>`;
+      return `<tr data-hledej="${esc(norm([n, ...co].join(" ")))}"><td><strong>${esc(n)}</strong></td><td class="rup-num">${H.itemQty(a, n)}</td><td>${esc(kde()[n] ?? "zeptej se PJ")}</td><td>${esc(co.slice(0, 3).join(", "))}${co.length > 3 ? ` a ještě ${co.length - 3}` : ""}</td></tr>`;
     };
     const ma = jmena.filter((n) => H.itemQty(a, n) > 0);
     const nema = jmena.filter((n) => !ma.includes(n));
     const tab = (l) => `<table class="rup-table rup-vyr-tab"><thead><tr><th>Surovina</th><th class="rup-num">Kusů</th><th>Kde ji vzít</th><th>K čemu je</th></tr></thead><tbody>${l.map(r1).join("")}</tbody></table>`;
     return `${pj ? this.sberPJ(S, a) : `<div class="rup-vyr-karta"><div><strong>Chceš sbírat?</strong><p>Z poražené nestvůry, nebo den hledání bylin. Hodíš si, až to PJ potvrdí.</p></div>${tl("prosba", {}, "fa-hand", "Říct si PJ o sběr")}</div>`}
-<h3>${pj ? `${esc(a.name)} má` : "Máš"} (${ma.length})</h3>${ma.length ? tab(ma) : `<p class="rup-hint">Zatím žádnou surovinu na výrobu.</p>`}
+${hledani(S, "Hledat surovinu nebo co se z ní vyrábí")}<h3>${pj ? `${esc(a.name)} má` : "Máš"} (${ma.length})</h3>${ma.length ? tab(ma) : `<p class="rup-hint">Zatím žádnou surovinu na výrobu.</p>`}
 <h3>Další suroviny</h3>${tab(nema)}`;
   },
   sberPJ(S, a) {
@@ -368,10 +373,30 @@ ${bezi && R.instruction ? `<details class="rup-more" data-keep="vyr-${esc(klic)}
     });
     na("vyrSber", (v) => (S.sber = v));
     na("vyrSberCr", (v) => (S.sberCr = v));
+    const hl = el.querySelector('input[name="vyrHledat"]');
+    if (hl) {
+      hl.addEventListener("input", () => {
+        S.hledat = hl.value;
+        this.filtruj(el, S.hledat);
+      });
+      hl.addEventListener("keydown", (ev) => ev.key === "Enter" && ev.preventDefault());
+      this.filtruj(el, S.hledat);
+    }
     const k = el.querySelector('select[name="craftSpell"]');
     if (k) {
       S.kouzlo = k.value;
       k.addEventListener("change", () => (S.kouzlo = k.value));
+    }
+  },
+
+  /** Schová, co neodpovídá hledání, i s nadpisem prázdné skupiny. Bez překreslení, aby pole neztratilo kurzor. */
+  filtruj(el, text) {
+    const slova = norm(text).split(/\s+/).filter(Boolean);
+    for (const x of el.querySelectorAll(".rup-vyroba [data-hledej]")) x.hidden = !slova.every((w) => x.dataset.hledej.includes(w));
+    for (const h of el.querySelectorAll(".rup-vyr-seznam h3")) {
+      let n = h.nextElementSibling, vidi = !slova.length;
+      for (; n && n.tagName !== "H3"; n = n.nextElementSibling) vidi ||= !!n.dataset.hledej && !n.hidden;
+      h.hidden = !vidi;
     }
   },
 
@@ -381,7 +406,7 @@ ${bezi && R.instruction ? `<details class="rup-more" data-keep="vyr-${esc(klic)}
     const a = this.actor(S);
     switch (d.do) {
       case "cast":
-        Object.assign(S, { cast: d.id, detail: false });
+        Object.assign(S, { cast: d.id, detail: false, hledat: "" });
         break;
       case "zpet":
         S.detail = false;

@@ -2,6 +2,12 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.13.0
+
+- **Kontaminace při odpočinku** (jde vypnout v nastavení): od 2. stupně léčí kostky životů jen polovinu, od 3. dlouhý odpočinek nevrátí životy. Únava klesne za noc jen jednou.
+- **Výroba:** hledání podle věci i suroviny. Kde surovinu vzít, jde doplnit vlajkou `world.partSources` na deníku receptů.
+- **Nový den:** karta nenabízí Konec dne podruhé, když už proběhl. U Družiny je popis kroků podle toho, co makro Konec dne umí.
+
 ## Novinky 1.12.0
 
 - **Telefon:** náhled odkazu po ťuknutí je zase vidět (od 1.10.3 byl schovaný).
