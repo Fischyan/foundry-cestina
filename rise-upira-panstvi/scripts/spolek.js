@@ -9,6 +9,7 @@ export const PLAT = 2;
 export const NAJEM = 10;
 const TYDEN = 7;
 export const STROP = 3;
+export const STROP_SEZENI = 6; // víc věhlasu nepřibude, dokud se neodehraje další sezení (dlouhé volno by cech přeskočilo)
 
 export const OBORY = {
   straz: { nazev: "Stráž", kdo: "zbraně a ochrana", ikona: "fa-shield-halved", cech: "Strážní cech" },
@@ -148,12 +149,26 @@ function nastenka(S) {
 /* Změny (volá je jen aktivní PJ přes Frakce.proved)                    */
 /* ------------------------------------------------------------------ */
 
-/** Věhlas roste nejvýš o STROP za týden. Vrátí skutečný posun. */
+const cisloSezeni = () => {
+  try {
+    return game.settings.get("rise-upira-pj", "session")?.no ?? 0;
+  } catch (e) {
+    return null; // bez PJ panelu se sezení nepočítají, platí jen týdenní strop
+  }
+};
+/** Kolik věhlasu ještě může přibýt do dalšího sezení. */
+export const zbyvaSezeni = (S) => {
+  const no = cisloSezeni();
+  return no === null ? Infinity : Math.max(0, STROP_SEZENI - (S.sezeni?.no === no ? S.sezeni.v : 0));
+};
+/** Věhlas roste nejvýš o STROP za týden a o STROP_SEZENI mezi sezeními. Vrátí skutečný posun. */
 export function pridejVehlas(S, o) {
   if (!S || !o) return 0;
-  const smi = Math.max(0, Math.min(o, STROP - (S.tyden ?? 0)));
+  const smi = Math.max(0, Math.min(o, STROP - (S.tyden ?? 0), zbyvaSezeni(S)));
   S.vehlas += smi;
   S.tyden = (S.tyden ?? 0) + smi;
+  const no = cisloSezeni();
+  if (no !== null && smi) S.sezeni = { no, v: (S.sezeni?.no === no ? S.sezeni.v : 0) + smi };
   return smi;
 }
 async function hrdinskaInspirace() {

@@ -9,7 +9,7 @@ Vzhled a nápad se Stolem vycházejí z modulu [Ultimate Kingdom Manager](https:
 ## Vlastní cech družiny a novinky 0.6.0
 - **Náš cech:** hráči ho uvidí, až ho PJ nabídne. Jméno, heslo, erb v pixelech a obor (stráž, obchod, řemeslo, hledání), založení stojí 25 zl.
 - **Zakázky:** najatí lidé (nájem 10 zl, plat 2 zl týdně) plní zakázky opatrně, nebo naplno. Šance je vidět předem. Lidé sbírají zkušenosti a mají povahu.
-- **Věhlas** (nejvýš 3 týdně) vede od Party přes Spolek, Cech a Velký cech k Bratrstvu. Každý stupeň dá na výběr jednu ze dvou výhod.
+- **Věhlas** (nejvýš 3 týdně a 6 mezi dvěma sezeními) vede od Party přes Spolek, Cech a Velký cech k Bratrstvu. Každý stupeň dá na výběr jednu ze dvou výhod.
 - **Povýšení v cizích cechách:** hráč o něj požádá a vidí své zásluhy, PJ potvrdí, nebo odmítne.
 - **Základna:** druh sídla s první stavbou hned, příkaz stavby se uloží při výběru, útok a zloději čekají na rozhodnutí PJ, nahoře je obrázek sídla.
 - Pravidla cechu jsou v `scripts/spolek.js`, okno v `scripts/spolek-okno.js`, erby v `scripts/pixely.js`. Lidé mají malovaný obrázek řemesla ze základní sady Foundry (0.6.1).

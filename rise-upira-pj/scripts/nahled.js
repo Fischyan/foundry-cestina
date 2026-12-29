@@ -146,7 +146,7 @@ export const Nahled = {
   sceneButtons(scene, btn) {
     const back = this.before?.now === scene.id && scene.active ? game.scenes.get(this.before.was) : null;
     const mine = !this.noMap() && scene.isView ? "" : btn("mine", "fa-eye", "Otevřít jen pro mě");
-    return mine + (scene.active ? (back ? btn("return", "fa-rotate-left", `Vrátit hráčům: ${esc(back.navName || back.name)}`) : "") : btn("all", "fa-users", "Spustit pro všechny"));
+    return mine + (scene.active ? (back ? btn("return", "fa-rotate-left", `Vrátit hráčům: ${esc(back.navName || back.name)}`) : "") : btn("all", "fa-users", "Spustit pro všechny").replace("<button", '<button class="rup-nahled-vsem"'));
   },
 
   /** Otevře mapu jen tomuhle uživateli. Panel se sbalí, aby na ni bylo vidět. */
@@ -226,6 +226,13 @@ export const Nahled = {
     }
     if (what === "mine") return this.sceneMine(doc);
     this.pin();
+    // Telefon: jedno omylem ťuknuté tlačítko nesmí hráčům prozradit mapu, proto napoprvé jen upozorní.
+    if (what === "all" && document.body.classList.contains("rup-phone") && !b.dataset.jiste) {
+      b.dataset.jiste = "1";
+      b.classList.add("rup-nahled-jiste");
+      b.innerHTML = '<i class="fa-solid fa-users"></i> Opravdu? Hráči ji hned uvidí';
+      return;
+    }
     if (what === "all" || what === "return") {
       const token = ++this.token;
       b.disabled = true; // dvojí kliknutí nesmí mapu přepnout dvakrát

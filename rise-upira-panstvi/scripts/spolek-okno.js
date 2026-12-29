@@ -4,7 +4,7 @@ import { Frakce } from "./frakce.js";
 import { erb, nahodnyErb, cistyErb, VYCHOZI_ERB, TVARY, DELENI, BARVY, ZNAKY } from "./pixely.js";
 import { renderPanorama } from "./panorama.js";
 import {
-  OBORY, STUPNE_CECHU, VYHODY, POVAHY, OBTIZNOSTI, ZALOZENI, NAJEM, PLAT, STROP,
+  OBORY, STUPNE_CECHU, VYHODY, POVAHY, OBTIZNOSTI, ZALOZENI, NAJEM, PLAT, STROP, zbyvaSezeni,
   stupenCechu, ma, mista, kVyberu, urovenCloveka, bonusCloveka, naPraci, zraneny, volniLide, sance, odmena
 } from "./spolek.js";
 
@@ -80,7 +80,7 @@ function hlava(S, ui) {
 <div class="rise-cech-hlava">${erbCechu(S)}<div><h2>${esc(S.jmeno)}</h2>${S.heslo ? `<p class="rise-hacek">„${esc(S.heslo)}“</p>` : ""}
 <p class="rise-meta"><span class="rise-stitek">${s.nazev}</span><span><i class="fa-solid ${OBORY[S.zamereni].ikona}"></i> ${OBORY[S.zamereni].cech}</span><span><i class="fa-solid fa-coins"></i> ${num(S.pokladna)} zl</span><span><i class="fa-solid fa-check"></i> splněno ${S.splneno ?? 0}</span></p>
 <div class="rise-vehlas"><i role="img" aria-label="Věhlas ${S.vehlas}"><em style="width:${Math.min(100, p)}%"></em></i><span>${dal ? `Věhlas ${S.vehlas} z ${dal.od} · další stupeň ${dal.nazev}` : `Věhlas ${S.vehlas} · výš už to nejde`}</span></div>
-<p class="rise-mala">Tento týden přibylo ${S.tyden ?? 0} ze ${STROP}. Věhlas dávají zakázky i úspěchy na Stole.</p></div></div>
+<p class="rise-mala">${zbyvaSezeni(S) ? `Tento týden přibylo ${S.tyden ?? 0} ze ${STROP}.` : "Do dalšího sezení už věhlas nepřibude."} Věhlas dávají zakázky i úspěchy na Stole.</p></div></div>
 ${maVyhody.length ? `<div class="rise-vyhody">${maVyhody.map((v) => `<span data-tooltip="${esc(v.text)}"><i class="fa-solid ${v.ikona}"></i> <span><strong>${v.nazev}</strong><small>${v.text}</small></span></span>`).join("")}</div>` : ""}
 <div class="rise-tl"><button type="button" data-action="frkUi" data-k="spUprav" data-v="${ui.spUprav ? "" : "1"}"><i class="fa-solid fa-pen"></i> ${ui.spUprav ? "Zavřít úpravy" : "Změnit erb a jméno"}</button></div></section>
 ${ui.spUprav ? `<div class="rise-ram"><div class="rup-grid"><label>Jméno <input type="text" name="spjmeno" maxlength="40" value="${esc(S.jmeno)}"></label><label>Heslo <input type="text" name="spheslo" maxlength="80" value="${esc(S.heslo)}"></label></div>${dilna(cistyErb(S.erb))}<div class="rise-tl"><button type="button" class="rup-primary" data-action="cechErbUloz"><i class="fa-solid fa-check"></i> Uložit</button></div></div>` : ""}`;

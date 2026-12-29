@@ -402,7 +402,10 @@ export const Frakce = {
       if (p.hrdina) delete d.hrdinove[p.hrdina];
       if (p.poslano) d.poslano = 0;
       if (p.zasluha && d.f[p.zasluha[0]]?.zasluhy) d.f[p.zasluha[0]].zasluhy[p.zasluha[1]] = Math.max(0, (d.f[p.zasluha[0]].zasluhy[p.zasluha[1]] ?? 0) - 1);
-      if (p.vehlas && d.spolek) Object.assign(d.spolek, { vehlas: Math.max(0, d.spolek.vehlas - p.vehlas), tyden: Math.max(0, d.spolek.tyden - p.vehlas) });
+      if (p.vehlas && d.spolek) {
+        Object.assign(d.spolek, { vehlas: Math.max(0, d.spolek.vehlas - p.vehlas), tyden: Math.max(0, d.spolek.tyden - p.vehlas) });
+        if (d.spolek.sezeni) d.spolek.sezeni.v = Math.max(0, d.spolek.sezeni.v - p.vehlas);
+      }
       d.tyden = p.tyden;
       d.karty = d.karty.filter((k) => k.id !== p.karta.id);
       d.karty.push({ ...p.karta, stav: "stul", vybrano: null, vybral: "", do: Math.max(p.karta.do, game.time.worldTime + daySeconds()) });
@@ -508,7 +511,7 @@ export const Frakce = {
   /* ---------------------------------------------------------------- */
 
   /** Jeden týden světa: k6 za každou frakci s plánem (1 stojí, 2–5 jeden dílek, 6 dva). */
-  async tah(d, rucne = false) {
+  async tah(d, rucne = false, hlasit = true) {
     const hotove = [];
     d.tyden = { povest: {}, plan: {} };
     for (const j of nexusFrakce()) {
@@ -526,6 +529,10 @@ export const Frakce = {
     if (i >= 0) this.zapis(d, `<em>Povídá se:</em> ${esc(d.drby.splice(i, 1)[0].text)}`);
     d.tik = rucne ? game.time.worldTime : (d.tik ?? game.time.worldTime) + TYDEN * daySeconds();
     await this.uloz(d);
+    if (hlasit) await this.chysta(hotove);
+    return hotove;
+  },
+  async chysta(hotove) {
     if (hotove.length) await this.sepni("Ve světě se něco chystá", `<ul>${hotove.map((x) => `<li>${x}</li>`).join("")}</ul><p>Rozhodneš jedním kliknutím: Stalo se, nebo Odložit.</p>`);
   },
   /** Posun herního času: propadlé karty a týdenní dění. */
@@ -546,9 +553,14 @@ export const Frakce = {
       d = this.data();
       const cech = await casSpolku(d, worldTime);
       if (cech.zmena) await this.uloz(d);
-      for (const x of cech.zpravy) await this.karta(x.ok ? "Zakázka splněna" : "Zakázka se nepovedla", x.nazev, x.html, x.ok ? "nabidka" : "problem", "cech", "Otevřít cech");
+      // Po delším volnu jedna souhrnná zpráva, ne řada za sebou.
+      const Z = cech.zpravy;
+      if (Z.length > 1) await this.karta("Cech", `Zakázky: splněno ${Z.filter((x) => x.ok).length} z ${Z.length}`, Z.map((x) => `<p><strong>${esc(x.nazev)}</strong></p>${x.html}`).join(""), "nabidka", "cech", "Otevřít cech");
+      else for (const x of Z) await this.karta(x.ok ? "Zakázka splněna" : "Zakázka se nepovedla", x.nazev, x.html, x.ok ? "nabidka" : "problem", "cech", "Otevřít cech");
       const zmeskano = Math.floor((worldTime - d.tik) / (TYDEN * daySeconds()));
-      for (let i = 0; i < Math.min(zmeskano, 4); i++) await this.tah(this.data());
+      const hotove = new Set();
+      for (let i = 0; i < Math.min(zmeskano, 4); i++) for (const x of await this.tah(this.data(), false, false)) hotove.add(x);
+      await this.chysta([...hotove]);
       if (zmeskano > 4) {
         d = this.data();
         d.tik += (zmeskano - 4) * TYDEN * daySeconds();
