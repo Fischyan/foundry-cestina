@@ -3,6 +3,7 @@
 // v nastavení světa jen vyčištěnou kopii: známé frakce, otevřené karty bez poznámek a veřejnou kroniku.
 // Body pověsti vede PJ panel (Renown), tady se jen čtou a mění přes jeho API.
 import { MOD, SOCKET, Who, warn, esc, num, daySeconds, gameDate, partyActors, purseCp, changeMoney } from "./util.js";
+import { AKCE as CECH, casSpolku, pridejVehlas, ma } from "./spolek.js";
 
 export const TYDEN = 7;
 export const MAX_KARET = 3;
@@ -62,7 +63,7 @@ export const Frakce = {
       console.error(MOD, "Data frakcí nejdou přečíst.", e);
       throw e; // nikdy nepřepsat poškozená data prázdnými
     }
-    return { f: {}, karty: [], zasoba: [], kronika: [], drby: [], hrdinove: {}, poslano: 0, tik: null, tyden: { povest: {}, plan: {} }, posledni: null, ...d };
+    return { f: {}, karty: [], zasoba: [], kronika: [], drby: [], hrdinove: {}, poslano: 0, tik: null, tyden: { povest: {}, plan: {} }, posledni: null, spolek: null, spolekNabidka: false, ...d };
   },
   async uloz(d) {
     d.kronika = d.kronika.slice(0, 300);
@@ -77,6 +78,14 @@ export const Frakce = {
       });
     } else await j.setFlag("world", "frakce", text);
     await this.zverejni(d);
+  },
+
+  /** Celá data jako text a zpátky, pro vrácení balíčku změn v PJ panelu. */
+  zalohuj() {
+    return this.denik()?.getFlag("world", "frakce") ?? null;
+  },
+  async obnov(text) {
+    if (text) await this.uloz(JSON.parse(text));
   },
 
   /** Pověst z PJ panelu; bez panelu se vede v našich datech. */
@@ -97,7 +106,7 @@ export const Frakce = {
         const out = {
           id: j.id, jmeno: j.name, druh: m.druh ?? "frakce", ikona: m.ikona ?? "fa-flag", barva: m.barva ?? "#8a6420", heslo: m.heslo ?? "", sidlo: m.sidlo ?? "",
           popis: m.popis ?? "", vyhody: m.vyhody ?? {}, povest: pov[j.id]?.value ?? 0,
-          hodnosti: cech ? (m.hodnosti ?? []) : [], clenove: cech ? (m.clenove ?? {}) : {}
+          hodnosti: cech ? (m.hodnosti ?? []) : [], clenove: cech ? (m.clenove ?? {}) : {}, zasluhy: m.zasluhy ?? {}, zadosti: cech ? (m.zadosti ?? {}) : {}
         };
         if (pj) Object.assign(out, { zna: !!pov[j.id]?.known, tajne: m.tajne ?? "", fronta: m.fronta ?? null, plan: this.plan(m), dalsiPlany: Math.max(0, (m.plany?.length ?? 0) - (m.planIdx ?? 0) - 1), vztahy: m.vztahy ?? {} });
         return out;
@@ -115,7 +124,8 @@ export const Frakce = {
         return out;
       });
     const out = { f, karty, hrdinove: d.hrdinove, poslano: d.poslano, kronika: d.kronika.filter((x) => pj || !x.pj).slice(0, pj ? 300 : 80).map((x) => (pj ? x : { t: x.t, text: x.text })) };
-    if (pj) Object.assign(out, { zasoba: d.zasoba, tik: d.tik, posledni: d.posledni ? { co: d.posledni.co } : null });
+    Object.assign(out, { spolek: d.spolek ? clone(d.spolek) : null, spolekNabidka: !!d.spolekNabidka });
+    if (pj) Object.assign(out, { spolekStary: d.spolekStary?.jmeno ?? "", zasoba: d.zasoba, tik: d.tik, posledni: d.posledni ? { co: d.posledni.co } : null });
     return out;
   },
   plan(m) {
@@ -133,7 +143,7 @@ export const Frakce = {
   pohled(pj) {
     if (game.user.isGM) return this.sestav(pj);
     const p = game.settings.get(MOD, "frakce") ?? {};
-    return { f: [], karty: [], hrdinove: {}, poslano: 0, kronika: [], ...clone(p) };
+    return { f: [], karty: [], hrdinove: {}, poslano: 0, kronika: [], spolek: null, ...clone(p) };
   },
 
   zapis(d, text, pj = false) {
@@ -154,7 +164,7 @@ export const Frakce = {
   proved(typ, data) {
     const beh = this._rada.then(async () => {
       const user = game.users.get(data.userId);
-      const hrac = ["vyridit", "poslat", "zvolit"];
+      const hrac = ["vyridit", "poslat", "zvolit", "cech", "pozadat"];
       if (!hrac.includes(typ) && !user?.isGM) return;
       if (!this.akce[typ]) return;
       Who.userId = data.userId ?? null;
@@ -178,7 +188,36 @@ export const Frakce = {
     return !(d.poslano && game.time.worldTime < d.poslano);
   },
 
+  /** Má vlastní cech družiny tuhle výhodu? Smí se ptát i hráč. */
+  maVyhodu(id) {
+    return ma(this.pohled(false).spolek, id);
+  },
+  bonusPoslaneho(S) {
+    return POSLANY + (ma(S, "posel") ? 2 : 0);
+  },
+
   akce: {
+    /** Vlastní cech družiny: všechny změny jsou ve spolek.js. */
+    async cech(data, user) {
+      const co = Object.hasOwn(CECH, data.op) ? CECH[data.op] : null;
+      if (co && user) await co(this, this.data(), data, user);
+    },
+    /** Hráč žádá o vyšší hodnost v cizím cechu, rozhodne PJ. */
+    async pozadat({ id, actorId }, user) {
+      const d = this.data();
+      const m = d.f[id];
+      const a = game.actors.get(actorId);
+      if (!m?.hodnosti || !this.povesti(d)[id]?.known || !a?.testUserPermission(user, "OWNER")) return;
+      if (!m.hodnosti[(m.clenove?.[actorId] ?? -1) + 1] || m.zadosti?.[actorId]) return;
+      (m.zadosti ??= {})[actorId] = true;
+      await this.uloz(d);
+      if (!user.isGM) await this.sepni(game.journal.get(id)?.name ?? "Cech", `<p>${esc(a.name)} žádá o hodnost ${esc(m.hodnosti[(m.clenove?.[actorId] ?? -1) + 1].nazev)}.</p>`);
+    },
+    async odmitnout({ id, actorId }) {
+      const d = this.data();
+      if (d.f[id]?.zadosti) delete d.f[id].zadosti[actorId];
+      await this.uloz(d);
+    },
     /** Hrdina jde osobně. Hod už padl u hráče, sem přijde výsledek. */
     async vyridit({ id, actorId, dov, celkem }, user) {
       const d = this.data();
@@ -197,7 +236,7 @@ export const Frakce = {
       if (!k || k.druh === "slyseni") return warn("Tahle záležitost už na stole není.");
       if (!this.poslatJde(d)) return warn("Tento týden už jste někoho poslali.");
       d.poslano = game.time.worldTime + TYDEN * daySeconds();
-      const r = await new Roll(`1d20 + ${POSLANY}`).evaluate();
+      const r = await new Roll(`1d20 + ${this.bonusPoslaneho(d.spolek)}`).evaluate();
       await this.vysledek(d, k, r.total >= k.so ? k.uspech : k.neuspech, { ok: r.total >= k.so, kdo: "Poslaný člověk", jak: `hod ${r.total}`, bezPenez: true, poslano: true });
     },
     /** Slyšení: hráč navrhne, PJ potvrdí. */
@@ -295,6 +334,7 @@ export const Frakce = {
         }
         this.zapis(d, `<strong>${esc(a.name)}</strong> má novou hodnost: ${esc(m.hodnosti[h].nazev)} (${esc(jmeno)})${cena ? `, poplatek ${num(cena)} zl` : ""}.`);
       } else if (h < 0) this.zapis(d, `<strong>${esc(a.name)}</strong> už není členem: ${esc(jmeno)}.`);
+      if (m.zadosti) delete m.zadosti[actorId];
       if (h < 0) delete m.clenove[actorId];
       else m.clenove[actorId] = h;
       await this.uloz(d);
@@ -361,6 +401,8 @@ export const Frakce = {
       for (const [id, o] of p.plan) if (d.f[id]) d.f[id].hodnota = Math.max(0, (d.f[id].hodnota ?? 0) - o);
       if (p.hrdina) delete d.hrdinove[p.hrdina];
       if (p.poslano) d.poslano = 0;
+      if (p.zasluha && d.f[p.zasluha[0]]?.zasluhy) d.f[p.zasluha[0]].zasluhy[p.zasluha[1]] = Math.max(0, (d.f[p.zasluha[0]].zasluhy[p.zasluha[1]] ?? 0) - 1);
+      if (p.vehlas && d.spolek) Object.assign(d.spolek, { vehlas: Math.max(0, d.spolek.vehlas - p.vehlas), tyden: Math.max(0, d.spolek.tyden - p.vehlas) });
       d.tyden = p.tyden;
       d.karty = d.karty.filter((k) => k.id !== p.karta.id);
       d.karty.push({ ...p.karta, stav: "stul", vybrano: null, vybral: "", do: Math.max(p.karta.do, game.time.worldTime + daySeconds()) });
@@ -440,6 +482,14 @@ export const Frakce = {
       zpet.plan.push([id, cil - p.hodnota]);
       jenPJ.push(`${esc(game.journal.get(id)?.name)}: „${esc(p.nazev)}“ ${cil}/${p.dilku}`);
     }
+    // Úspěch se počítá jako zásluha u frakce, a zvedá věhlas vlastního cechu.
+    if (ok && hrdina && d.f[k.fid]) {
+      const m = d.f[k.fid];
+      (m.zasluhy ??= {})[hrdina] = (m.zasluhy[hrdina] ?? 0) + 1;
+      zpet.zasluha = [k.fid, hrdina];
+    }
+    if (ok && (hrdina || poslano)) zpet.vehlas = pridejVehlas(d.spolek, 1);
+    if (zpet.vehlas) verejne.push(`${esc(d.spolek.jmeno)}: věhlas +${zpet.vehlas}`);
     const hlava = ok === null ? "Rozhodnuto" : ok ? "Úspěch" : "Neúspěch";
     const veta = `<strong>${esc(k.nazev)}:</strong> ${kdo ? `${esc(kdo)}, ` : ""}${esc(ok === null ? jak : hlava.toLowerCase())}. ${esc(out.text ?? "")}${verejne.length ? ` <em>(${verejne.join(", ")})</em>` : ""}`;
     this.zapis(d, veta);
@@ -493,6 +543,10 @@ export const Frakce = {
       }
       if (d.tik === null) d.tik = worldTime;
       if (propadle.length || d.tik === worldTime) await this.uloz(d);
+      d = this.data();
+      const cech = await casSpolku(d, worldTime);
+      if (cech.zmena) await this.uloz(d);
+      for (const x of cech.zpravy) await this.karta(x.ok ? "Zakázka splněna" : "Zakázka se nepovedla", x.nazev, x.html, x.ok ? "nabidka" : "problem", "cech", "Otevřít cech");
       const zmeskano = Math.floor((worldTime - d.tik) / (TYDEN * daySeconds()));
       for (let i = 0; i < Math.min(zmeskano, 4); i++) await this.tah(this.data());
       if (zmeskano > 4) {
@@ -509,10 +563,10 @@ export const Frakce = {
   /* Zprávy v chatu                                                     */
   /* ---------------------------------------------------------------- */
 
-  async karta(stitek, nadpis, telo, druh = "zprava", tlacitko = true) {
+  async karta(stitek, nadpis, telo, druh = "zprava", tlacitko = true, napis = "Otevřít Stůl") {
     await ChatMessage.create({
       speaker: { alias: "Kronika Říše" },
-      content: `<div class="rise-chat ${druh}"><span class="rise-chat-stitek">${esc(stitek)}</span>${nadpis ? `<h3>${esc(nadpis)}</h3>` : ""}${telo}${tlacitko ? `<button type="button" data-rise-otevri="stul"><i class="fa-solid fa-scroll"></i> Otevřít Stůl</button>` : ""}</div>`
+      content: `<div class="rise-chat ${druh}"><span class="rise-chat-stitek">${esc(stitek)}</span>${nadpis ? `<h3>${esc(nadpis)}</h3>` : ""}${telo}${tlacitko ? `<button type="button" data-rise-otevri="${tlacitko === true ? "stul" : tlacitko}"><i class="fa-solid fa-scroll"></i> ${napis}</button>` : ""}</div>`
     });
   },
   async sepni(nadpis, telo) {
@@ -577,8 +631,8 @@ export const Frakce = {
     for (const { jmeno, vztahy, ...o } of obsah.frakce) {
       const id = dle[jmeno];
       if (!id) continue;
-      const { planIdx = 0, hodnota = 0, clenove = {} } = d.f[id] ?? {};
-      d.f[id] = { ...o, vztahy: naId(vztahy), planIdx, hodnota, clenove };
+      const { planIdx = 0, hodnota = 0, clenove = {}, zasluhy = {}, zadosti = {} } = d.f[id] ?? {};
+      d.f[id] = { ...o, vztahy: naId(vztahy), planIdx, hodnota, clenove, zasluhy, zadosti };
     }
     const byly = new Set([...d.karty, ...d.zasoba].map((k) => k.klic).filter(Boolean).concat(d.pouzite ?? []));
     for (const z of obsah.zalezitosti ?? []) {

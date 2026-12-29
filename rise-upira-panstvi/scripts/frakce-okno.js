@@ -1,6 +1,6 @@
 // Záložky Stůl, Frakce, Kronika a PJ v okně Říše upíra.
 import { MOD, esc, num, daySeconds, gameDate, partyActors, warn } from "./util.js";
-import { Frakce, DOVEDNOSTI, DRUHY, STUPNE, stupen, bonus, POSLANY, MAX_KARET, TYDEN } from "./frakce.js";
+import { Frakce, DOVEDNOSTI, DRUHY, STUPNE, stupen, bonus, MAX_KARET, TYDEN } from "./frakce.js";
 
 const HLAVNI_FRONTY = 3;
 const zn = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
@@ -26,7 +26,10 @@ export function fronty(D) {
 }
 
 /** Co čeká na rozhodnutí PJ. */
-export const ceka = (D) => D.karty.filter((k) => k.stav === "propadlo" || k.stav === "ceka").length + D.f.filter((f) => f.plan && f.plan.hodnota >= f.plan.dilku).length;
+export const ceka = (D) => D.karty.filter((k) => k.stav === "propadlo" || k.stav === "ceka").length + D.f.filter((f) => f.plan && f.plan.hodnota >= f.plan.dilku).length + zadosti(D).length;
+
+/** Kdo žádá o vyšší hodnost v cechu. */
+const zadosti = (D) => D.f.flatMap((f) => Object.keys(f.zadosti ?? {}).map((aid) => ({ f, a: game.actors.get(aid), h: (f.clenove[aid] ?? -1) + 1 })).filter((x) => x.a && f.hodnosti[x.h]));
 
 /* ------------------------------------------------------------------ */
 /* Stůl                                                                 */
@@ -68,7 +71,7 @@ function karta(k, D, pj) {
         }</div>`;
       })
       .join("");
-    akce = `${radky}<div class="rise-tl">${Frakce.poslatJde(D) ? tl("poslat", { id: k.id }, "fa-user-tie", `Pošleme někoho (${zn(POSLANY)}, bez odměny)`) : `<em class="rise-mala">Tento týden už jste někoho poslali.</em>`}</div>`;
+    akce = `${radky}<div class="rise-tl">${Frakce.poslatJde(D) ? tl("poslat", { id: k.id }, "fa-user-tie", `Pošleme někoho (${zn(Frakce.bonusPoslaneho(D.spolek))}, bez odměny)`) : `<em class="rise-mala">Tento týden už jste někoho poslali.</em>`}</div>`;
   }
   const tajne = pj
     ? `<details class="rise-tajne" data-keep="rise-${k.id}"><summary><i class="fa-solid fa-user-secret"></i> Jen pro PJ</summary>${k.pj ? `<p>${esc(k.pj)}</p>` : ""}
@@ -123,15 +126,24 @@ function cech(f, pj) {
       return `<tr><td><strong>${esc(h.nazev)}</strong>${h.prispevek ? `<br><small>${num(h.prispevek)} zl jednou</small>` : ""}</td><td>${esc(h.vyhoda)}${h.podminka ? `<br><small>${esc(h.podminka)}</small>` : ""}</td><td>${kdo.join(", ") || "–"}</td></tr>`;
     })
     .join("");
-  const zmena = pj
-    ? partyActors()
-        .map((a) => {
-          const h = f.clenove[a.id] ?? -1;
-          return `<label>${esc(a.name)} <select data-change="hodnost" data-id="${f.id}" data-actor="${a.id}"><option value="-1">není člen</option>${f.hodnosti.map((x, i) => `<option value="${i}" ${i === h ? "selected" : ""}>${esc(x.nazev)}${i > h && x.prispevek ? ` (−${num(x.prispevek)} zl)` : ""}</option>`).join("")}</select></label>`;
-        })
-        .join("")
-    : "";
-  return `<table class="rup-table"><thead><tr><th>Hodnost</th><th>Co dává</th><th>Kdo z vás</th></tr></thead><tbody>${radky}</tbody></table>${zmena ? `<div class="rup-form">${zmena}</div>` : ""}`;
+  const zmena = partyActors()
+    .filter((a) => pj || a.isOwner)
+    .map((a) => {
+      const h = f.clenove[a.id] ?? -1;
+      const dal = f.hodnosti[h + 1];
+      const zas = f.zasluhy?.[a.id] ?? 0;
+      const cena = dal?.prispevek ? ` (−${num(dal.prispevek)} zl)` : "";
+      const tlacitka = pj
+        ? `${dal ? `<button type="button" data-action="frkHodnost" data-id="${f.id}" data-actor="${a.id}" data-h="${h + 1}"><i class="fa-solid fa-angles-up"></i> ${h < 0 ? "Přijmout" : "Povýšit"}: ${esc(dal.nazev)}${cena}</button>` : ""}${h >= 0 ? `<button type="button" class="rise-tichy" data-action="frkHodnost" data-id="${f.id}" data-actor="${a.id}" data-h="${h - 1}">${h ? "Snížit" : "Vyloučit"}</button>` : ""}`
+        : f.zadosti?.[a.id]
+          ? `<em class="rise-mala">Žádost čeká na odpověď.</em>`
+          : dal
+            ? `<button type="button" data-action="frkZadost" data-id="${f.id}" data-actor="${a.id}"><i class="fa-solid fa-angles-up"></i> ${h < 0 ? "Požádat o přijetí" : `Požádat o povýšení: ${esc(dal.nazev)}`}${cena}</button>`
+            : "";
+      return `<div class="rise-jde"><span><strong>${esc(a.name)}</strong> ${h < 0 ? "není členem" : esc(f.hodnosti[h].nazev)}${zas ? ` · zásluhy ${zas}` : ""}</span>${tlacitka}</div>`;
+    })
+    .join("");
+  return `<table class="rup-table"><thead><tr><th>Hodnost</th><th>Co dává</th><th>Kdo z vás</th></tr></thead><tbody>${radky}</tbody></table>${zmena}<p class="rise-mala">Zásluha je každá záležitost, kterou postava pro cech na Stole vyřídí.</p>`;
 }
 
 function dilky(p) {
@@ -202,6 +214,7 @@ function cekaNaPJ(D) {
   const rozhodni = D.karty.filter((k) => k.stav !== "stul");
   const html = [
     ...splnene.map((f) => `<article class="rise-karta problem"><header><h3>${esc(f.jmeno)}: ${esc(f.plan.nazev)}</h3><span class="rise-stitek">Plán je hotový</span></header><p>${esc(f.plan.splneno)}</p>${f.plan.zprava ? `<p class="rise-hacek">Hráči uslyší: „${esc(f.plan.zprava)}“</p>` : ""}<div class="rise-tl">${tl("stalose", { id: f.id }, "fa-check", "Stalo se")}${tl("odlozit", { id: f.id }, "fa-hourglass-half", "Odložit")}</div></article>`),
+    ...zadosti(D).map(({ f, a, h }) => `<article class="rise-karta slyseni"><header><h3>${esc(a.name)} žádá: ${esc(f.hodnosti[h].nazev)}</h3><span class="rise-stitek">Cech</span></header><p>${esc(f.jmeno)} · zásluhy ${f.zasluhy?.[a.id] ?? 0} · pověst ${f.povest}${f.hodnosti[h].podminka ? ` · ${esc(f.hodnosti[h].podminka)}` : ""}</p><div class="rise-tl"><button type="button" data-action="frkHodnost" data-id="${f.id}" data-actor="${a.id}" data-h="${h}"><i class="fa-solid fa-check"></i> Přijmout${f.hodnosti[h].prispevek ? ` (−${num(f.hodnosti[h].prispevek)} zl)` : ""}</button><button type="button" data-action="frkOdmitnout" data-id="${f.id}" data-actor="${a.id}">Ještě ne</button></div></article>`),
     ...rozhodni.map((k) => karta(k, D, true))
   ].join("");
   return html ? `<h2>Čeká na tebe</h2>${html}` : "";
@@ -298,6 +311,16 @@ export const akce = {
     }
     await Frakce.zadost("vyridit", { id: el.dataset.id, actorId: a.id, dov, celkem });
   },
+  async frkHodnost(ev, el) {
+    await hodnost(el.dataset.id, el.dataset.actor, Number(el.dataset.h));
+  },
+  async frkZadost(ev, el) {
+    el.disabled = true;
+    await Frakce.zadost("pozadat", { id: el.dataset.id, actorId: el.dataset.actor });
+  },
+  async frkOdmitnout(ev, el) {
+    await Frakce.zadost("odmitnout", { id: el.dataset.id, actorId: el.dataset.actor });
+  },
   frkUi(ev, el) {
     this.ui[el.dataset.k] = el.dataset.v;
     this.render();
@@ -351,27 +374,20 @@ ${f.plan ? "" : `${pole("pnazev", "Plán: co chystají", "")}${pole("pdilku", "P
   }
 };
 
-/** Změna hodnosti. Když stojí poplatek, nejdřív se zeptá, strhává se hned z měšce. */
-export async function zmena(el) {
-  if (el.dataset.change !== "hodnost") return;
-  const { id, actor: actorId } = el.dataset;
-  const h = Number(el.value);
+/** Změna hodnosti. Vždy se zeptá: poplatek se strhává hned z měšce a zpátky se nevrací. */
+async function hodnost(id, actorId, h) {
   const f = Frakce.sestav(true).f.find((x) => x.id === id);
-  const pred = f?.clenove[actorId] ?? -1;
-  const cena = h > pred ? Number(f?.hodnosti[h]?.prispevek) || 0 : 0;
-  if (cena) {
-    const a = game.actors.get(actorId);
-    const ok = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "Nová hodnost" },
-      content: `<p>${esc(a.name)}: <strong>${esc(f.hodnosti[h].nazev)}</strong>. Z měšce se hned strhne poplatek ${num(cena)} zl.</p>`,
-      yes: { label: `Zaplatit ${num(cena)} zl` },
-      no: { label: "Ne", default: true },
-      rejectClose: false
-    });
-    if (!ok) {
-      el.value = String(pred);
-      return;
-    }
-  }
-  return Frakce.zadost("hodnost", { id, actorId, h });
+  const a = game.actors.get(actorId);
+  if (!f || !a) return;
+  const nahoru = h > (f.clenove[actorId] ?? -1);
+  const cena = nahoru ? Number(f.hodnosti[h]?.prispevek) || 0 : 0;
+  const co = h < 0 ? "už nebude členem" : esc(f.hodnosti[h].nazev);
+  const ok = await foundry.applications.api.DialogV2.confirm({
+    window: { title: f.jmeno },
+    content: `<p>${esc(a.name)}: <strong>${co}</strong>.${cena ? ` Z měšce se hned strhne poplatek ${num(cena)} zl.` : nahoru ? "" : " Zaplacené poplatky se nevrací."}</p>`,
+    yes: { label: cena ? `Zaplatit ${num(cena)} zl` : "Ano" },
+    no: { label: "Ne", default: true },
+    rejectClose: false
+  });
+  if (ok) await Frakce.zadost("hodnost", { id, actorId, h });
 }

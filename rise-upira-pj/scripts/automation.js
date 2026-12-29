@@ -4,6 +4,10 @@
 import { card } from "./ui.js";
 
 let D; // závislosti z main.js
+const panstvi = () => {
+  const m = game.modules.get("rise-upira-panstvi");
+  return m?.api?.prehled ? m.api : null;
+};
 
 /** Deníky, které automatizace nikdy nesmí měnit (originál dobrodružství). */
 const PROTECTED = new Set(["uthIXqzrXGFMoPxE"]);
@@ -43,6 +47,8 @@ export function snapshot() {
       .filter((j) => j.flags?.["augur-nexus"]?.campaignEntity?.type === "quest")
       .map((j) => ({ id: j.id, name: j.name, status: j.flags["augur-nexus"].campaignEntity.status ?? null })),
     journalsByRole: Object.fromEntries(game.journal.filter((j) => j.getFlag(W, "rupRole")).map((j) => [j.getFlag(W, "rupRole"), { id: j.id, name: j.name }])),
+    // Stůl, cechy, plány frakcí, vlastní cech a základna z modulu Panství (null = modul chybí nebo je starý).
+    frakce: panstvi()?.prehled?.({ vse: true }) ?? null,
     lastBundle: Bundle.history().at(-1) ?? null
   };
 }
@@ -63,6 +69,10 @@ Formát balíčku (vše nepovinné):
   "journals": [ { "journal": "id, název nebo role", "page": "Název stránky", "html": "<p>…</p>", "mode": "replace|append", "gmOnly": true,
                   "create": { "name": "Nový deník", "folder": "Název složky", "gmOnly": true } } ],
   "prep": { "journal": "id nebo název nového deníku přípravy" },
+  "stul": [ { "zalezitost": "název připravené záležitosti" } ],   // položí ji na stůl
+  "cechy": [ { "cech": "název", "actor": "jméno postavy", "hodnost": 0 } ], // −1 = není člen, 0 = první hodnost; poplatek se strhne
+  "plany": [ { "faction": "název", "delta": 1 } ],               // dílky plánu frakce
+  "nasCech": { "vehlas": 1, "zl": 10 },                         // vlastní cech družiny
   "chat": { "gm": "<p>poznámka pro PJ</p>" }
 }
 */
@@ -133,6 +143,12 @@ export const Bundle = {
     if (b.prep?.journal && !resolveJournal(b.prep.journal) && !(b.journals ?? []).some((x) => x.create?.name === b.prep.journal))
       errors.push(`Příprava: deník „${b.prep.journal}“ neexistuje.`);
 
+    const P = panstvi();
+    const chcePanstvi = (b.stul ?? []).length || (b.cechy ?? []).length || (b.plany ?? []).length || b.nasCech;
+    if (chcePanstvi && !P) errors.push("Stůl a cechy: chybí modul Panství 0.6.0 nebo novější.");
+    const fp = chcePanstvi && P ? P.zmeny(b, { resolveFaction, resolveActor }) : { kroky: [], lines: [], errors: [] };
+    errors.push(...fp.errors);
+
     // --- popis změn ---
     if (b.session?.no != null) lines.push(`Číslo sezení → ${b.session.no}`);
     const stR = Renown.state();
@@ -157,6 +173,8 @@ export const Bundle = {
     for (const jx of b.journals ?? []) lines.push(`Deník ${jx.journal ?? jx.create?.name}: stránka „${jx.page}“ (${jx.mode === "append" ? "doplnit" : "přepsat"}${jx.gmOnly ? ", jen PJ" : ""})`);
     if (b.prep?.journal) lines.push(`Nová příprava sezení: ${b.prep.journal}`);
 
+    lines.push(...fp.lines);
+
     if (dryRun || errors.length) return { ok: !errors.length, dryRun: true, lines, errors };
 
     // --- záloha ---
@@ -166,6 +184,9 @@ export const Bundle = {
     backup.ledger = foundry.utils.deepClone((await Ledger.state()) ?? null);
     backup.session = foundry.utils.deepClone(Session.get());
     backup.prep = D.findJournal("prep")?.id ?? null;
+
+    backup.frakce = fp.kroky.length ? P.Frakce.zalohuj() : null;
+    if (fp.kroky.length) for (const a of D.partyActors()) backup.actors.push({ id: a.id, currency: foundry.utils.deepClone(a.system.currency) });
 
     // --- použití ---
     if (b.session?.no != null) {
@@ -251,9 +272,11 @@ export const Bundle = {
       await nj.setFlag(W, "rupRole", "prep");
     }
 
+    for (const krok of fp.kroky) await krok();
+
     // --- záznam a karta ---
     const hj = await historyJournal();
-    const hist = this.history().concat({ at: Date.now(), title: b.title ?? "", lines, backup }).slice(-HISTORY_MAX);
+    const hist = this.history().concat({ at: Date.now(), title: b.title ?? "", lines, backup, po: await this.otisk(backup) }).slice(-HISTORY_MAX);
     await hj.setFlag(W, "history", hist);
     await setPage(
       hj,
@@ -279,8 +302,32 @@ export const Bundle = {
     return { ok: true, dryRun: false, lines, errors };
   },
 
-  /** Vrátí poslední (nevrácený) balíček. */
-  async undo() {
+  /** Krátký otisk toho, co by vrácení přepsalo. Podle něj se pozná, jestli se od balíčku něco změnilo. */
+  async otisk(bk) {
+    const h = (x) => {
+      let n = 5381;
+      for (const c of JSON.stringify(x ?? null)) n = ((n * 33) ^ c.codePointAt(0)) >>> 0;
+      return n;
+    };
+    return {
+      "reputace": h(D.Renown.state().f),
+      "události ve světě": h(D.Fronts.list()),
+      "pokladna": h((await D.Ledger.state()).log),
+      ...(bk.frakce ? { "Stůl a cechy": h(panstvi()?.Frakce.zalohuj()) } : {})
+    };
+  },
+  /** Co se od posledního balíčku změnilo (názvy pro lidi). */
+  async changedSince() {
+    const h = [...this.history()].reverse().find((x) => !x.undone);
+    if (!h?.po) return [];
+    const ted = await this.otisk(h.backup);
+    return Object.keys(h.po).filter((k) => h.po[k] !== ted[k]);
+  },
+
+  /** Vrátí poslední (nevrácený) balíček. Když se od té doby hrálo, chce to force. */
+  async undo({ force = false } = {}) {
+    const pozdejsi = force ? [] : await this.changedSince();
+    if (pozdejsi.length) return `Nevráceno. Od balíčku se ještě změnilo: ${pozdejsi.join(", ")}. Vrácení by to smazalo, vynutíš ho undoBundle({ force: true }).`;
     const { Renown, Fronts, Ledger, Session, W } = D;
     const hj = D.findJournal("automation");
     const hist = foundry.utils.deepClone(this.history());
@@ -298,6 +345,7 @@ export const Bundle = {
       await lj.setFlag(W, "ledger", bk.ledger);
       await Ledger.render(bk.ledger);
     }
+    if (bk.frakce) await panstvi()?.Frakce.obnov(bk.frakce);
     if (bk.session) await Session.set(bk.session);
     // Pozpátku: když balíček změnil stejnou postavu víckrát, platí nejstarší záloha.
     for (const a of (bk.actors ?? []).slice().reverse()) {

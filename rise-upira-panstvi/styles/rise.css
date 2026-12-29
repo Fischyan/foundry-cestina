@@ -206,3 +206,78 @@
   .rup-panel .rise-vlozene button { min-height: 44px; }
   .rise-vlozene .rise-radek > summary { flex-wrap: wrap; }
 }
+
+/* ---------- Náš cech (0.6.0) ---------- */
+.rise-pixel { image-rendering: pixelated; border: none; border-radius: 0; background: none; }
+.rise-pixel.erb { flex: 0 0 auto; width: 90px; height: 90px; }
+.rise-pixel.erb.velky { width: 126px; height: 126px; }
+.rise-pixel.maly { width: 36px; height: 36px; }
+.rise-pixel.tvar { flex: 0 0 60px; width: 60px; height: 60px; background: #1d2226; border: 1px solid var(--linka); }
+.rise-pixel.hlavicka { flex: 0 0 24px; width: 24px; height: 24px; vertical-align: middle; }
+.rise-erb img.rise-pixel { object-fit: contain; }
+.rise-cech { border: 1px solid var(--linka); border-radius: 4px; background: var(--papir2); overflow: hidden; margin-bottom: 12px; }
+.rise-cech .rup-panorama { margin: 0; border: none; border-radius: 0; filter: saturate(0.7) brightness(0.72) sepia(0.15); }
+.rise-cech-hlava { display: flex; gap: 14px; padding: 10px 14px 6px; align-items: flex-start; }
+.rise-cech-hlava > div { flex: 1; min-width: 0; }
+:is(.rup-rise, .rup-panel .rise-vlozene) .rise-cech-hlava h2 { margin: 0; border: none; }
+.rise-vehlas i { display: block; height: 12px; background: var(--hover); border: 1px solid var(--linka2); padding: 1px; }
+.rise-vehlas em { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--zlaty) 0 8px, transparent 8px 10px); }
+.rise-vehlas span { font-size: 13px; font-weight: 600; }
+.rise-cech > .rise-tl, .rise-vyhody { padding: 0 14px 8px; margin: 0; }
+.rise-vyhody { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.rise-vyhody > span { display: flex; gap: 8px; align-items: center; flex: 1 1 220px; }
+.rise-vyhody > span > i { color: var(--zlaty); font-size: 20px; width: 24px; text-align: center; }
+.rise-vyhody small, .rise-osoba small, .rise-bezi small { display: block; }
+.rise-volba { border: 2px solid var(--zlaty); border-radius: 4px; padding: 10px 14px; margin-bottom: 12px; background: var(--vyber); }
+:is(.rup-rise, .rup-panel .rise-vlozene) .rise-volba h2 { margin: 0; border: none; }
+.rise-volba > div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.rise-volba button.rise-karta-volby { display: flex !important; flex-direction: column; align-items: center; gap: 4px; padding: 12px !important; white-space: normal; text-align: center; border-color: var(--linka2) !important; }
+.rise-karta-volby i { font-size: 26px; color: var(--zlaty); }
+.rise-karta-volby strong { font: 700 17px var(--titul); }
+.rise-karta-volby span { font-weight: 400; }
+.rise-hvezdy { flex: 0 0 auto; color: var(--zlaty); letter-spacing: 1px; }
+.rise-hvezdy i { color: var(--linka); font-style: normal; }
+.rise-koho { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.rise-koho button { display: inline-flex !important; align-items: center; gap: 6px; }
+.rise-cesty { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rise-cesty button.rise-cesta { display: flex !important; align-items: center; justify-content: flex-start; gap: 8px; text-align: left; padding: 6px 10px !important; white-space: normal; }
+.rise-cesta strong, .rise-cesta small { display: block; }
+.rise-cesta i { color: var(--zlaty); }
+.rise-bezici, .rise-osoby { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 8px; margin: 6px 0; }
+.rise-bezi, .rise-osoba { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--linka); background: var(--papir2); padding: 8px 10px; }
+.rise-bezi > div, .rise-osoba > div { flex: 1; min-width: 0; }
+.rise-bezi > div > i { display: block; height: 7px; margin-top: 4px; background: var(--hover); }
+.rise-bezi em { display: block; height: 100%; background: var(--zeleny); }
+.rise-osoba-pata { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+.rise-osoba-pata em { font-style: normal; font-size: 13px; }
+.rise-volny { color: var(--zeleny); }
+:is(.rup-rise .window-content, .rup-panel .rise-vlozene) button.rise-tichy:not(.rise-zalozka, .rise-oko) { background: none; border-color: transparent; color: var(--tlumeny); font-weight: 400; }
+.rise-sklad { list-style: none; padding: 0; margin: 6px 0; }
+.rise-sklad li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--linka); }
+.rise-obory { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.rise-obor { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 10px 6px; border: 1px solid var(--linka); border-radius: 4px; background: var(--papir); cursor: pointer; }
+.rise-obor input { position: absolute; opacity: 0; pointer-events: none; }
+.rise-obor > i { font-size: 22px; color: var(--zlaty); }
+.rise-obor:has(:checked) { background: var(--vyber); border-color: var(--zlaty); }
+.rise-obor:has(:focus-visible) { outline: 2px solid var(--zlaty); }
+.rise-erb-dilna { display: flex; gap: 18px; align-items: flex-start; margin: 6px 0 12px; }
+.rise-erb-nahled { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rise-erb-volby { flex: 1; min-width: 0; }
+.rise-erb-rada { display: flex; gap: 8px; align-items: center; margin: 3px 0; }
+.rise-erb-rada > span { flex: 0 0 92px; font-size: 13px; color: var(--tlumeny); }
+.rise-erb-rada > div { display: flex; flex-wrap: wrap; gap: 3px; }
+:is(.rup-rise .window-content, .rup-panel .rise-vlozene) button.rise-dilek:not(.rise-zalozka, .rise-oko) { min-width: 0; min-height: 0; width: auto; padding: 2px; background: none; border: 2px solid transparent; line-height: 0; }
+:is(.rup-rise .window-content, .rup-panel .rise-vlozene) button.rise-dilek.vybrane:not(.rise-zalozka, .rise-oko) { border-color: var(--zlaty); background: var(--vyber); }
+.rise-dilek i { display: block; width: 28px; height: 28px; border: 1px solid rgba(255, 255, 255, 0.25); }
+.rise-jde button { flex: 0 0 auto; }
+
+@container (max-width: 640px) {
+  .rise-volba > div { grid-template-columns: 1fr; }
+  .rise-erb-dilna { flex-direction: column; align-items: stretch; }
+  .rise-erb-rada { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .rise-erb-rada > span { flex: none; }
+  .rise-dilek i { width: 36px; height: 36px; }
+  .rise-pixel.erb:not(.velky) { width: 60px; height: 60px; }
+  .rise-obory { grid-template-columns: 1fr 1fr; }
+  .rise-bezici, .rise-osoby { grid-template-columns: 1fr; }
+}

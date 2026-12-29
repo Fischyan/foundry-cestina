@@ -2,6 +2,16 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.11.0
+
+Potřebuje modul Panství 0.6.0. Oba se nasazují najednou.
+
+- **Tempo večera:** v Sezení je vidět, jak dlouho se hraje a kolik zbývá hlavních scén. Poznají se i scény 10 a vyšší.
+- **Rychlé ceny u nákupu:** Ceník, Sleva 10 %, Sleva 20 % a Nouze +50 %. Nákupy a prodeje se zapisují do Pokladny.
+- **Konec sezení** ukáže i to, co čeká ve Frakcích.
+- **Kontrola před sezením** hlídá také skryté deníky frakcí a panství.
+- **Balíček po sezení** umí `stul`, `cechy`, `plany` a `nasCech` (tvar je v komentáři v `scripts/automation.js`). Vrácení balíčku se zastaví, když se od té doby něco změnilo; `undoBundle({ force: true })` ho vynutí.
+
 ## Novinky 1.10.4
 
 - Telefon: široké tabulky (např. přehled scén) jako kartičky pod sebou, okna otevřená z panelu mají dole tlačítko „Zpět na panel“.

@@ -26,7 +26,10 @@ const keyOf = (s) => {
 };
 /** Starší přípravy mají rezervu na vlastních stránkách „R1: …“. */
 const SPARE = /^\s*(R\d+\s*[:.–-]|rezerva)/i;
-const SCENE = /^\s*(?:scéna\s+)?([1-9])(?!\d)\s*[.:)–—-]?\s*(.+)$/i;
+/** „1. Název“ až „9 – Název“, od desítky jen s tečkou nebo pomlčkou. Datum „20. 12.“ scéna není. */
+const SCENE = /^\s*(?:scéna\s+)?([1-9](?!\d)|[1-9]\d(?=\s*[.:)–—-]\s*[^\s\d]))\s*[.:)–—-]?\s*(.+)$/i;
+const minuty = (name) => Number(String(name).match(/\((\d+)\s*min\)\s*$/i)?.[1]) || 0;
+const cas = (min) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ""}`);
 
 export const Stul = {
   musicDelay: 600,
@@ -75,7 +78,7 @@ export const Stul = {
     const pages = this.pages(prep);
     return pages.find((p) => /list na st[uů]l/i.test(p.name)) ?? pages[0] ?? null;
   },
-  /** Scény = stránky s vlajkou world.rupScena, jinak stránky, jejichž název začíná číslem 1 až 9. */
+  /** Scény = stránky s vlajkou world.rupScena, jinak stránky, jejichž název začíná číslem. */
   scenes(prep) {
     const pages = this.pages(prep);
     const sheet = this.sheetPage(prep);
@@ -83,7 +86,7 @@ export const Stul = {
     const list = flagged.length ? flagged : pages.filter((p) => p !== sheet && SCENE.test(p.name));
     return list.map((p, i) => {
       const m = p.name.match(SCENE);
-      return { page: p, no: m ? Number(m[1]) : i + 1, name: (m ? m[2] : p.name).replace(/\s*\(\d+\s*min\)\s*$/i, "") };
+      return { page: p, no: m ? Number(m[1]) : i + 1, min: minuty(p.name), name: (m ? m[2] : p.name).replace(/\s*\(\d+\s*min\)\s*$/i, "") };
     });
   },
   /** Mapa a hudba scény: vlajka world.rupScena {scene, playlist, sound} má přednost, jinak první odkaz v textu. */
@@ -273,6 +276,16 @@ export const Stul = {
 
   /* --- Vzhled --- */
 
+  /** Jak dlouho se hraje a kolik toho podle minut v názvech scén zbývá. */
+  tempo(s, scenes, g, now) {
+    if (!s.active || !s.started) return "";
+    const hraje = Math.max(0, Math.round((Date.now() - s.started) / 60000));
+    if (hraje > 14 * 60) return ""; // zapomenuté sezení z jiného dne
+    const zbyva = scenes.filter((x, i) => i > now && !g.hrane[x.page.id]);
+    const min = zbyva.reduce((a, x) => a + x.min, 0);
+    return `<small class="rup-tempo"><i class="fa-regular fa-clock"></i> Hrajete ${cas(hraje)}${zbyva.length ? ` · scén po téhle: ${zbyva.length}${min ? `, asi ${cas(min)}` : ""}` : " · poslední scéna"}</small>`;
+  },
+
   todoBox(st, { value = "" } = {}) {
     const items = this.todos(st)
       .map((x) => `<li><button type="button" class="rup-check" data-action="stul" data-do="todoDone" data-id="${x.id}"><i class="fa-regular fa-square"></i> <span>${esc(x.text)}</span></button></li>`)
@@ -288,11 +301,12 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}
     const s = D.session();
     const prep = this.prep();
     const st = this.state();
-    const head = `<div class="rup-when"><span class="rup-hero-kicker">Sezení ${(s.no || 0) + (s.active ? 0 : 1)}${s.active ? "" : " · ještě nezačalo"}</span><strong>${D.gameDate()}</strong><small>${esc(D.around())}</small></div>`;
+    const hlava = (navic) => `<div class="rup-when"><span class="rup-hero-kicker">Sezení ${(s.no || 0) + (s.active ? 0 : 1)}${s.active ? "" : " · ještě nezačalo"}</span><strong>${D.gameDate()}</strong><small>${esc(D.around())}</small>${navic}</div>`;
     const todo = this.todoBox(st);
-    if (!prep) return `${head}<p class="rup-hint">Příprava sezení zatím není. Napiš Claudovi „připrav další sezení“.</p>${todo}`;
+    if (!prep) return `${hlava("")}<p class="rup-hint">Příprava sezení zatím není. Napiš Claudovi „připrav další sezení“.</p>${todo}`;
 
     const { scenes, g, now, next, left } = this.progress(prep, st);
+    const head = hlava(this.tempo(s, scenes, g, now));
     const sheet = this.sheetPage(prep);
     if (v.prep !== prep.id) Object.assign(v, { prep: prep.id, page: null });
     const secrets = this.secrets(prep, st);

@@ -20,6 +20,14 @@ export const RANKS = [
   { rank: 4, name: "Panství", minLevel: 13, slots: 8, maxDefenders: 40 }
 ];
 
+/** Druh sídla při založení: co to je za místo a jaká stavba v něm už stojí. */
+export const SIDLA = {
+  hostinec: { nazev: "Hostinec", ikona: "fa-beer-mug-empty", stavba: "senk" },
+  tvrz: { nazev: "Tvrz", ikona: "fa-chess-rook", stavba: "strazni" },
+  statek: { nazev: "Statek", ikona: "fa-wheat-awn", stavba: "kuchyne" },
+  dvur: { nazev: "Řemeslný dvůr", ikona: "fa-screwdriver-wrench", stavba: "dilna" }
+};
+
 export const FACILITIES = [
   {
     id: "ubytovna", name: "Ubytovna", icon: "fa-bed", cost: 100, days: 7, upkeep: 1, rank: 1,

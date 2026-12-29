@@ -158,7 +158,9 @@ function gmSide(n) {
       if (!prices) throw new Error("Obchodník tuhle nabídku odmítl.");
       deal = { shopId: shop.id, inventory: offer.inventoryUuid, ...prices };
       try {
-        return await operation();
+        const vysledek = await operation();
+        await zapisObchod(offer, prices);
+        return vysledek;
       } catch (e) {
         if (/cannot afford/i.test(e?.message ?? "")) throw new Error("Na tohle nemáš dost peněz.");
         throw e;
@@ -197,6 +199,19 @@ async function prepareOffer(n, shop, request, buy, sell) {
   };
 }
 
+/** Proběhlý obchod do Pokladny družiny. Když se zápis nepovede, obchod platí dál. */
+async function zapisObchod(o, prices) {
+  try {
+    const castka = (dir) => o.lines.filter((l) => l.dir === dir).reduce((s, l) => s + (prices[dir].get(l.id) ?? 0) * l.qty, 0);
+    const co = (dir) => o.lines.filter((l) => l.dir === dir).map((l) => `${l.qty}× ${l.name}`).join(", ");
+    const L = game.modules.get(MOD)?.api?.Ledger;
+    if (castka("buy")) await L?.add({ amt: -zl(castka("buy")), cat: "Nákup výbavy", who: o.who, note: `${o.shop}: ${co("buy")}` });
+    if (castka("sell")) await L?.add({ amt: zl(castka("sell")), cat: "Prodej kořisti", who: o.who, note: `${o.shop}: ${co("sell")}` });
+  } catch (e) {
+    console.error(MOD, "Obchod se nezapsal do Pokladny.", e);
+  }
+}
+
 /** Okno pro PJ. Vrací ceny za kus v měďácích, nebo null, když PJ odmítne či okno zavře. */
 async function askGM(o) {
   const cs = (v) => v.toLocaleString("cs-CZ", { maximumFractionDigits: 2 });
@@ -214,12 +229,23 @@ async function askGM(o) {
     classes: ["rup-offer"],
     content: `<p><strong>${esc(o.who)}</strong> · ${esc(o.shop)}${o.purse === null ? "" : ` · v měšci ${cs(o.purse)} zl`}</p>
 <table class="rup-offer-table"><thead><tr><th></th><th>Zboží</th><th>Kusů</th><th>Cena za kus (zl)</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="rup-offer-rychle">${[["1", "Ceník"], ["0.9", "Sleva 10 %"], ["0.8", "Sleva 20 %"], ["1.5", "Nouze +50 %"]].map(([k, t]) => `<button type="button" data-kolik="${k}">${t}</button>`).join("")}</div>
 <p class="rup-offer-total"></p><p class="hint">Vyplněná cena je z ceníku. Přepiš ji, na čem jste se dohodli. Hráč ceník nevidí.</p>`,
     render: (_ev, dialog) => {
       const form = dialog.element.querySelector("form") ?? dialog.form;
       const out = dialog.element.querySelector(".rup-offer-total");
       const update = () => (out.textContent = say(total(form)));
       form.addEventListener("input", update);
+      // Sleva pomáhá hráči: při nákupu platí míň, při prodeji dostane víc.
+      for (const b of form.querySelectorAll("[data-kolik]"))
+        b.addEventListener("click", () => {
+          const k = Number(b.dataset.kolik);
+          o.lines.forEach((l, i) => {
+            const nasobek = l.dir === "buy" ? k : k < 1 ? 2 - k : 1;
+            form.elements[`p${i}`].value = Math.round(zl(l.amount) * nasobek * 100) / 100;
+          });
+          update();
+        });
       update();
     },
     buttons: [

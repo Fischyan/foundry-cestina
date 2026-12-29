@@ -807,6 +807,19 @@ function vymenVyrobu(content, vymen, detailNahoru) {
 /* Sezení, čas a počasí                                                 */
 /* ------------------------------------------------------------------ */
 
+/** Na konec sezení: co zbývá ve Frakcích a jak je na tom vlastní cech. */
+function frakceNaKonci() {
+  try {
+    const x = frakceApi()?.prehled?.();
+    if (!x) return "";
+    const radky = [x.ceka ? `Na tvoje rozhodnutí čeká: ${x.ceka}` : "", x.naStole.length ? `Na stole leží: ${x.naStole.map(esc).join(", ")}` : "", x.cech ? `${esc(x.cech.jmeno)}: ${esc(x.cech.stupen)}, věhlas ${x.cech.vehlas}, v pokladně ${num(x.cech.pokladna)} zl` : ""].filter(Boolean);
+    return radky.length ? `<h4>Frakce a cechy</h4><ul>${radky.map((r) => `<li>${r}</li>`).join("")}</ul>` : "";
+  } catch (e) {
+    console.error(MOD, e);
+    return "";
+  }
+}
+
 const Session = {
   get() {
     return game.settings.get(MOD, "session");
@@ -870,7 +883,7 @@ const Session = {
         icon: "fa-flag-checkered",
         title: `Konec sezení ${s.no || ""}`,
         sub: gameDate(),
-        body: `${tableHtml}<h4>Reputace</h4>${rnHtml}<h4>Pokladna</h4><p>Příjmy ${num(inc)} zl, výdaje ${num(exp)} zl (${lg.length} záznamů).</p><h4>Co se blíží ve světě</h4><p>${Fronts.list().map((c) => `${esc(c.name)} ${c.value}/${c.max}`).join(" · ") || "–"}</p><p><em>Zápis a aktualizaci všeho udělá Claude z nahrávky. Události, kterým družina nezabránila, můžeš posunout tady:</em></p>`,
+        body: `${tableHtml}${frakceNaKonci()}<h4>Reputace</h4>${rnHtml}<h4>Pokladna</h4><p>Příjmy ${num(inc)} zl, výdaje ${num(exp)} zl (${lg.length} záznamů).</p><h4>Co se blíží ve světě</h4><p>${Fronts.list().map((c) => `${esc(c.name)} ${c.value}/${c.max}`).join(" · ") || "–"}</p><p><em>Zápis a aktualizaci všeho udělá Claude z nahrávky. Události, kterým družina nezabránila, můžeš posunout tady:</em></p>`,
         buttons: [{ label: "Co se blíží ve světě", icon: "fa-clock", action: "panel", arg: "fronts" }]
       })
     });
@@ -1927,7 +1940,19 @@ ${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-act
       content: "<p>Vrátit reputaci, události ve světě, pokladnu, číslo sezení a upravené stránky do stavu před posledním balíčkem?</p>"
     });
     if (!ok) return;
-    const r = await game.modules.get(MOD).api.Bundle.undo();
+    const B = game.modules.get(MOD).api.Bundle;
+    const pozdejsi = await B.changedSince();
+    if (pozdejsi.length) {
+      const jo = await foundry.applications.api.DialogV2.confirm({
+        window: { title: "Od té doby se hrálo" },
+        content: `<p>Po balíčku se ještě změnilo: <strong>${pozdejsi.map(esc).join(", ")}</strong>. Vrácení smaže i tyhle novější změny.</p>`,
+        yes: { label: "Přesto vrátit" },
+        no: { label: "Nechat být", default: true },
+        rejectClose: false
+      });
+      if (!jo) return;
+    }
+    const r = await B.undo({ force: true });
     this.preview = `<p>${esc(r)}</p>`;
     this.render();
   }
@@ -2099,7 +2124,7 @@ Hooks.once("ready", async () => {
     Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate, currentKraj,
     // Pro Clauda: celý stav kampaně jedním voláním a balíček změn po sezení (jde vrátit).
     Notes, Phone, Nahled, Stul, Pravidla, Boj, Kontrola, Obrazky,
-    snapshot, Bundle, applyBundle: (b, o) => Bundle.apply(b, o), undoBundle: () => Bundle.undo()
+    snapshot, Bundle, applyBundle: (b, o) => Bundle.apply(b, o), undoBundle: (o) => Bundle.undo(o)
   };
   initShop();
   if (game.user.isGM) Nahled.listen(document);

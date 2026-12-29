@@ -6,6 +6,14 @@ Vzhled a nápad se Stolem vycházejí z modulu [Ultimate Kingdom Manager](https:
 
 **0.4.0:** s PJ panelem 1.9.0 a novějším má PJ celý obsah v jeho záložce Frakce (`api.vPanelu`), samostatné okno je pro hráče a pro náhled „Jak to vidí hráči“.
 
+## Vlastní cech družiny a novinky 0.6.0
+- **Náš cech:** hráči ho uvidí, až ho PJ nabídne. Jméno, heslo, erb v pixelech a obor (stráž, obchod, řemeslo, hledání), založení stojí 25 zl.
+- **Zakázky:** najatí lidé (nájem 10 zl, plat 2 zl týdně) plní zakázky opatrně, nebo naplno. Šance je vidět předem. Lidé sbírají zkušenosti a mají povahu.
+- **Věhlas** (nejvýš 3 týdně) vede od Party přes Spolek, Cech a Velký cech k Bratrstvu. Každý stupeň dá na výběr jednu ze dvou výhod.
+- **Povýšení v cizích cechách:** hráč o něj požádá a vidí své zásluhy, PJ potvrdí, nebo odmítne.
+- **Základna:** druh sídla s první stavbou hned, příkaz stavby se uloží při výběru, útok a zloději čekají na rozhodnutí PJ, nahoře je obrázek sídla.
+- Pravidla cechu jsou v `scripts/spolek.js`, okno v `scripts/spolek-okno.js`, erby a podobizny v `scripts/pixely.js`.
+
 ## Stůl, frakce a cechy (0.3.0)
 - **Stůl:** záležitosti s lhůtou. Nabídka, problém, nebo slyšení (volba bez hodu). Každá postava vyřeší jednu za herní týden vlastní dovedností, jednou týdně může družina někoho poslat (k20 + 2, bez odměny). Výsledek sám změní pověst, peníze i plány frakcí. PJ může poslední věc vrátit.
 - **Frakce a cechy:** pověst, výhody, u cechů hodnosti s jednorázovým poplatkem. Body pověsti vede PJ panel. Nová frakce je skrytá, dokud ji PJ neukáže.

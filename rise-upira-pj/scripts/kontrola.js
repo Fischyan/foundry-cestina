@@ -7,7 +7,7 @@ const W = "world";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 /** Deníky panelu a příprav, které hráči nemají vidět nikdy. */
-const SECRET_ROLES = new Set(["prep", "prep-draft", "prep-old", "hub", "fronts", "outlook", "automation", "stul", "pravidla"]);
+const SECRET_ROLES = new Set(["prep", "prep-draft", "prep-old", "hub", "fronts", "outlook", "automation", "stul", "pravidla", "frakce-pj", "panstvi-pj"]);
 const parse = (html) => new DOMParser().parseFromString(`<body>${html ?? ""}</body>`, "text/html").body;
 
 /** Odkazy v textu: [{raw, uuid, label, embed}] */
