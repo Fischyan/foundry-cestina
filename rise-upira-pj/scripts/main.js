@@ -1330,8 +1330,9 @@ class PJPanel extends ApplicationV2 {
       body = `<p class="rup-err">Chyba: ${esc(e.message)}</p>`;
     }
     if (sub) body = `<div class="rup-note-crumbs"><a data-action="rupTab" data-tab="more"><i class="fa-solid fa-chevron-left"></i> Nástroje</a> › <span>${sub[1]}</span></div>${body}`;
+    // Na telefonu je vidět jen panel, proto se nedá schovat (načíst znovu je v Nástrojích).
     const tail = document.body.classList.contains("rup-phone")
-      ? `<a class="rup-refresh" data-action="phoneFull" aria-label="Schovat panel"><i class="fa-solid fa-chevron-down"></i></a>`
+      ? ""
       : `<a class="rup-refresh" data-action="refresh" data-tooltip="Načíst panel znovu"><i class="fa-solid fa-rotate"></i></a>`;
     return `<nav class="rup-nav">${nav}${tail}</nav><section class="rup-body" data-tab="${this.tab}">${body}</section>`;
   }

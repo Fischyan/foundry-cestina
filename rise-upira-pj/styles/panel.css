@@ -842,3 +842,35 @@ body.rup-phone .rup-panel .rup-toc-head { padding-top: 10px; padding-bottom: 10p
 /* Posuvníky v barvě Nexusu, vínové z hry sem neladí. */
 .rup-panel, .rup-panel * { scrollbar-color: var(--rup-line-2) transparent; }
 .rup-panel .rup-table thead, .rup-panel .rup-table thead tr { background: none; }
+
+/* ---------- Telefon: vidět je jen PJ panel (1.10.3) ----------
+   Všechno ostatní z Foundry (lišty, mapa, chat, okna jiných modulů) je schované.
+   Zůstanou jen dialogy, hlášky, nápovědy a okna otevřená ťuknutím v panelu (.rup-phone-ok). */
+body.rup-phone > *:not(#rup-pj-panel):not(.rup-phone-ok):not(dialog):not(.dialog):not(#notifications):not(#tooltip):not(#fast-tooltip):not(.locked-tooltip):not(#context-menu):not(#rup-phone-fab):not(script):not(style):not(link):not(template) {
+  display: none !important;
+}
+body.rup-phone { background: var(--rup-night, #110c0e) !important; overflow: hidden; }
+body.rup-phone .rup-phone-ok:not(dialog):not(.dialog) {
+  position: fixed !important;
+  inset: 0 !important;
+  left: 0 !important;
+  top: 0 !important;
+  zoom: var(--rup-phone-zoom, 1);
+  width: calc(100vw / var(--rup-phone-zoom, 1)) !important;
+  height: calc(100dvh / var(--rup-phone-zoom, 1)) !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0;
+  transform: none !important;
+  z-index: 60 !important;
+}
+body.rup-phone .rup-phone-ok .window-header { padding-top: max(6px, env(safe-area-inset-top)); min-height: 44px; }
+body.rup-phone .rup-phone-ok .window-header [data-action="close"] { font-size: 22px; min-width: 44px; }
+body.rup-phone dialog.application,
+body.rup-phone .dialog { zoom: var(--rup-phone-zoom, 1); max-width: calc(96vw / var(--rup-phone-zoom, 1)) !important; }
+body.rup-phone #rup-pj-panel { z-index: 30 !important; }
+body.rup-phone #notifications { zoom: var(--rup-phone-zoom, 1); }
+/* Na telefonu se okno panelu nedá posunout ani zmenšit dvojklikem na hlavičku. */
+body.rup-phone #rup-pj-panel .window-header { pointer-events: none; }
+body.rup-phone #rup-pj-panel .window-header button,
+body.rup-phone #rup-pj-panel .window-header a { pointer-events: auto; }

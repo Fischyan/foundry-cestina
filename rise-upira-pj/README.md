@@ -2,6 +2,10 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.10.3
+
+- **Telefon (např. Samsung S26 Ultra):** na telefonu je vidět jen PJ panel. Lišty, mapa, chat a okna jiných modulů jsou schované; ukážou se jen dialogy a okna, která otevře ťuknutí v panelu (přes celou obrazovku, zavírají se křížkem). Telefon se pozná i otočený na šířku, tablet a počítač zůstávají beze změny.
+
 ## Novinky 1.9.1
 
 - **Výroba nestojí mince.** Recepty berou jen suroviny, které jdou koupit, nasbírat nebo najít. U chybějící suroviny okno ukáže, kde ji vzít.

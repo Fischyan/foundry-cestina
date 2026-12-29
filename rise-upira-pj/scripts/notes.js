@@ -225,9 +225,13 @@ export const Phone = {
     }
     if (mode === "on") return true;
     if (mode === "off") return false;
-    const narrow = Math.min(window.screen?.width ?? 9999, window.innerWidth) <= 820;
+    // Telefon = dotykový displej, jehož kratší strana je do 600 px (S26 Ultra má 412). Platí i na šířku.
+    // Počítač (myš) a tablet (kratší strana 700+) zůstávají beze změny.
+    const sw = window.screen?.width ?? 9999;
+    const sh = window.screen?.height ?? 9999;
+    const short = Math.min(sw, sh, Math.max(window.innerWidth, window.innerHeight));
     const touch = window.matchMedia?.("(pointer: coarse)")?.matches;
-    return !!(narrow && touch);
+    return !!(touch && short <= 600);
   },
 
   /**
@@ -312,6 +316,22 @@ export const Phone = {
       });
     } catch (e) {
       /* nic */
+    }
+    // Na telefonu je vidět jen PJ panel. Okna jiných modulů zůstanou schovaná (CSS), ukáže se jen okno,
+    // které otevřelo ťuknutí v panelu, dialogy a vlastní okna modulu (Výroba, Panství).
+    if (!this._watch) {
+      this._watch = true;
+      document.addEventListener("pointerdown", (ev) => {
+        if (ev.target?.closest?.("#rup-pj-panel, .rup-phone-ok")) this._tap = Date.now();
+      }, true);
+      const mark = (app, el) => {
+        el = el instanceof HTMLElement ? el : el?.[0] ?? app?.element;
+        if (!(el instanceof HTMLElement) || el.id === "rup-pj-panel") return;
+        if (el.matches("dialog, .dialog, .rup-panel, .rup-zakladna") || Date.now() - (this._tap ?? 0) < 3000) el.classList.add("rup-phone-ok");
+      };
+      Hooks.on("renderApplicationV2", mark);
+      Hooks.on("renderApplication", mark);
+      // Okna, která už jsou otevřená (např. otevřela je jiná rozšíření při startu), zůstanou schovaná.
     }
     // Plovoucí věž: vrátí panel, když je schovaný (vidět jen bez otevřeného panelu, viz CSS).
     if (!document.getElementById("rup-phone-fab")) {
