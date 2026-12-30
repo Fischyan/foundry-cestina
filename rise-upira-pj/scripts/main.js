@@ -1692,8 +1692,14 @@ ${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-act
   _onRender(context, options) {
     super._onRender?.(context, options);
     const el = this.element;
-    if (this.tab === "frakce") this.frakce().pripoj(el.querySelector(".rise-vlozene"));
-    if (this.tab === "stul") Stul.bind(el);
+    if (this.tab === "frakce") {
+      this.frakce().pripoj(el.querySelector(".rise-vlozene"));
+      Svet.doplnFrakce(el);
+    }
+    if (this.tab === "stul") {
+      Stul.bind(el);
+      Svet.pripojFormular(el, () => this.render());
+    }
     else if (this.tab === "notes") Notes.bind(el, this);
     else if (this.tab === "rules") Pravidla.bind(el, this);
     else if (this.tab === "fight") Boj.bind(el, this);
@@ -2010,7 +2016,7 @@ Hooks.on("updateJournalEntry", (j) => {
   }, 250);
 });
 
-initSvet({ findJournal, ensureJournal, setPage, nexusFactions, Renown, Session });
+initSvet({ partyActors, findJournal, ensureJournal, setPage, nexusFactions, Renown, Session });
 initAutomation({
   Stul, PJPanel, Renown, Ledger, Session, Fronts, changeMoney, findJournal, ensureJournal, setPage, partyActors, gameDate,
   esc, num, level, purseGp, deleriumOf, suppliesOf, currentKraj, nexusFactions, secondsPerDay, MOD, W

@@ -2,6 +2,11 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.15.0
+
+- **Bude si to pamatovat:** při rozehraném sezení PJ v záložce Sezení zapíše, která postava nebo frakce si čin družiny zapamatuje. Hráčům se věta ukáže nahoře na obrazovce, jen když PJ klepne. Skryté frakce a neznámé postavy se hráčům ukážou jako „Někdo“.
+- Paměť je vidět v deníku PJ, na kartě postavy (pírko v záhlaví) a u frakce v záložce Frakce. Úvodní karta sezení ji připomene.
+
 ## Novinky 1.14.1 a 1.14.0
 
 Nasazuje se spolu s Panstvím 0.6.3. Obsah (události a ozvěny) leží jen v deníku PJ s rolí `svet-pj`, modul sám žádný příběh neobsahuje.

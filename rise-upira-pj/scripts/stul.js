@@ -2,6 +2,7 @@
 // Žádné texty z kampaně tu nejsou, vše se čte z deníku přípravy (role "prep"). Stav se ukládá do deníku jen pro PJ.
 
 import { Notes } from "./notes.js";
+import { Svet } from "./svet.js";
 import { layout, headings, headingItems } from "./rozvrzeni.js";
 
 const MOD = "rise-upira-pj";
@@ -302,7 +303,7 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}
     const prep = this.prep();
     const st = this.state();
     const hlava = (navic) => `<div class="rup-when"><span class="rup-hero-kicker">Sezení ${(s.no || 0) + (s.active ? 0 : 1)}${s.active ? "" : " · ještě nezačalo"}</span><strong>${D.gameDate()}</strong><small>${esc(D.around())}</small>${navic}</div>`;
-    const todo = this.todoBox(st);
+    const todo = `${s.active ? Svet.formular() : ""}${this.todoBox(st)}`;
     if (!prep) return `${hlava("")}<p class="rup-hint">Příprava sezení zatím není. Napiš Claudovi „připrav další sezení“.</p>${todo}`;
 
     const { scenes, g, now, next, left } = this.progress(prep, st);
@@ -411,6 +412,9 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}
       const reveal = this.later(this.prep()?.pages.get(id));
       if (reveal) await this.stage(reveal);
     } else if (what === "secret") await this.toggle(id);
+    else if (what === "pametUkazat" || what === "pametZapsat") {
+      if (!(await Svet.zapamatuj(what === "pametUkazat"))) return;
+    }
     else if (what === "todoAdd") {
       const box = target.parentElement.querySelector("input");
       if (!(await this.addTodo(box?.value))) return box?.focus();

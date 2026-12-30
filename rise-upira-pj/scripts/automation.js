@@ -74,7 +74,7 @@ Formát balíčku (vše nepovinné):
   "cechy": [ { "cech": "název", "actor": "jméno postavy", "hodnost": 0 } ], // −1 = není člen, 0 = první hodnost; poplatek se strhne
   "plany": [ { "faction": "název", "delta": 1 } ],               // dílky plánu frakce
   "nasCech": { "vehlas": 1, "zl": 10 },                         // vlastní cech družiny
-  "ozveny": [ { "sez": 3, "kdo": "Saya", "co": "…", "pamatuje": "kdo", "jak": "jak se to vrátí", "kdy": "S5" } | { "zaznelo": "id nebo přesné znění co" } ],
+  "ozveny": [ { "sez": 3, "kdo": "Saya", "co": "…", "pamatuje": "kdo", "jak": "jak se to vrátí", "kdy": "S5" } | { "zaznelo": "id nebo přesné znění co" } | { "doplnit": "id", "co": "…", "jak": "…", "kdy": "S5" } ], // navíc "trvale": true = nevyhasne, "hlaska": "Věta pro hráče, bez neznámých jmen."
   "chat": { "gm": "<p>poznámka pro PJ</p>" }
 }
 */
@@ -153,7 +153,8 @@ export const Bundle = {
 
     const ozvena = (k) => Svet.data().ozveny.find((x) => x.id === k || x.co === k);
     for (const o of b.ozveny ?? []) {
-      if (o.zaznelo ? !ozvena(o.zaznelo) : !o.co || !o.jak) errors.push(o.zaznelo ? `Ozvěna „${o.zaznelo}“ neexistuje.` : "Ozvěna: chybí, co udělali nebo jak se to vrátí.");
+      const klic = o.zaznelo ?? o.doplnit;
+      if (klic ? !ozvena(klic) : !o.co || !o.jak) errors.push(klic ? `Ozvěna „${klic}“ neexistuje.` : "Ozvěna: chybí, co udělali nebo jak se to vrátí.");
     }
 
     // --- popis změn ---
@@ -181,7 +182,7 @@ export const Bundle = {
     if (b.prep?.journal) lines.push(`Nová příprava sezení: ${b.prep.journal}`);
 
     lines.push(...fp.lines);
-    for (const o of b.ozveny ?? []) lines.push(o.zaznelo ? `Ozvěna zazněla: ${ozvena(o.zaznelo)?.co}` : `Nová ozvěna (${o.kdo || "družina"}): ${o.co}`);
+    for (const o of b.ozveny ?? []) lines.push(o.doplnit ? `Doplněná vzpomínka: ${ozvena(o.doplnit)?.pamatuje}` : o.zaznelo ? `Ozvěna zazněla: ${ozvena(o.zaznelo)?.co}` : `Nová ozvěna (${o.kdo || "družina"}): ${o.co}`);
 
     if (dryRun || errors.length) return { ok: !errors.length, dryRun: true, lines, errors };
 
