@@ -21,14 +21,14 @@ let D;
  * dv = typ zranění, který bolí dvojnásob (nenabídne se tomu, komu ten typ neubližuje). lide = jen pro humanoidy a nemrtvé.
  */
 export const JIZVY = [
-  { id: "popalenina", nazev: "Popálená tvář", posila: "zuřivější, na blízko bije o 3 víc", slabina: "oheň ho bolí dvojnásob", dv: "fire", zmeny: [["system.bonuses.mwak.damage", "3"]] },
-  { id: "zlomena-zebra", nazev: "Zlomená žebra", posila: "zocelený, má o čtvrtinu víc životů", slabina: "tupé rány ho bolí dvojnásob", dv: "bludgeoning", zivoty: 1.25 },
-  { id: "zelezna-ruka", nazev: "Železná ruka", posila: "na blízko bije o 4 víc", slabina: "blesk ho bolí dvojnásob, kov ho přitahuje", dv: "lightning", zmeny: [["system.bonuses.mwak.damage", "4"]], lide: true },
-  { id: "chroma-noha", nazev: "Chromá noha", posila: "obrnil se trpělivostí, má o čtvrtinu víc životů", slabina: "je o 3 metry pomalejší", zivoty: 1.25, zmeny: [["system.attributes.movement.bonus", "-3"]] },
-  { id: "omrzle-prsty", nazev: "Omrzlé prsty", posila: "chlad mu skoro nevadí", slabina: "zbraň mu snadno vypadne", pj: "Kdo se ho pokusí odzbrojit, má na to výhodu.", zmeny: [["system.traits.dr.value", "cold"]], lide: true },
-  { id: "useknute-ucho", nazev: "Useknuté ucho", posila: "opatrnější, má o čtvrtinu víc životů", slabina: "zprava neslyší", pj: "Kdo se plíží zprava, má na to výhodu.", zivoty: 1.25 },
-  { id: "bile-oko", nazev: "Bílé oko", posila: "na blízko bije o 3 víc", slabina: "do dálky nevidí", pj: "Na cíle dál než 9 metrů útočí s nevýhodou.", zmeny: [["system.bonuses.mwak.damage", "3"]] },
-  { id: "sediny", nazev: "Přes noc šedivý", posila: "poučil se, má o čtvrtinu víc životů", slabina: "z toho, kdo ho zranil, má strach", pj: "Když je ten, kdo ho zranil, vedle něj, útočí s nevýhodou.", zivoty: 1.25 }
+  { id: "popalenina", poznat: "s popálenou tváří", nazev: "Popálená tvář", posila: "zuřivější, na blízko bije o 3 víc", slabina: "oheň ho bolí dvojnásob", dv: "fire", zmeny: [["system.bonuses.mwak.damage", "3"]] },
+  { id: "zlomena-zebra", poznat: "s ovázanými žebry", nazev: "Zlomená žebra", posila: "zocelený, má o čtvrtinu víc životů", slabina: "tupé rány ho bolí dvojnásob", dv: "bludgeoning", zivoty: 1.25 },
+  { id: "zelezna-ruka", poznat: "s železnou rukou", nazev: "Železná ruka", posila: "na blízko bije o 4 víc", slabina: "blesk ho bolí dvojnásob, kov ho přitahuje", dv: "lightning", zmeny: [["system.bonuses.mwak.damage", "4"]], lide: true },
+  { id: "chroma-noha", poznat: "s chromou nohou", nazev: "Chromá noha", posila: "obrnil se trpělivostí, má o čtvrtinu víc životů", slabina: "je o 3 metry pomalejší", zivoty: 1.25, zmeny: [["system.attributes.movement.bonus", "-3"]] },
+  { id: "omrzle-prsty", poznat: "s černými prsty", nazev: "Omrzlé prsty", posila: "chlad mu skoro nevadí", slabina: "zbraň mu snadno vypadne", pj: "Kdo se ho pokusí odzbrojit, má na to výhodu.", zmeny: [["system.traits.dr.value", "cold"]], lide: true },
+  { id: "useknute-ucho", poznat: "bez ucha", nazev: "Useknuté ucho", posila: "opatrnější, má o čtvrtinu víc životů", slabina: "zprava neslyší", pj: "Kdo se plíží zprava, má na to výhodu.", zivoty: 1.25 },
+  { id: "bile-oko", poznat: "s bílým okem", nazev: "Bílé oko", posila: "na blízko bije o 3 víc", slabina: "do dálky nevidí", pj: "Na cíle dál než 9 metrů útočí s nevýhodou.", zmeny: [["system.bonuses.mwak.damage", "3"]] },
+  { id: "sediny", poznat: "s vlasy bílými přes noc", nazev: "Přes noc šedivý", posila: "poučil se, má o čtvrtinu víc životů", slabina: "z toho, kdo ho zranil, má strach", pj: "Když je ten, kdo ho zranil, vedle něj, útočí s nevýhodou.", zivoty: 1.25 }
 ];
 
 /** Tři jizvy na výběr. Napřed ty, které sedí k tomu, kdo ho zranil, zbytek podle jména, ať nejsou pokaždé stejné. */
@@ -186,7 +186,8 @@ export const Mstitel = {
       await token.update({ hidden: true });
       skryty = token.uuid;
     }
-    await s.j.setFlag(W, "mstitel.seznam", [...s.seznam, { actorId: nova.id, jmeno: v.jmeno, sez: n, stav: "zije", co, skryty }]);
+    await s.j.setFlag(W, "mstitel.seznam", [...s.seznam, { actorId: nova.id, jmeno: v.jmeno, sez: n, stav: "zije", co, skryty, jizva: v.jizva.id }]);
+    Hooks.callAll("riseUpira.mstitel");
     prezili = prezili.filter((x) => x.uuid !== token?.uuid);
     await ChatMessage.create({
       whisper: ChatMessage.getWhisperRecipients("GM"),
@@ -212,6 +213,7 @@ export const Mstitel = {
     if (bez.length !== d.ozveny.length) await D.Svet.uloz({ ...d, ozveny: bez });
     if (z.skryty) await (await fromUuid(z.skryty))?.update({ hidden: false });
     await s.j.setFlag(W, "mstitel.seznam", s.seznam.filter((x) => x !== z));
+    Hooks.callAll("riseUpira.mstitel");
     ui.notifications.info(`Vráceno: ${z.jmeno} se nevrátí.`);
     return true;
   },
@@ -220,6 +222,7 @@ export const Mstitel = {
     if (!game.user.isGM || !zapnuto(ID)) return;
     const s = await this.stav();
     if (s) await s.j.setFlag(W, "mstitel.seznam", s.seznam.map((z) => (z.actorId === actorId ? { ...z, stav: "konec" } : z)));
+    Hooks.callAll("riseUpira.mstitel");
   },
 
   /** Tlačítko na cizí kartu (Konec boje). arg = uuid figurky. */

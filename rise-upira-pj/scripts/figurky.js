@@ -310,7 +310,7 @@ export const Figurky = {
           if (k.d <= od || k.d > po || (p && !p.pribeh)) continue;
           // Co už ohlásí kalendář světa na téže kartě, se podruhé nepíše. Zůstane jen tlačítko pro zvěst.
           const tise = !!k.vKalendari && !!D.Svet?.data().kalendar.some((x) => denPodle(x.den) === k.d);
-          out.push({ id: f.id, den: k.d, tise, text: `${f.jmeno}: ${k.stav}${k.poznamka ? ` (${k.poznamka})` : ""}` });
+          out.push({ id: f.id, den: k.d, tise, zvest: k.zvest ?? "", text: `${f.jmeno}: ${k.stav}${k.poznamka ? ` (${k.poznamka})` : ""}` });
         }
     }
     return out.sort((a, b) => a.den - b.den);
@@ -333,6 +333,8 @@ export const Figurky = {
   /* --- Zvěst --- */
   vetaZvesti(f, p, d = this.data()) {
     if (p.pribeh && p.kotva?.zvest && !p.jde) return p.kotva.zvest;
+    // Vlastní věty figurky se střídají po dnech, {kde} se doplní.
+    if (f.vety?.length) return f.vety[denCasu() % f.vety.length].replace("{kde}", `${p.jde ? "na cestě, " : ""}${this.kde(p.bod, d).replace(/^(?=\p{Lu})/u, "poblíž: ")}`);
     return `Zvěst z cest: ${f.hracum || "někdo"}, naposledy ${p.jde ? "na cestě, " : ""}${this.kde(p.bod, d).replace(/^(?=\p{Lu})/u, "poblíž: ")}.`;
   },
   /** Co by věta prozradila. Jméno, které má figurka určené pro hráče, je v pořádku. */
@@ -471,7 +473,7 @@ const stred = (t, m) => {
   return [(z.x + ((z.width ?? 1) * g) / 2 - (dim.sceneX ?? 0)) / m.pxNaKm + m.x0, (z.y + ((z.height ?? 1) * g) / 2 - (dim.sceneY ?? 0)) / m.pxNaKm + m.y0];
 };
 const jeDruzina = (t) => t?.name === "Skupina";
-function druzina() {
+export function kdeJeDruzina() {
   const l = (game.scenes ?? []).filter((s) => mapaSceny(s)).flatMap((s) => { const t = s.tokens?.find(jeDruzina); return t ? [{ s, t }] : []; });
   const x = l.sort((a, b) => (b.s.getFlag(W, "aktualniKraj")?.cas ?? 0) - (a.s.getFlag(W, "aktualniKraj")?.cas ?? 0) || !!mapaSceny(b.s).kraj - !!mapaSceny(a.s).kraj)[0];
   return x ? stred(x.t, mapaSceny(x.s)) : null;
@@ -479,7 +481,7 @@ function druzina() {
 async function dohled() {
   const j = Figurky.denik();
   if (!j || !zapnuto("figurky") || !zapnuto("figurkyDohled")) return;
-  const my = druzina();
+  const my = kdeJeDruzina();
   if (!my) return;
   const d = Figurky.data(), pred = cti(j, "figuryDohled", []), ted = [], nove = [];
   for (const f of d.figury) {
@@ -551,6 +553,7 @@ const TVARY = {
   most: '<path class="c" d="M2 10h20M4 10c0-4 16-4 16 0M4 10v5M20 10v5M12 7v3M2 19c2-1.500 3-1.500 5 0s3 1.500 5 0 3-1.500 5 0 3 1.500 5 0"/>',
   procesi: '<path d="M12 2.500c3.500 0 5 3 5 6.500 0 1.500 3 8 3 12H4c0-4 3-10.500 3-12 0-3.500 1.500-6.500 5-6.500Z"/><path class="r" d="M12 6c1.700 0 2.500 1.500 2.500 3.500S13.500 13 12 13s-2.500-1.500-2.500-3.500S10.300 6 12 6Z"/>',
   praporec: '<path class="c" d="M12 2v3M4 5h16"/><path d="M5.500 5.500h13V18L12 21.500 5.500 18Z"/>',
+  mstitel: '<path d="M12 2.500c5 0 8 3.500 8 8 0 3-1.500 5-3.500 6v4h-9v-4C5.500 15.500 4 13.500 4 10.500c0-4.500 3-8 8-8Z"/><path class="r" d="M8.500 11h.01M15.500 11h.01M10.500 20v-2.500M13.500 20v-2.500M15 4l-4 8"/>',
   zvest: '<path d="M3 4h18v12.500H11L6.500 21v-4.500H3Z"/><path class="r" d="M7 8.500h10M7 12h7"/>'
 };
 const znak = (z) => `<svg class="rup-fig-znak" viewBox="0 0 24 24" aria-hidden="true">${TVARY[z] ?? TVARY.praporec}</svg>`;

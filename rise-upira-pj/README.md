@@ -2,6 +2,16 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.17.0
+
+- **Zatímco jste byli pryč:** po skoku v čase karta složí odstavec k přečtení nahlas a na klepnutí ho dá hráčům do kroniky.
+- **Mapa, která se mění:** vrstvy na mapě se ukážou a zmizí podle herního data.
+- **Věci, které se vracejí:** co hráči prodali, se po pár sezeních nabídne zpátky do děje.
+- **Obchodníci něco shánějí:** karavana vyvěsí poptávku, odevzdání je na jedno klepnutí.
+- **Mstitel na mapě:** nepřítel, který přežil, putuje mezi městy a chodí o něm zvěsti.
+
+Každá novinka má vypínač (`mezitim`, `vesnice`, `navraty`, `poptavky`, `mstitelMapa`). Obsah leží jen v denících PJ.
+
 ## Novinky 1.16.1 a 1.16.0
 
 1.16.1: kruhy pro hráče se v boji posunou pod pořadí bojovníků, mezera v loveckém zápisníku.

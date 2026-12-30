@@ -17,6 +17,7 @@ const prazdno = () => ({
   doplnit: {}, // id obchodu -> [{ providerId, productId, nazev, max, od, priceOverride }]
   remesla: {}, // id obchodu -> { kdo, nastroje, dovednosti, krome, kromeKat, zbozi: [{ uuid, nazev, zl, dni }] }
   objednat: [], // { karavana, uuid, nazev, zl }
+  poptavky: [], // { karavana, vec, kolik, veta, zl, odmena: { uuid, nazev }, laskavost }
   drazby: [], // { id, nazev, kdo, uvod, kusy: [{ uuid, nazev, od, laskavost }] }
   zakazky: [],
   dluhy: [],

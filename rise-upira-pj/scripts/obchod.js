@@ -155,6 +155,8 @@ function gmSide(n) {
         const vysledek = await operation();
         await poObchodu(offer, prices, request.transactionId);
         await zapisObchod(offer, prices);
+        const prodane = offer.lines.filter((l) => l.dir === "sell" && l.data).map((l) => l.data);
+        if (prodane.length) Hooks.callAll("riseUpira.prodano", { kdo: offer.who, obchod: offer.shop, veci: prodane });
         return vysledek;
       } catch (e) {
         if (/cannot afford/i.test(e?.message ?? "")) throw new Error("Na tohle nemáš dost peněz.");
@@ -206,7 +208,7 @@ async function prepareOffer(n, shop, request, buy, sell) {
     const q = await sell.call(n.Quote, { shop, item, actor: holder, adapterQuote }, adapter);
     const nakup = item.flags?.[NEXUS]?.shopProduct;
     lines.push({
-      dir: "sell", id: l.itemId, name: item.name, qty: l.quantity, amount: q.amount, zaklad: Number(adapterQuote?.baseAmount) || 0, type: item.type, rarity: vzacnost(item.system?.rarity),
+      dir: "sell", id: l.itemId, name: item.name, qty: l.quantity, amount: q.amount, zaklad: Number(adapterQuote?.baseAmount) || 0, data: item.toObject?.(), type: item.type, rarity: vzacnost(item.system?.rarity),
       zaplaceno: Number(nakup?.acquisitionPrice) || 0, sleva: !!item.getFlag?.("world", "rupSleva")
     });
   }

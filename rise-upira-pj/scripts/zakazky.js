@@ -23,8 +23,8 @@ const pod = (actor, nazev) => {
   const jm = [nazev, ...(PART_ALIASES[nazev] ?? [])].map((x) => x.toLowerCase());
   return actor.items.filter((i) => jm.includes(i.name.toLowerCase()));
 };
-const ma = (actor, nazev) => pod(actor, nazev).reduce((s, i) => s + kusu(i), 0);
-async function uber(actor, nazev, kolik) {
+export const ma = (actor, nazev) => pod(actor, nazev).reduce((s, i) => s + kusu(i), 0);
+export async function uber(actor, nazev, kolik) {
   let zbyva = kolik;
   for (const i of pod(actor, nazev)) {
     if (zbyva <= 0) break;
@@ -270,9 +270,11 @@ async function vyprodej(msg, user) {
     return odpovez(user, "Batoh se mezitím změnil. Pošli nabídku znovu.");
   }
   const popis = veci.map((i) => `${kusu(i)}× ${i.name}`).join(", ");
+  const prodane = veci.map((i) => i.toObject());
   await actor.deleteEmbeddedDocuments("Item", veci.map((i) => i.id));
   await dep().changeMoney(actor, r.zl);
   if (r.zl) await dep().Ledger.add({ amt: r.zl, cat: "Prodej kořisti", who: actor.name, note: `${shop.name}: ${popis}` });
+  Hooks.callAll("riseUpira.prodano", { kdo: actor.name, obchod: shop.name, veci: prodane });
   odpovez(user, `Prodáno za ${cislo(r.zl)} zl: ${popis}.`);
 }
 

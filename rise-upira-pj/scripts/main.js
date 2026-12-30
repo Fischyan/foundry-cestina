@@ -23,6 +23,11 @@ import { Figurky, initFigurky } from "./figurky.js";
 import { Zapisnik, initZapisnik } from "./zapisnik.js";
 import { Mstitel, initMstitel } from "./mstitel.js";
 import { Karavany, initKaravany } from "./karavany.js";
+import { Mezitim, initMezitim } from "./mezitim.js";
+import { Vesnice, initVesnice } from "./vesnice.js";
+import { Navraty, initNavraty } from "./navraty.js";
+import { Poptavky, initPoptavky } from "./poptavky.js";
+import { MstitelMapa, initMstitelMapa } from "./mstitel-mapa.js";
 import { Zakazky, Dluhy, initZakazky } from "./zakazky.js";
 import { Drazba, initDrazba } from "./drazba.js";
 import { initVeci } from "./veci.js";
@@ -2098,6 +2103,11 @@ initVeci();
 initScena(D);
 initRezie(D);
 initDruzinaHod(D);
+initVesnice(D);
+initMezitim(D);
+initNavraty(D);
+initPoptavky();
+initMstitelMapa();
 
 Hooks.once("init", () => {
   registrujFunkce();
@@ -2220,7 +2230,7 @@ Hooks.once("ready", async () => {
     Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate, currentKraj,
     // Pro Clauda: celý stav kampaně jedním voláním a balíček změn po sezení (jde vrátit).
     Svet, Notes, Phone, Nahled, Stul, Pravidla, Boj, Kontrola, Obrazky,
-    Figurky, Zapisnik, Mstitel, Karavany, Zakazky, Dluhy, Drazba, zapnuto, prepni,
+    Figurky, Zapisnik, Mstitel, Karavany, Zakazky, Dluhy, Drazba, Mezitim, Vesnice, Navraty, Poptavky, MstitelMapa, zapnuto, prepni,
     snapshot, Bundle, applyBundle: (b, o) => Bundle.apply(b, o), undoBundle: (o) => Bundle.undo(o)
   };
   initShop();
