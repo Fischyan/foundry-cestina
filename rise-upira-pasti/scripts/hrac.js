@@ -1,5 +1,5 @@
 /** Co běží u toho, kdo hýbe figurkou nebo mačká tlačítka: všimnutí před pastí, otázka u odhalené, hledání a hody. */
-import { ID, zapnuto, pastiSceny, tykaSe, ziva, vzduchem, muzeSiVsimnout, druh, moznosti, najdi, pozadej, vzdalenost, vyhodnocuje, esc } from "./spolecne.js";
+import { ID, zapnuto, pastiSceny, tykaSe, ziva, vzduchem, muzeSiVsimnout, druh, moznosti, najdi, pozadej, vzdalenost, vyhodnocuje, vedle, esc } from "./spolecne.js";
 import { spust, pastDveri } from "./jadro.js";
 
 const povoleno = new Set(); // figurka a past, na kterou hráč vědomě šlápne
@@ -94,7 +94,7 @@ async function klik(ev) {
     if (canvas.scene?.id !== scena.id) await scena.view();
     return spust(p, { token: najdi(cil), rucne: true });
   }
-  const c = najdi(cil), kde = t => (akce === "ven" ? c && Math.max(Math.abs(t.x - c.x), Math.abs(t.y - c.y)) <= 2.5 * scena.grid.size : vzdalenost(p.parent, t, 2) !== null);
+  const c = najdi(cil), kde = t => (akce === "ven" ? c && vedle(t, c) : vzdalenost(p.parent, t, 2) !== null);
   const kdo = mojeFigurka(scena, kde) ?? (akce === "ven" && c?.isOwner ? c : null);
   if (!kdo) return ui.notifications.info(game.user.isGM ? "Vyber figurku, která stojí hned vedle." : "Musíš stát hned vedle.");
   if (akce === "zneskodni" && p.system.stav !== "odhalena") return ui.notifications.info("Tahle past už nehrozí.");

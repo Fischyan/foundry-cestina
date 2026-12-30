@@ -1,5 +1,5 @@
 /** Srdce modulu, běží jen u vypravěče: spuštění, odhalení, zneškodnění a vyproštění. */
-import { ID, DRUHY, esc, najdi, druh, ziva, tykaSe, pastiSceny, vzdalenost, muzeSiVsimnout, soVsimnout, moznosti, naPraci, zapnuto, jaVyhodnocuji, bezpecne, podminka, podlazi } from "./spolecne.js";
+import { ID, DRUHY, esc, najdi, druh, ziva, tykaSe, pastiSceny, vzdalenost, muzeSiVsimnout, soVsimnout, moznosti, naPraci, zapnuto, jaVyhodnocuji, bezpecne, podminka, podlazi, uvnitr, vedle } from "./spolecne.js";
 import { obrazekNaMapu, idCinnosti } from "./knihovna.js";
 import { pripravBytost, cinnostPasti, bytost } from "./karty.js";
 
@@ -51,7 +51,7 @@ async function provedOdhaleni(p, { kdo } = {}) {
 function cile(p, token) {
   if (druh(p).cil !== "vsichni") return token ? [token] : [];
   const scena = p.parent.parent, kam = scena.regions.get(p.system.ucinek) ?? p.parent;
-  const seznam = scena.tokens.filter(t => t.actor && !t.hidden && ["character", "npc"].includes(t.actor.type) && t.testInsideRegion(kam));
+  const seznam = scena.tokens.filter(t => t.actor && !t.hidden && ["character", "npc"].includes(t.actor.type) && uvnitr(t, kam));
   if (token && kam === p.parent && !seznam.includes(token)) seznam.push(token);
   return seznam;
 }
@@ -163,7 +163,7 @@ naPraci("ven", async ({ past, token, cil, celkem }, user) => {
   const p = najdi(past), t = najdi(token), c = najdi(cil);
   if (!p || !smi(user, t) || !c?.actor) return;
   const d = druh(p), klic = p.system.karta || p.system.druh, e = drzi(c.actor, klic);
-  if (!e.length || t.parent.id !== c.parent.id || Math.max(Math.abs(t.x - c.x), Math.abs(t.y - c.y)) > 2.5 * t.parent.grid.size) return;
+  if (!e.length || !vedle(t, c)) return;
   const ok = d.ven.volne || celkem >= d.ven.so;
   if (ok) await c.actor.deleteEmbeddedDocuments("ActiveEffect", e.map(x => x.id));
   await rekni(karta(d.nazev, `<p><strong>${esc(c.name)}</strong> ${ok ? "je venku." : "zatím zůstává, kde je."}</p>`, d.obr));
