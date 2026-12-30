@@ -49,17 +49,19 @@ const so = a => {
 };
 const nazevBezCarky = s => String(s).replace(/[,#="]/g, " ");
 
+/** Po úspěšné záchraně má účinek opravdu zmizet (jinak se jen vypne) a s ním i soustředění na něj. */
+const zmiziPoUspechu = u => sluc(u, { flags: { dae: { expiryMode: "delete" } } });
 /** Na konci každého tahu cíl opakuje záchranu a při úspěchu účinek skončí. */
 function opakujZachranu(p, a, vlastnost, kdy = "end") {
   for (const u of ucinkyAktivity(p, a)) {
     const v = vlastnost ?? [a.save?.ability].flat()[0];
-    zmeny(u, zmena("flags.midi-qol.OverTime", `turn=${kdy}, saveDC=${so(a)}, saveAbility=${v}, ${p.type === "spell" ? "saveMagic=true, " : ""}saveCount=1-, allowIncapacitated=true, label=${nazevBezCarky(p.name)}`, "override", { phase: "final", replacement: "origin" }));
+    zmeny(zmiziPoUspechu(u), zmena("flags.midi-qol.OverTime", `turn=${kdy}, saveDC=${so(a)}, saveAbility=${v}, ${p.type === "spell" ? "saveMagic=true, " : ""}saveCount=1-, allowIncapacitated=true, label=${nazevBezCarky(p.name)}`, "override", { phase: "final", replacement: "origin" }));
   }
 }
 /** Na začátku tahu se hra zeptá, jestli se cíl akcí vyprostí. Může k tomu přidat zranění. */
 function vyprosteni(p, a, { dovednost = "ath", zraneni = "" } = {}) {
   for (const u of ucinkyAktivity(p, a)) {
-    zmeny(u, zmena("flags.midi-qol.OverTime", `turn=start, ${zraneni}saveDC=${so(a)}, saveAbility=${dovednost}, rollType=skill, actionSave=dialog, saveCount=1-, label=${nazevBezCarky(p.name)}`, "override", { phase: "final", replacement: "origin" }));
+    zmeny(zmiziPoUspechu(u), zmena("flags.midi-qol.OverTime", `turn=start, ${zraneni}saveDC=${so(a)}, saveAbility=${dovednost}, rollType=skill, actionSave=dialog, saveCount=1-, label=${nazevBezCarky(p.name)}`, "override", { phase: "final", replacement: "origin" }));
   }
 }
 
@@ -74,6 +76,8 @@ function samocinna(a, znacka, name) {
     target: { override: true, prompt: false, template: { type: "", size: "", count: "", contiguous: false }, affects: { type: "creature", count: "1", choice: false } },
     midiProperties: { automationOnly: true, identifier: znacka, confirmTargets: "never", forceConsumeDialog: "never", triggeredActivityId: "none" }
   });
+  // Zranění na výběr (zářivé/nekrotické) by se ptalo při každém zásahu, proto platí jedno.
+  for (const d of a.damage?.parts ?? []) if (d.types?.length > 1) d.types = [d.types.includes("radiant") ? "radiant" : d.types[0]];
   a.behaviors = [];
   a.regionBehavior = { ...(a.regionBehavior ?? {}), enabled: false, rules: [] };
   return a;
@@ -106,6 +110,7 @@ function plocha(a, { pravidla = [], koho = 0, vynechSebe = false, teren = false,
     moveDistance: posun?.o ?? 0, moveDirection: posun?.kam ?? "away", moveTiming: posun?.kdy ?? "start"
   });
   a.regionBehavior.rules = pravidla.map(([trigger, action, targetId]) => ({ trigger, action, targetId }));
+  if (a.type === "utility" && pravidla.length) sluc(a, { midiProperties: { confirmTargets: "never" } });
   if (teren) a.behaviors = [...(a.behaviors ?? []).filter(b => b.type !== "difficultTerrain"), { _id: id16("Teren"), type: "difficultTerrain", name: "Těžký terén", level: {}, config: teren === true ? {} : teren }];
   if (svetlo) a.regionLight = sluc(a.regionLight ?? {}, { enabled: true, ...svetlo });
 }
@@ -395,7 +400,7 @@ export const KNIHOVNA = {
     const chvat = seznam(p).find(a => a.type === "save" && ucinkyAktivity(p, a).some(u => u.statuses?.includes("grappled")));
     if (!chvat) return false;
     const dc = "8 + @abilities.str.mod + @attributes.prof";
-    for (const u of ucinkyAktivity(p, chvat)) zmeny(u, zmena("flags.midi-qol.OverTime", `turn=start, saveDC=${dc}, saveAbility=ath|acr, rollType=skill, actionSave=dialog, saveCount=1-, label=Vyprostit se z chvatu`, "override", { phase: "final", replacement: "origin" }));
+    for (const u of ucinkyAktivity(p, chvat)) zmeny(zmiziPoUspechu(u), zmena("flags.midi-qol.OverTime", `turn=start, saveDC=${dc}, saveAbility=ath|acr, rollType=skill, actionSave=dialog, saveCount=1-, label=Vyprostit se z chvatu`, "override", { phase: "final", replacement: "origin" }));
   },
 
   /* --- plochy nestvůr a dalších úrovní --- */
