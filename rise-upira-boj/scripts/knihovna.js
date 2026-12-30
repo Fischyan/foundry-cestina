@@ -724,8 +724,57 @@ export const DOPLNKY = {
   "sneak-attack-1-turn": p => { const k = textu(p).match(/(\d+)d6/)?.[1]; return k ? podly(`${k}d6`)(p) : false; },
   "j:Ze zálohy": podly("1d6[piercing]"),
   "j:Křehký kámen": p => stale(p, zmena("system.traits.dv.value", "thunder", "add"), zmena("system.traits.dv.value", "bludgeoning", "add", { _id: "rubDvBludgeon000" })),
+  "legendary-resistance": p => { vlajka(p, { vzdor: Number(p.name.match(/(\d)/)?.[1]) || 3, legendarni: true }); },
+  "undeniable-faith": p => stale(p, zmena("flags.automated-conditions-5e.concentration.success", 1, "custom")),
+  "blurred-form": p => stale(p, zmena("flags.automated-conditions-5e.grants.attack.disadvantage", "!opponentActor.statuses.incapacitated", "custom")),
+
+  /* --- léčení stavů, ochrany a vzácné věci --- */
+  "lesser-restoration": p => { vlajka(p, { sejmi: ["paralyzed", "blinded", "poisoned", "deafened"], sejmiJeden: true }); },
+  "greater-restoration": p => { vlajka(p, { sejmi: ["petrified", "charmed", "cursed"], sejmiJeden: true }); },
+  heal: p => { vlajka(p, { sejmi: ["blinded", "deafened", "poisoned"] }); },
+  "keoghtoms-ointment": p => { vlajka(p, { sejmi: ["poisoned"] }); },
+  "mind-blank"(p) { const u = p.effects?.find(e => !e.transfer) ?? pridejUcinek(p, "Ukrytá mysl", 86400); return u ? zmeny(u, zmena("system.traits.di.value", "psychic", "add"), zmena("system.traits.ci.value", "charmed", "add")) : false; },
+  "freedom-of-movement"(p) { const u = p.effects?.find(e => !e.transfer) ?? pridejUcinek(p, "Volnost pohybu", 3600); return u ? zmeny(u, zmena("system.traits.ci.value", "paralyzed", "add"), zmena("system.traits.ci.value", "restrained", "add")) : false; },
+  haste(p) { const u = p.effects?.find(e => e.name === "Zrychlený"); if (!u) return false; sluc(u, { flags: { [ID]: { druh: "rychlost" } } }); },
+  "delerium-blast"(p) {
+    const a = prvni(p, "save");
+    if (!a) return false;
+    if (!a.damage?.parts?.length) a.damage = { onSave: "half", parts: [{ ...kostky(10, 6, "psychic"), scaling: { mode: "whole", number: 2, formula: "" } }] };
+    const u = ucinek(p, id16("Stav"), { name: "Ochromená mysl", img: p.img, statuses: ["incapacitated"], duration: { value: 12, units: "seconds", expiry: "targetEnd" } });
+    a.effects = [...(a.effects ?? []), { _id: u._id, uuid: null, level: {}, onSave: false }];
+  },
+  "cloak-of-protection": p => (p.effects?.some(e => e.system?.changes?.some(z => /save\.bonus/.test(z.key))) ? false : stale(p, zmena("system.rolls.ability.save.bonus", "+1", "add"))),
+  "lord-commanders-badge"(p) {
+    const u = ucinek(p, id16("Rozkaz"), { name: "Rozkaz lorda velitele", img: p.img, description: "<p>Výhoda k útokům a záchranám, dokud máš dočasné životy.</p>", duration: { value: 3600, units: "seconds", expiry: null }, flags: { [ID]: { druh: "agathys" } } });
+    zmeny(u, zmena("flags.midi-qol.advantage.attack.all", 1), zmena("flags.midi-qol.advantage.save.all", 1));
+    p.system.uses = { max: "1", spent: 0, recovery: [{ period: "dawn", type: "recoverAll" }] };
+    novaCinnost(p, { type: "heal", name: "Zahřmít rozkaz", activation: { type: "action", value: 1, override: true }, consumption: { spellSlot: false, targets: [{ type: "itemUses", target: "", value: "1", scaling: {} }] }, healing: { ...kostky(null, null, "temphp"), custom: { enabled: true, formula: "20" } }, range: { value: "90", units: "m", override: true }, target: { override: true, prompt: false, template: { type: "" }, affects: { type: "ally", count: "12", choice: false } }, effects: [{ _id: u._id, uuid: null, level: {} }] });
+  },
+  "bottled-comet"(p) {
+    novaCinnost(p, { type: "save", name: "Hodit (neúspěch: i 1 stupeň kontaminace)", activation: { type: "action", value: 1, override: true }, range: { value: "9", units: "m", override: true }, target: { override: true, prompt: true, template: { type: "sphere", size: "6", units: "m", count: "" }, affects: { type: "creature", count: "", choice: false } }, save: { ability: ["con"], dc: { calculation: "", formula: "15" } }, damage: { onSave: "none", parts: [kostky(8, 6, "necrotic")] } });
+  },
+  "refined-delerium-dust"(p) {
+    const u = ucinek(p, id16("Prach"), { name: "Delerijní opojení", img: p.img, duration: { value: 60, units: "seconds", expiry: "turnStart" }, flags: { dae: { selfTarget: true } } });
+    zmeny(u, zmena("flags.midi-qol.advantage.attack.msak", 1), zmena("flags.midi-qol.advantage.attack.rsak", 1), zmena("flags.midi-qol.magicResistance.all", 1));
+    novaCinnost(p, { type: "utility", name: "Pozřít celý váček (1 stupeň kontaminace)", activation: { type: "action", value: 1, override: true }, range: { units: "self", override: true }, target: { override: true, prompt: false, template: { type: "" }, affects: { type: "self", count: "" } }, roll: { formula: "", name: "", prompt: false, visible: false }, effects: [{ _id: u._id, uuid: null, level: {} }] });
+  },
   "j:Dech zimy": p => { vlajka(p, { zhasina: 3 }); }
 };
+/** Kouzlo, které účinek jen popisovalo: založí ho a připojí k seslání. */
+function pridejUcinek(p, name, sekund) {
+  const a = sesilaci(p);
+  if (!a) return null;
+  const u = ucinek(p, id16("Ucinek"), { name, img: p.img, duration: { value: sekund, units: "seconds", expiry: null } });
+  a.effects = [...(a.effects ?? []), { _id: u._id, uuid: null, level: {} }];
+  return u;
+}
+/** Svitek, který kouzlo jen popisoval: sešle ho opravdu a spotřebuje se. */
+function svitek(p) {
+  const text = String(p.system.description?.value ?? ""), uuid = text.match(/@UUID\[(Compendium\.[^\]]*\.Item\.[^\]]+)\]/)?.[1];
+  if (!uuid || seznam(p).length) return false;
+  const cislo = (r, jinak) => Number(textu(p).match(r)?.[1]) || jinak;
+  novaCinnost(p, { type: "cast", name: "Seslat ze svitku", activation: { type: "", override: false }, consumption: { spellSlot: false, targets: [{ type: "itemUses", target: "", value: "1", scaling: {} }] }, spell: { uuid, spellbook: false, challenge: { override: true, save: cislo(/SO záchranného hodu\s*:?\s*(\d+)/, 13), attack: cislo(/Bonus k útoku\s*:?\s*\+?(\d+)/, 5) } } });
+}
 const textu = p => String(p.system.description?.value ?? "").replace(/<[^>]*>/g, " ");
 /** Jen světlo, pravidla plochy zůstanou, jak byla. */
 const plochaJenSvetlo = (a, s) => { a.regionLight = sluc(a.regionLight ?? {}, { enabled: true, ...s }); };
@@ -746,6 +795,7 @@ function dym(p, name, polomer, dostrel) {
 }
 const doplnek = p => {
   for (const k of [p.system?.identifier, `j:${p.name}`]) if (k && Object.hasOwn(DOPLNKY, k)) return DOPLNKY[k];
+  if (/^spell-scroll-/.test(p.system?.identifier ?? "")) return svitek;
   return null;
 };
 

@@ -85,10 +85,13 @@ async function sejmi(w) {
   if (w?.item?.getFlag?.(ID, "sejmi") && !w.aborted) pozadej("sejmi", { item: w.item.uuid, cile: pole(w.targets).map(t => doc(t).uuid) });
 }
 naPraci("sejmi", async ({ item, cile }, user) => {
-  const p = najdi(item), stavy = p?.getFlag?.(ID, "sejmi");
-  if (!stavy || !smiZa(user, p.actor)) return;
+  const p = najdi(item), vsechny = p?.getFlag?.(ID, "sejmi");
+  if (!vsechny || !smiZa(user, p.actor)) return;
+  const jeden = p.getFlag(ID, "sejmiJeden");
   for (const c of cile ?? []) {
-    const a = doc(najdi(c))?.actor, ids = pole(a?.effects).filter(e => !e.transfer && stavy.some(s => e.statuses?.has(s))).map(e => e.id);
+    const a = doc(najdi(c))?.actor;
+    // „Ukonči jeden stav“: vezme ten nejhorší podle pořadí na kartě.
+    const stavy = jeden ? vsechny.filter(s => a?.statuses?.has(s)).slice(0, 1) : vsechny, ids = pole(a?.effects).filter(e => !e.transfer && stavy.some(s => e.statuses?.has(s))).map(e => e.id);
     if (ids.length) await a.deleteEmbeddedDocuments("ActiveEffect", ids);
   }
 });
@@ -103,6 +106,15 @@ async function zranen(actor, kolik) {
     const item = zdrojUcinku(u), so = Number(pole(item?.system.activities?.values?.()).find(a => a.type === "save")?.save?.dc?.value);
     if (so && (await hodZachranu(actor, u.getFlag(ID, "poZraneni").vlastnost, so)) && actor.effects.has(u.id)) await u.delete();
   }
+}
+
+/** Rychlost skončila: do konce dalšího tahu přijde malátnost. */
+async function poRychlosti(u) {
+  if (!jsemPJ() || !zapnuto("dalsi") || u.getFlag(ID, "druh") !== "rychlost" || !(zivoty(u.parent) > 0)) return;
+  const m = zdrojUcinku(u)?.effects.find(e => e.name === "Malátnost")?.toObject();
+  if (!m) return;
+  delete m._id;
+  await u.parent.createEmbeddedDocuments("ActiveEffect", [{ ...m, transfer: false, statuses: ["incapacitated"] }]);
 }
 
 /* ------------------------------ obrany ------------------------------ */
@@ -136,12 +148,12 @@ naPraci("houzevnatost", async ({ cil, zraneni, utocnik }, user) => {
 const VYRADI = ["incapacitated", "paralyzed", "stunned", "unconscious", "petrified", "charmed", "frightened", "restrained", "blinded"];
 /** Vzdor: nevydařenou záchranu proti kouzlu, které by ho vyřadilo, změní v úspěch. */
 async function vzdor(w) {
-  if (!zapnuto("dalsi") || !jeKouzlo(w)) return;
+  if (!zapnuto("dalsi")) return;
   const stavy = pole(w.activity?.effects).flatMap(e => pole((e.effect ?? w.item.effects?.get?.(e._id))?.statuses));
   if (!stavy.some(s => VYRADI.includes(s))) return;
   for (const t of pole(w.failedSaves)) {
     const a = doc(t).actor, item = sVlajkou(a, "vzdor")[0], boj = game.combat?.id ?? "";
-    if (!item) continue;
+    if (!item || !(jeKouzlo(w) || item.getFlag(ID, "legendarni"))) continue;
     const f = item.getFlag(ID, "vzdorPouzito"), pouzito = f?.boj === boj ? f.n : 0;
     if (pouzito >= item.getFlag(ID, "vzdor")) continue;
     w.failedSaves.delete(t);
@@ -201,6 +213,7 @@ export function initDalsi() {
   Hooks.on("updateActor", zmena);
   Hooks.on("updateActorDelta", (delta, z) => zmena(delta.syntheticActor ?? delta.parent?.actor, z));
   Hooks.on("combatTurnChange", bezpecne(tahSkoncil));
+  Hooks.on("deleteActiveEffect", bezpecne(poRychlosti));
   Hooks.on("createRegion", bezpecne(zatemni));
   Hooks.on("dnd5e.preApplyDamage", (...a) => { try { neumre(...a); } catch (e) { console.error(`${ID} |`, e); } });
   Hooks.on("dnd5e.applyDamage", bezpecne(zranen));

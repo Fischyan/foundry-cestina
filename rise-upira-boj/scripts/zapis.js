@@ -31,6 +31,7 @@ async function prepis(i, novy) {
   if (!Object.keys(novy.system.activities ?? {}).length) delete data["system.activities"];
   if (novy.system.damage) data["system.damage"] = novy.system.damage;
   if (novy.system.target?.affects?.special === "-self") data["system.target.affects"] = novy.system.target.affects;
+  if (novy.system.uses && JSON.stringify(novy.system.uses) !== JSON.stringify(i.toObject().system.uses)) data["system.uses"] = novy.system.uses;
   await i.update(data);
 }
 
@@ -40,7 +41,7 @@ export async function zapis(moznosti = {}) {
   for (const x of nanecisto(moznosti)) {
     const i = await fromUuid(x.uuid), pred = i.toObject(), novy = uprav(pred);
     if (!novy) continue;
-    zaloha[x.uuid] = { activities: pred.system.activities, effects: pred.effects, damage: pred.system.damage, affects: pred.system.target?.affects };
+    zaloha[x.uuid] = { activities: pred.system.activities, effects: pred.effects, damage: pred.system.damage, uses: pred.system.uses, affects: pred.system.target?.affects };
     vse.push([i, novy, x]);
   }
   if (!vse.length) return { zapsano: 0, chyby: [] };
@@ -72,6 +73,7 @@ export async function vrat({ jen } = {}) {
     if (maji.length) await i.updateEmbeddedDocuments("ActiveEffect", maji.map(x => ({ ...poleUcinku(x), flags: nahrad(x.flags ?? {}) })));
     const data = { "system.activities": nahrad(z.activities ?? {}), [`flags.${ID}`]: nahrad({}) };
     if (z.damage) data["system.damage"] = z.damage;
+    if (z.uses) data["system.uses"] = { max: z.uses.max ?? "", recovery: z.uses.recovery ?? [] };
     if (z.affects) data["system.target.affects"] = nahrad(z.affects);
     await i.update(data);
     vraceno++;
@@ -85,7 +87,7 @@ export function initZapis() {
     if (userId !== game.user.id || !zapnuto("noveKarty") || i.pack) return;
     const novy = uprav(i.toObject());
     if (!novy) return;
-    i.updateSource({ "system.activities": nahrad(novy.system.activities ?? {}), effects: novy.effects, "system.target": novy.system.target, ...(novy.system.damage ? { "system.damage": novy.system.damage } : {}), [`flags.${ID}`]: novy.flags[ID] });
+    i.updateSource({ "system.activities": nahrad(novy.system.activities ?? {}), effects: novy.effects, "system.target": novy.system.target, ...(novy.system.uses ? { "system.uses": novy.system.uses } : {}), ...(novy.system.damage ? { "system.damage": novy.system.damage } : {}), [`flags.${ID}`]: novy.flags[ID] });
   });
 }
 export { KNIHOVNA, VERZE };
