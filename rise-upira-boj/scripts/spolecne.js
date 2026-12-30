@@ -11,6 +11,9 @@ export const VYPINACE = {
   svetla: ["Pochodně a lampy", "Kliknutím se zapálí nebo zhasnou, postupně dohořívají a samy spotřebují kus nebo olej."],
   tma: ["Opravdová tma a mlha", "Kouzla jako Tma, Oblak mlhy nebo Hadarova touha zakryjí figurky uvnitř."],
   dalsi: ["Obrany a stavy samy", "Vzdor, Nemrtvá houževnatost, Ochrana před smrtí, Azyl, Dvojníci, konec neviditelnosti a tvrdý spánek."],
+  prilezitost: ["Příležitostné útoky", "Když někdo ve svém tahu odejde nepříteli z dosahu, hra nabídne útok reakcí a rovnou ho provede."],
+  legendy: ["Legendární akce a doupě", "Po cizím tahu nabídne PJ, co legendární nestvůra udělá, a provede to."],
+  kontaminace: ["Kontaminace se zapíše sama", "Po neúspěšné záchraně nebo po kontaminovaném kouzle dostane postava stupeň podle stejných pravidel jako v makru."],
   aury: ["Aury na začátku tahu", "Znepokojivá aura z Hněvu divočiny se spustí sama na začátku tahu."],
   sipy: ["Sbírání šípů po boji", "Když boj skončí, u každého vystřeleného šípu rozhodne náhoda, jestli se najde."],
   mrtvi: ["Přeskakovat mrtvé v pořadí", "Pořadí tahů samo přeskočí padlé nepřátele."],
@@ -32,6 +35,15 @@ export const bezpecne = fn => async (...a) => { try { return await fn(...a); } c
 export const cinnost = (item, znacka) => pole(item?.system?.activities?.values?.() ?? item?.system?.activities).map(a => (Array.isArray(a) ? a[1] : a)).find(a => a.midiProperties?.identifier === znacka) ?? null;
 
 export const zprava = (actor, nadpis, text, navic = {}) => ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="rub-zprava"><h4>${esc(nadpis)}</h4><p>${text}</p></div>`, ...navic });
+
+/** Otázka s výběrem pro toho, komu patří. Vrátí vyplněný formulář, nebo null. K hráči se po síti nedostane funkce, proto druh „input“. */
+export async function otazka(kdo, title, content, tlacitko, timeout = 30000) {
+  const config = { window: { title }, content, ok: { label: tlacitko }, rejectClose: false };
+  try {
+    const v = kdo.isSelf ? await foundry.applications.api.DialogV2.input(config) : await kdo.query("dialog", { type: "input", config }, { timeout });
+    return v && typeof v === "object" ? v : null;
+  } catch { return null; }
+}
 
 /** Předmět, ze kterého účinek vznikl. */
 export function zdrojUcinku(u) {

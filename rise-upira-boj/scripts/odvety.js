@@ -1,5 +1,5 @@
 /** Životy z kletby, odveta Zbroje Agathysu, vysávání, jediné světlo a aury na začátku tahu. */
-import { ID, zapnuto, doc, pole, jsemPJ, najdi, bezpecne, pozadej, naPraci, smiZa, zivoty, zdrojUcinku, urovenUcinku, cinnost, zprava, esc } from "./spolecne.js";
+import { ID, zapnuto, doc, pole, jsemPJ, najdi, bezpecne, pozadej, naPraci, smiZa, zivoty, zdrojUcinku, urovenUcinku, cinnost, zprava, esc, otazka } from "./spolecne.js";
 
 const druhu = (actor, druh) => pole(actor?.effects).filter(u => u.getFlag(ID, "druh") === druh && !u.disabled);
 const bezvladny = a => ["dead", "unconscious", "incapacitated", "paralyzed", "petrified", "stunned"].some(s => a?.statuses?.has(s));
@@ -44,10 +44,8 @@ async function vyberCil(cernoknez, cile) {
   const kdo = hrac(cernoknez) ?? game.users.activeGM;
   // Jména nestvůr hráč nezná, proto obrázek, směr a vzdálenost.
   const volby = cile.slice(0, 8).map((c, n) => `<label style="display:flex;align-items:center;gap:.5rem;margin:.25rem 0"><input type="radio" name="cil" value="${n}" ${n ? "" : "checked"}><img src="${esc(c.t.texture?.src ?? "")}" width="40" height="40" style="object-fit:contain;border:0"> ${c.smer}, ${c.m.toLocaleString("cs", { maximumFractionDigits: 1 })} m</label>`).join("");
-  try {
-    const v = await foundry.applications.api.DialogV2.query(kdo, "prompt", { window: { title: "Kam přejde kletba?" }, content: `<p>Prokletý cíl zemřel. Na koho kletba přejde?</p>${volby}`, ok: { label: "Přenést kletbu", callback: (_e, tl) => tl.form.elements.cil.value }, rejectClose: false }, { timeout: 45000 });
-    return cile[Number(v)] ?? cile[0];
-  } catch { return cile[0]; }
+  const v = await otazka(kdo, "Kam přejde kletba?", `<p>Prokletý cíl zemřel. Na koho kletba přejde?</p>${volby}`, "Přenést kletbu", 45000);
+  return cile[Number(v?.cil)] ?? cile[0];
 }
 async function kletbaDal(cernoknez, data, konec, mrtvy) {
   const zbyva = konec - game.time.worldTime;

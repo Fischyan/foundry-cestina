@@ -1,5 +1,5 @@
 /** Obrany a stavy, které jinak musel hlídat PJ: aury nestvůr, vzdor, dvojníci, azyl, neviditelnost, tvrdý spánek, výbuch po smrti a opravdová tma. */
-import { ID, zapnuto, doc, pole, jsemPJ, najdi, bezpecne, pozadej, naPraci, smiZa, zivoty, zdrojUcinku, cinnost, zprava, esc } from "./spolecne.js";
+import { ID, zapnuto, doc, pole, jsemPJ, najdi, bezpecne, pozadej, naPraci, smiZa, zivoty, zdrojUcinku, cinnost, zprava, esc, otazka } from "./spolecne.js";
 import { bezvladny, hrac, druhu } from "./odvety.js";
 import { predmetPlochy } from "./plochy.js";
 
@@ -25,11 +25,8 @@ const figurka = c => c?.token ?? doc(c?.actor?.getActiveTokens?.()[0]);
 async function odvraciZrak(token, item) {
   const kdo = hrac(token.actor);
   if (!kdo) return false;
-  let odvraci = false;
-  try {
-    odvraci = await foundry.applications.api.DialogV2.query(kdo, "confirm", { window: { title: "Díváš se?" }, content: "<p>Na začátku tvého tahu se na tebe upírá oslňující pohled. Když odvrátíš zrak, neházíš záchranu, ale do svého dalšího tahu útočíš s nevýhodou.</p>", yes: { label: "Odvrátit zrak" }, no: { label: "Dívat se dál" }, rejectClose: false }, { timeout: 45000 });
-  } catch { return false; }
-  if (odvraci !== true) return false;
+  const v = await otazka(kdo, "Díváš se?", '<p>Na začátku tvého tahu se na tebe upírá oslňující pohled. Když odvrátíš zrak, neházíš záchranu, ale do svého dalšího tahu útočíš s nevýhodou.</p><label style="display:block"><input type="radio" name="zrak" value="divat" checked> Dívat se dál</label><label style="display:block"><input type="radio" name="zrak" value="odvratit"> Odvrátit zrak</label>', "Potvrdit", 45000);
+  if (v?.zrak !== "odvratit") return false;
   await token.actor.createEmbeddedDocuments("ActiveEffect", [{ name: "Odvrácený zrak", img: item.img, description: "<p>Do začátku svého dalšího tahu útočíš s nevýhodou.</p>", duration: { value: 6, units: "seconds", expiry: "targetStart" }, flags: { dae: { expiryMode: "delete" } }, system: { changes: [{ key: "flags.midi-qol.disadvantage.attack.all", value: "1", type: "override", phase: "initial" }] } }]);
   return true;
 }
