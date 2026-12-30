@@ -4,7 +4,7 @@
  * Vrací nová data, nebo null, když na předmětu není co měnit. Míry jsou v metrech.
  */
 export const ID = "rise-upira-boj";
-export const VERZE = 2; // zvednout, když se změní obsah knihovny; předměty se pak přepíší znovu
+export const VERZE = 3; // zvednout, když se změní obsah knihovny; předměty se pak přepíší znovu
 
 const kopie = o => structuredClone(o);
 const sluc = (a, b) => {
@@ -503,22 +503,272 @@ function hejno(p) {
   return true;
 }
 
+/* ------------------------------ doplňky (druhé kolo) ------------------------------ */
+// Běží až po knihovně a smí běžet i na předmětu, který už knihovna jednou upravila.
+
+/** Skončí, jakmile cíl utrpí jakékoli zranění. */
+const konciZranenim = u => u && sluc(zmiziPoUspechu(u), { flags: { dae: { specialDuration: ["isDamaged"] } } });
+const vsechnyKonciZranenim = p => { const a = prvni(p, "save"), u = ucinkyAktivity(p, a); if (!u.length) return false; u.forEach(konciZranenim); };
+/** Neviditelnost padá, když její držitel zaútočí, zraní nebo sešle jiné kouzlo. */
+const prozradiSe = p => { const u = p.effects?.find(e => e.statuses?.includes("invisible")); if (!u) return false; sluc(u, { flags: { [ID]: { konciCinem: true } } }); };
+/** Stálá vlastnost přímo na kartě. */
+const stale = (p, ...z) => { zmeny(ucinek(p, id16("Stale"), { name: p.name, img: p.img, transfer: true, disabled: false, duration: { value: null, units: "seconds", expiry: null } }), ...z); };
+const vyhodaProti = (...stavy) => p => stale(p, zmena("flags.automated-conditions-5e.save.advantage", stavy.map(s => `riderStatuses.${s}`).join(" || "), "custom"));
+const sveti = (u, bright, dim, barva = "#ffb433", anim = "torch") => zmeny(u, ...[["bright", bright], ["dim", dim], ["color", barva], ["alpha", 0.25], ["animation.type", anim]].map(([k, v]) => zmena(`token.light.${k}`, v, "override", { phase: "final" })));
+/** Opravdová tma nebo mlha: do plochy ani z ní není vidět, figurky uvnitř zmizí. */
+const zastreno = (barva, animace) => p => { vlajka(p, { tma: { barva, animace } }); };
+/** Zdroj světla, který hoří jen určený čas a pak spotřebuje kus nebo olej. */
+function hori(p, { sekund, bright, dim, jmeno, druh, olej }) {
+  const a = seznam(p).find(x => x.type === "utility");
+  if (!a) return false;
+  const u = ucinek(p, id16("Svetlo"), { name: jmeno, img: p.img, transfer: false, description: "<p>Zhasneš ji dalším kliknutím na předmět. Zbylý čas zůstane na příště.</p>", duration: { value: sekund, units: "seconds", expiry: null }, flags: { dae: { selfTarget: true, stackable: "noneName" }, [ID]: { druh: "ohen" } } });
+  sveti(u, bright, dim);
+  a.effects = [{ _id: u._id, uuid: null, level: {} }];
+  sluc(a, { name: druh === "pochoden" ? "Zapálit nebo zhasnout" : "Rozsvítit nebo zhasnout", consumption: { spellSlot: false, targets: [], scaling: { allowed: false } }, target: { override: true, prompt: false, template: { type: "", size: "" }, affects: { type: "self", count: "", choice: false } }, midiProperties: { identifier: "svetlo" } });
+  vlajka(p, { svetlo: { druh, sekund, olej: !!olej } });
+}
+/** Zranění na začátku tahu, dokud ho někdo akcí neuhasí. */
+function horiCil(u, kostky, typ = "fire") {
+  zmeny(zmiziPoUspechu(u), zmena("flags.midi-qol.OverTime", `turn=start, damageRoll=${kostky}, damageType=${typ}, saveDC=-10, saveAbility=dex, actionSave=dialog, saveCount=1-, label=Uhasit oheň akcí`, "override", { phase: "final", replacement: "origin" }));
+}
+/** Bytost, která to má na kartě: samo se spustí v daný okamžik. kdy = zacatek | konec | kdoZacne | smrt */
+function samoSeDeje(p, kdy, dosah, dalsi = {}) {
+  const a = prvni(p, "save", "damage");
+  if (!a) return false;
+  samocinna(a, "aura", a.name || p.name);
+  a.target.affects.count = "";
+  vlajka(p, { aura: { kdy, dosah, ...dalsi } });
+  return a;
+}
+function novaCinnost(p, data) {
+  const id = id16("Cinnost");
+  p.system.activities ??= {};
+  return (p.system.activities[id] ??= sluc({ _id: id, type: "damage", name: p.name, sort: 0, activation: { type: "", value: null, condition: "", override: true }, consumption: { spellSlot: false, targets: [], scaling: { allowed: false } }, effects: [] }, data));
+}
+const kostky = (number, denomination, type, bonus = "") => ({ number, denomination, bonus, types: [type], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: null, formula: "" } });
+/** Podlý útok nestvůr: jednou za tah, s výhodou nebo se spojencem u cíle. */
+const podly = k => p => {
+  const d = prvni(p, "damage");
+  if (d) samocinna(d, "zraneni");
+  stale(p, zmena("flags.automated-conditions-5e.damage.bonus", `bonus=${k}; oncePerTurn; hasAttack && itemType === 'weapon' && (hasAdvantage || (!hasDisadvantage && checkNearby(opponentId, 'enemy', 1.5, {count: (distance <= 1.5 ? 2 : 1)})))`, "custom"));
+};
+const vzdor = kolik => p => { vlajka(p, { vzdor: kolik }); };
+const unik = (p, dc, zraneni = "") => {
+  const u = p.effects?.find(e => e.statuses?.includes("grappled"));
+  if (!u) return false;
+  zmeny(zmiziPoUspechu(u), zmena("flags.midi-qol.OverTime", `turn=start, ${zraneni}saveDC=${dc}, saveAbility=ath|acr, rollType=skill, actionSave=dialog, saveCount=1-, label=Vyprostit se`, "override", { phase: "final", replacement: "origin" }));
+};
+
+const lampa = { sekund: 21600, bright: 4.5, dim: 13.5, jmeno: "Rozsvícená lampa", druh: "lampa", olej: true };
+export const DOPLNKY = {
+  /* --- světla, která hoří --- */
+  torch: p => hori(p, { sekund: 3600, bright: 6, dim: 12, jmeno: "Hořící pochodeň", druh: "pochoden" }),
+  lamp: p => hori(p, lampa),
+  "hooded-lantern": p => hori(p, { ...lampa, bright: 9, dim: 18, jmeno: "Rozsvícená lucerna" }),
+  "bullseye-lantern": p => hori(p, { ...lampa, bright: 18, dim: 36, jmeno: "Rozsvícená lucerna" }),
+  candle: p => hori(p, { sekund: 3600, bright: 0, dim: 1.5, jmeno: "Hořící svíčka", druh: "pochoden" }),
+  "produce-flame"(p) {
+    const a = prvni(p, "utility");
+    if (!a) return false;
+    const u = ucinek(p, id16("Svetlo"), { name: "Plamen v dlani", img: p.img, duration: { value: 600, units: "seconds", expiry: null }, flags: { dae: { selfTarget: true, stackable: "noneName" } } });
+    sveti(u, 6, 12);
+    a.effects = [{ _id: u._id, uuid: null, level: {} }];
+  },
+  daylight(p) { const a = sesilaci(p); if (!a) return false; plocha(a, { svetlo: { bright: 18, dim: 18, color: "#fff4cf" } }); },
+  moonbeam(p) { const a = sesilaci(p); if (!a) return false; plochaJenSvetlo(a, { bright: 0, dim: 1.5, color: "#bcd2ff" }); },
+  "wall-of-fire"(p) { for (const a of seznam(p).filter(x => !x.midiProperties?.automationOnly)) plochaJenSvetlo(a, { bright: 6, dim: 12, color: "#ff7a2a", animationType: "torch" }); },
+  "create-bonfire"(p) { const a = sesilaci(p); if (!a) return false; plochaJenSvetlo(a, { bright: 6, dim: 12, color: "#ff8c2a", animationType: "torch" }); },
+
+  /* --- tma a mlha --- */
+  "hunger-of-hadar": zastreno("#07000f", "magicalGloom"),
+  darkness: zastreno("#000000", "magicalGloom"),
+  "fog-cloud": zastreno("#8d959c", "denseSmoke"),
+  "stinking-cloud": zastreno("#8a8f3c", "denseSmoke"),
+  cloudkill: zastreno("#5f7a2e", "denseSmoke"),
+  "sleet-storm": zastreno("#a9bccb", "denseSmoke"),
+  "incendiary-cloud": zastreno("#5a3a2a", "denseSmoke"),
+  "rup-dymovnice": p => dym(p, "V dýmu", 3, "9"),
+  "j:Oblak mlhy": p => (p.system.identifier ? false : dym(p, "V mlze", 6, "18")),
+
+  /* --- lektvary a předměty --- */
+  "potion-of-invisibility": prozradiSe,
+  invisibility: prozradiSe,
+  "alchemists-fire"(p) {
+    const u = p.effects?.find(e => /^Hoř/.test(e.name));
+    if (!u) return false;
+    sluc(u, { name: "Hoření", description: "<p>Na začátku svého tahu utrpíš 1k4 ohnivého zranění. Akcí si lehneš a oheň uhasíš.</p>" });
+    horiCil(u, "1d4");
+  },
+  "holy-water"(p) { vlajka(p, { jenNa: ["undead", "fiend"] }); },
+  "cloak-of-elvenkind"(p) {
+    stale(p, zmena("system.skills.ste.roll.mode", 1, "add"));
+  },
+
+  /* --- hrdinové --- */
+  "fighting-style-great-weapon-fighting": p => stale(p, zmena("flags.automated-conditions-5e.damage.modifier", "modifier=min3; twoHanded && mwak", "custom")),
+  "lightning-resistance": p => stale(p, zmena("system.traits.dr.value", "lightning", "add")),
+  "protection-from-poison"(p) {
+    const u = p.effects?.find(e => !e.transfer);
+    if (!u) return false;
+    zmeny(u, zmena("flags.automated-conditions-5e.save.advantage", "riderStatuses.poisoned", "custom"));
+    vlajka(p, { sejmi: ["poisoned"] });
+  },
+  "guiding-bolt"(p) {
+    const u = ucinkyAktivity(p, prvni(p, "attack"))[0];
+    if (!u) return false;
+    sluc(zmiziPoUspechu(u), { flags: { dae: { specialDuration: ["isAttacked"] } } });
+    zmeny(u, zmena("flags.midi-qol.grants.advantage.attack.all", 1));
+  },
+  "chill-touch"(p) {
+    const u = ucinkyAktivity(p, prvni(p, "attack"))[0];
+    if (!u) return false;
+    zmeny(u, zmena("system.traits.di.value", "healing", "add"));
+  },
+
+  /* --- kouzla --- */
+  sleep(p) {
+    const a = prvni(p, "save"), u = ucinkyAktivity(p, a)[0];
+    if (!u) return false;
+    sluc(zmiziPoUspechu(u), { name: "Usíná", flags: { [ID]: { druh: "usina" }, dae: { specialDuration: ["isDamaged"] } } });
+    zmeny(u, zmena("flags.midi-qol.OverTime", `turn=end, saveDC=${so(a)}, saveAbility=wis, saveMagic=true, allowIncapacitated=true, saveCount=1-, failCount=1+function.rubUsnul, label=Spánek`, "override", { phase: "final", replacement: "origin" }));
+  },
+  "hypnotic-pattern": vsechnyKonciZranenim,
+  "charm-person": vsechnyKonciZranenim,
+  suggestion: vsechnyKonciZranenim,
+  "animal-friendship": vsechnyKonciZranenim,
+  "dominate-person": poZraneniZnovu,
+  "dominate-monster": poZraneniZnovu,
+  "dominate-beast": poZraneniZnovu,
+  "melfs-acid-arrow"(p) {
+    const a = prvni(p, "attack"), u = ucinkyAktivity(p, a)[0], d = prvni(p, "damage");
+    if (!u) return false;
+    if (d) samocinna(d, "zraneni");
+    sluc(zmiziPoUspechu(u), { duration: { value: 12, units: "seconds", expiry: null } });
+    zmeny(u, zmena("flags.midi-qol.OverTime", "turn=end, damageRoll=(@spellLevel)d4, damageType=acid, removeCondition=true, label=Kyselina", "override", { phase: "final", replacement: "origin" }));
+  },
+  regenerate(p) {
+    const u = ucinkyAktivity(p, prvni(p, "heal"))[0];
+    if (!u) return false;
+    zmeny(u, zmena("flags.midi-qol.OverTime", "turn=start, damageRoll=1, damageType=healing, label=Regenerace", "override", { phase: "final" }));
+  },
+  thunderwave(p) { if (!prvni(p, "save")) return false; vlajka(p, { odtlac: 3 }); vynechKouzlice(p); },
+  "power-word-stun"(p) {
+    const u = p.effects?.find(e => e.statuses?.includes("stunned")), a = prvni(p, "utility");
+    if (!u || !a) return false;
+    zmeny(zmiziPoUspechu(u), zmena("flags.midi-qol.OverTime", "turn=end, saveDC=@attributes.spell.dc, saveAbility=con, saveMagic=true, allowIncapacitated=true, saveCount=1-, label=Slovo moci", "override", { phase: "final", replacement: "origin" }));
+    if (a.effects?.length > 1) sluc(a, { midiProperties: { chooseEffects: true } });
+  },
+  "death-ward"(p) {
+    const u = p.effects?.find(e => !e.transfer);
+    if (!u) return false;
+    sluc(u, { flags: { [ID]: { druh: "znameni" } } });
+  },
+  "protection-from-evil-and-good"(p) {
+    const u = p.effects?.find(e => !e.transfer);
+    if (!u) return false;
+    zmeny(u, zmena("flags.automated-conditions-5e.grants.attack.disadvantage", "['aberration', 'celestial', 'elemental', 'fey', 'fiend', 'undead'].some(t => rollingActor.creatureType.includes(t));", "custom"));
+  },
+  "mirror-image"(p) {
+    const u = (p.effects ?? []).filter(e => /^Dvojník/.test(e.name));
+    if (!u.length) return false;
+    for (const e of u) sluc(e, { flags: { [ID]: { druh: "dvojnik" } } });
+  },
+  sanctuary(p) {
+    const u = p.effects?.find(e => !e.transfer);
+    if (!u) return false;
+    sluc(u, { flags: { [ID]: { druh: "azyl", konciCinem: true } } });
+  },
+
+  /* --- nestvůry --- */
+  "fire-aura": p => !!samoSeDeje(p, "konec", 1.5),
+  "death-burst": (p) => {
+    const metru = Number(textu(p).match(/do (\d+(?:,\d+)?) m/)?.[1]?.replace(",", ".")) || 1.5;
+    return !!samoSeDeje(p, "smrt", metru, { vsichni: true });
+  },
+  "j:Fialová boule"(p) {
+    novaCinnost(p, { type: "save", name: "Boule praskne (neúspěch: 1 stupeň kontaminace)", save: { ability: ["con"], dc: { calculation: "", formula: "12" } }, damage: { onSave: "none", parts: [] } });
+    return !!samoSeDeje(p, "smrt", 1.5, { vsichni: true });
+  },
+  "j:Studí"(p) {
+    novaCinnost(p, { damage: { parts: [{ ...kostky(null, null, "cold"), custom: { enabled: true, formula: "5" } }] } });
+    return !!samoSeDeje(p, "zacatek", 3);
+  },
+  "j:Oslepivé svítání"(p) {
+    const a = samoSeDeje(p, "kdoZacne", 6, { pohled: true });
+    if (!a) return false;
+    const u = ucinek(p, id16("Oslepen"), { name: "Oslepený svítáním", img: p.img, statuses: ["blinded"], duration: { value: 6, units: "seconds", expiry: "targetStart" } });
+    a.effects = [{ _id: u._id, uuid: null, level: {}, onSave: false }];
+  },
+  "radiant-gaze"(p) {
+    const a = prvni(p, "save"), d = prvni(p, "damage");
+    if (!a) return false;
+    if (d) { a.damage = { onSave: "half", parts: kopie(d.damage?.parts ?? []) }; samocinna(d, "zraneni"); }
+    return !!samoSeDeje(p, "kdoZacne", 9, { pohled: true });
+  },
+  gibbering: p => !!samoSeDeje(p, "kdoZacne", 6, { tabulka: { kostka: "1d8", radky: [[4, "nedělá nic"], [6, "nemá akci ani bonusovou akci a celý pohyb jde náhodným směrem"], [8, "zaútočí zblízka na náhodnou bytost v dosahu, nebo nedělá nic"]] } }),
+  whelm: p => unik(p, 14, "damageRoll=2d8, damageType=bludgeoning, "),
+  smother: p => unik(p, 13, "damageRoll=2d6+3, damageType=bludgeoning, "),
+  "thunder-blast"(p) {
+    const a = prvni(p, "save");
+    if (!a) return false;
+    doplnStav(p, a, "prone", "Ležící");
+    vlajka(p, { odtlac: 3 });
+    vynechKouzlice(p);
+  },
+  evasion: p => (p.effects?.some(e => e.system?.changes?.some(z => /superSaver/.test(z.key))) ? false : stale(p, zmena("flags.midi-qol.superSaver.dex", 1))),
+  devotion: vyhodaProti("charmed", "frightened"),
+  bravery: vyhodaProti("frightened"),
+  "undead-fortitude": p => { vlajka(p, { houzevnatost: true }); },
+  "vzdor-1": vzdor(1), "vzdor-2": vzdor(2), "vzdor-3": vzdor(3),
+  "j:Dvakrát ne": vzdor(2),
+  "sneak-attack-1-turn": p => { const k = textu(p).match(/(\d+)d6/)?.[1]; return k ? podly(`${k}d6`)(p) : false; },
+  "j:Ze zálohy": podly("1d6[piercing]"),
+  "j:Křehký kámen": p => stale(p, zmena("system.traits.dv.value", "thunder", "add"), zmena("system.traits.dv.value", "bludgeoning", "add", { _id: "rubDvBludgeon000" })),
+  "j:Dech zimy": p => { vlajka(p, { zhasina: 3 }); }
+};
+const textu = p => String(p.system.description?.value ?? "").replace(/<[^>]*>/g, " ");
+/** Jen světlo, pravidla plochy zůstanou, jak byla. */
+const plochaJenSvetlo = (a, s) => { a.regionLight = sluc(a.regionLight ?? {}, { enabled: true, ...s }); };
+/** Podrobený hází znovu pokaždé, když ho něco zraní. */
+function poZraneniZnovu(p) {
+  const a = prvni(p, "save"), u = ucinkyAktivity(p, a);
+  if (!u.length) return false;
+  for (const e of u) sluc(e, { flags: { [ID]: { poZraneni: { vlastnost: [a.save?.ability].flat()[0] ?? "wis" } } } });
+}
+/** Dýmovnice nebo mlha, která na kartě neměla plochu. */
+function dym(p, name, polomer, dostrel) {
+  const a = prvni(p, "utility");
+  if (!a) return false;
+  sluc(a, { duration: { value: "1", units: "minute", override: true }, range: { value: dostrel, units: "m", override: true }, target: { override: true, prompt: true, template: { type: "sphere", size: String(polomer), units: "m", count: "" }, affects: { type: "", count: "", choice: false } } });
+  if (p.type === "consumable") vlajka(p, { plochaZVeci: true });
+  vlajka(p, { tma: { barva: "#8d959c", animace: "denseSmoke" } });
+  return uvnitr(p, tma(p, name, "Přes hustý dým nebo mlhu nevidíš a nikdo nevidí tebe."));
+}
+const doplnek = p => {
+  for (const k of [p.system?.identifier, `j:${p.name}`]) if (k && Object.hasOwn(DOPLNKY, k)) return DOPLNKY[k];
+  return null;
+};
+
 /**
  * Přepíše jeden předmět. Vstup jsou čistá data (item.toObject()), vrací upravenou kopii, nebo null.
+ * Předmět z prvního kola dostane jen doplňky, nový obojí. Pasti má na starosti jiný modul.
  */
 export function uprav(data) {
-  const oznaceni = data.system?.identifier;
-  if (!data.system?.activities && !KNIHOVNA[oznaceni]) return null;
-  if (data.flags?.[ID]?.verze) return null;
-  const p = kopie(data);
-  let ano = false;
-  try {
-    if (Object.hasOwn(KNIHOVNA, oznaceni)) ano = KNIHOVNA[oznaceni](p) !== false;
-    if (!ano) { const q = kopie(data); if (hejno(q) || opakujePodleTextu(q)) { vlajka(q, { verze: VERZE }); return q; } return null; }
-  } catch (e) {
-    console.error(`${ID} | knihovna ${oznaceni}`, e);
-    return null;
-  }
+  const oznaceni = data.system?.identifier, verze = Number(data.flags?.[ID]?.verze) || 0;
+  if (!data.system || verze >= VERZE || data.flags?.["rise-upira-pasti"]) return null;
+  const dopln = doplnek(data), zaklad = !verze && Object.hasOwn(KNIHOVNA, oznaceni);
+  if (!data.system.activities && !zaklad && !dopln) return null;
+  let p = kopie(data), ano = false;
+  const zkus = fn => {
+    const q = kopie(p);
+    try { if (fn(q) === false) return; } catch (e) { console.error(`${ID} | knihovna ${oznaceni || data.name}`, e); return; }
+    p = q;
+    ano = true;
+  };
+  if (zaklad) zkus(KNIHOVNA[oznaceni]);
+  if (!verze && !ano && data.system.activities) zkus(q => hejno(q) || opakujePodleTextu(q));
+  if (dopln) zkus(dopln);
+  if (!ano) return null;
   vlajka(p, { verze: VERZE });
   return p;
 }

@@ -1,7 +1,7 @@
 /** To, co plochy samotné neumí: zranění za pohyb v trnech, odtlačení větrem a docházející šípy v Kordonu. */
 import { ID, zapnuto, doc, pole, jsemPJ, najdi, bezpecne, pozadej, naPraci, smiZa } from "./spolecne.js";
 
-const predmetPlochy = oblast => { const i = oblast.getFlag?.("dnd5e", "item"); return najdi(typeof i === "string" ? i : i?.uuid) ?? najdi(oblast.getFlag?.("dnd5e", "activity"))?.item ?? null; };
+export const predmetPlochy = oblast => { const i = oblast.getFlag?.("dnd5e", "item"); return najdi(typeof i === "string" ? i : i?.uuid) ?? najdi(oblast.getFlag?.("dnd5e", "activity"))?.item ?? null; };
 
 /** Kolik polí uvnitř oblasti figurka prošla. Šikmé pole se počítá jako jedno, vyjít ven nebolí. */
 export function poliUvnitr(oblast, token, body) {
@@ -75,7 +75,21 @@ async function uklidPrazdne(oblast) {
   await item.delete();
 }
 
+/** Konec tahu jednoho a začátek tahu druhého běží naráz a Midi by zranění poslalo sousedovi. Proto jdou zásahy z ploch po jednom. */
+function poJednom() {
+  const druh = CONFIG.RegionBehavior.dataModels["midi-qol.regionActivity"], puvodni = druh?._executeTriggerActivity;
+  if (typeof puvodni !== "function" || druh[ID]) return;
+  let fronta = Promise.resolve();
+  druh._executeTriggerActivity = function (udaje) {
+    const tento = fronta.then(() => puvodni.call(this, udaje));
+    fronta = tento.catch(() => {});
+    return tento;
+  };
+  druh[ID] = true;
+}
+
 export function initPlochy() {
+  try { poJednom(); } catch (e) { console.error(`${ID} |`, e); }
   Hooks.on("dnd5e.activityConsumption", (...a) => { try { posledniKus(...a); } catch (e) { console.error(`${ID} |`, e); } });
   Hooks.on("deleteRegion", bezpecne(uklidPrazdne));
   Hooks.on("preCreateRegionBehavior", chovani => { try { bezZasahuPriSeslani(chovani); } catch (e) { console.error(`${ID} |`, e); } });

@@ -8,7 +8,7 @@ const denik = () => game.journal.find(j => j.getFlag(ID, "zaloha"));
 
 /** Všichni, kdo mají něco na kartě: postavy světa a figurky s vlastní kopií karty. */
 function* karty({ jen } = {}) {
-  for (const a of game.actors) if (!jen || jen.includes(a.id) || jen.includes(a.type)) yield a;
+  for (const a of game.actors) if (!a.flags?.["rise-upira-pasti"] && (!jen || jen.includes(a.id) || jen.includes(a.type))) yield a;
 }
 const poradi = c => Object.fromEntries(Object.entries(c));
 
@@ -19,12 +19,14 @@ export function nanecisto(moznosti = {}) {
   return kde;
 }
 
+const poleUcinku = e => ({ _id: e._id, name: e.name, description: e.description ?? "", statuses: e.statuses ?? [], transfer: !!e.transfer, duration: { value: e.duration?.value ?? null, units: e.duration?.units ?? "seconds", expiry: e.duration?.expiry ?? null }, system: { changes: e.system?.changes ?? [] } });
+
 async function prepis(i, novy) {
   const maUcinky = new Set(i.effects.map(e => e.id));
   const vytvor = novy.effects.filter(e => !maUcinky.has(e._id)), zmen = novy.effects.filter(e => maUcinky.has(e._id));
   // Napřed účinky, aby na ně činnosti měly co ukazovat.
   if (vytvor.length) await i.createEmbeddedDocuments("ActiveEffect", vytvor, { keepId: true });
-  if (zmen.length) await i.updateEmbeddedDocuments("ActiveEffect", zmen.map(e => ({ _id: e._id, name: e.name, system: { changes: e.system?.changes ?? [] }, flags: e.flags ?? {} })));
+  if (zmen.length) await i.updateEmbeddedDocuments("ActiveEffect", zmen.map(e => ({ ...poleUcinku(e), flags: e.flags ?? {} })));
   const data = { "system.activities": nahrad(poradi(novy.system.activities ?? {})), [`flags.${ID}`]: nahrad(novy.flags[ID]) };
   if (!Object.keys(novy.system.activities ?? {}).length) delete data["system.activities"];
   if (novy.system.damage) data["system.damage"] = novy.system.damage;
@@ -67,7 +69,7 @@ export async function vrat({ jen } = {}) {
     const pryc = i.effects.filter(e => !z.effects.some(x => x._id === e.id)).map(e => e.id);
     if (pryc.length) await i.deleteEmbeddedDocuments("ActiveEffect", pryc);
     const maji = z.effects.filter(x => i.effects.has(x._id));
-    if (maji.length) await i.updateEmbeddedDocuments("ActiveEffect", maji.map(x => ({ _id: x._id, name: x.name, system: { changes: x.system?.changes ?? [] }, flags: nahrad(x.flags ?? {}) })));
+    if (maji.length) await i.updateEmbeddedDocuments("ActiveEffect", maji.map(x => ({ ...poleUcinku(x), flags: nahrad(x.flags ?? {}) })));
     const data = { "system.activities": nahrad(z.activities ?? {}), [`flags.${ID}`]: nahrad({}) };
     if (z.damage) data["system.damage"] = z.damage;
     if (z.affects) data["system.target.affects"] = nahrad(z.affects);
