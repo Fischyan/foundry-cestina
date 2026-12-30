@@ -2,7 +2,7 @@
   "id": "rise-upira-boj",
   "title": "Říše upíra – souboj sám",
   "description": "Kouzla a schopnosti se v boji počítají samy: plochy zraňují při vstupu i setrvání, stavy se samy přidají a skončí, údery se spustí po zásahu. Doplněk k Midi QOL a DAE pro D&D 5e.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "authors": [
     {
       "name": "Yancho"
