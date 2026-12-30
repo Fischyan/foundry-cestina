@@ -3,6 +3,7 @@
  *
  * vel: velikost v polích · so: SO na všimnutí · hledat: dovednosti, kterými se dá najít · jenHledanim: pasivní Vnímání nestačí
  * nabiti: kolikrát sepne (null = pořád) · cil: "jeden" = kdo vstoupil, "vsichni" = všichni v oblasti účinku
+ * kuzel, kruh: účinek dopadne do kužele nebo kruhu téhle velikosti · potom: kdo přijde do už spuštěné pasti, zraní jen jeho
  * podlaha: letící ji nespustí · zneskodni: možnosti [{popis, dov:[…], nastroj, so, volne}] · pokazi: "nic" | "o5" | "vzdy"
  * ven: jak se dostat z účinku · tah: před koncem tahu se hází znovu, "unava" přidá stupeň únavy
  */
@@ -56,7 +57,13 @@ export const DRUHY = {
     zneskodni: [{ popis: "Zasypat ji solí", volne: true }] },
   trni: { nazev: "Živé trní", obr: "magic/nature/vines-thorned-curled-glow-green.webp", vel: [2, 2], so: 10, hledat: ["nat", "sur", "prc"], nabiti: null, cil: "jeden",
     text: "Trny jsou dlouhé jako prst a všechny se dívají stejným směrem.", zachrana: ["dex", 12], zraneni: [["2d10", "slashing"]],
-    zneskodni: [{ popis: "Prosekat cestu", volne: true }] }
+    zneskodni: [{ popis: "Prosekat cestu", volne: true }] },
+  znak: { nazev: "Strážný znak", obr: "magic/symbols/runes-star-pentagon-orange.webp", vel: [1, 1], kruh: 4, so: 15, hledat: ["inv", "arc"], jenHledanim: true, nabiti: 1, cil: "vsichni", spoustec: "dvere",
+    text: "Na dřevě se rozsvítil znak. Zvuk přišel až potom.", zachrana: ["dex", 15], zraneni: [["5d8", "thunder"]], polovina: true,
+    zneskodni: [{ popis: "Setřít znak", dov: ["arc"], so: 15 }], pokazi: "o5" },
+  plyn: { nazev: "Jedovatý plyn", obr: "magic/air/fog-gas-smoke-dense-green.webp", vel: [4, 4], so: 14, hledat: ["prc", "inv"], nabiti: null, cil: "vsichni", potom: "jeden", setrvani: true,
+    text: "Něco zasyčelo. Vzduch zhoustl a zezelenal.", zachrana: ["con", 13], zraneni: [["4d8", "poison"]], polovina: true,
+    zneskodni: [{ popis: "Ucpat trysky", dov: ["slt", "ath"], so: 13 }], pokazi: "o5" }
 };
 for (const d of Object.values(DRUHY)) d.obr = I + d.obr;
 /** Kreslené díry na mapu; ostatní pasti ukazuje jejich ikona. */

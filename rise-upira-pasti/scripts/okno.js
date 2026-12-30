@@ -14,10 +14,11 @@ export async function poloz(scena, { druh: klic, x, y, sirka, vyska, smer, tvar,
   const w = (sirka ?? d.vel[0]) * g, h = (vyska ?? d.vel[1]) * g;
   const spolecne = { color: "#b3261e", visibility: CONST.REGION_VISIBILITY.GAMEMASTER, flags: { [ID]: { past: true } } };
   let ucinek = system.ucinek ?? "";
-  if (d.kuzel && !ucinek) {
-    const a = Math.toRadians(smer ?? 90), r = d.kuzel * g, sx = x + w / 2, sy = y + h / 2, pul = Math.atan(0.5);
-    const bod = u => [sx + r * Math.cos(u) / Math.cos(pul), sy + r * Math.sin(u) / Math.cos(pul)];
-    const [o] = await scena.createEmbeddedDocuments("Region", [{ ...spolecne, name: `${d.nazev} – kam šlehne`, color: "#e07b1a", shapes: [{ type: "polygon", points: [sx, sy, ...bod(a - pul), ...bod(a + pul)], hole: false }] }]);
+  if ((d.kuzel || d.kruh) && !ucinek) {
+    const sx = x + w / 2, sy = y + h / 2, r = (d.kuzel ?? d.kruh) * g, bod = (u, k = 1) => [sx + k * r * Math.cos(u), sy + k * r * Math.sin(u)];
+    const a = Math.toRadians(smer ?? 90), pul = Math.atan(0.5), k = 1 / Math.cos(pul);
+    const points = d.kuzel ? [sx, sy, ...bod(a - pul, k), ...bod(a + pul, k)] : Array.from({ length: 24 }, (_v, i) => bod(i * Math.PI / 12)).flat();
+    const [o] = await scena.createEmbeddedDocuments("Region", [{ ...spolecne, name: `${d.nazev} – kam dopadne`, color: "#e07b1a", shapes: [{ type: "polygon", points, hole: false }] }]);
     ucinek = o.id;
   }
   const [oblast] = await scena.createEmbeddedDocuments("Region", [{
@@ -34,11 +35,24 @@ function kliknutiDoMapy(ev) {
   ev.preventDefault(); ev.stopPropagation();
   if (ev.button !== 0) return zrusKladeni();
   const { klic, prvni } = klade, d = DRUHY[klic], g = canvas.grid.size, b = canvas.canvasCoordinatesFromClient({ x: ev.clientX, y: ev.clientY });
+  if (d.spoustec === "dvere") {
+    const dv = nejblizsiDvere(canvas.scene, b);
+    if (!dv) return ui.notifications.info("Tady žádné dveře nejsou. Klikni přímo na ně.");
+    zrusKladeni();
+    return hotovo(poloz(canvas.scene, { druh: klic, x: dv.x - g / 2, y: dv.y - g / 2 }), d);
+  }
   if (d.kuzel && !prvni) { klade.prvni = b; return ui.notifications.info("Teď klikni tam, kam má oheň šlehnout."); }
   const kde = prvni ?? b, [w, h] = d.vel, roh = canvas.grid.getTopLeftPoint({ x: kde.x - ((w - 1) / 2) * g, y: kde.y - ((h - 1) / 2) * g });
   const smer = prvni ? Math.toDegrees(Math.atan2(b.y - prvni.y, b.x - prvni.x)) : undefined;
   zrusKladeni();
-  poloz(canvas.scene, { druh: klic, x: roh.x, y: roh.y, smer }).then(() => ui.notifications.info(`${d.nazev} je nastražená. Hráči ji nevidí.`)).catch(e => { console.error(ID, e); ui.notifications.error("Past se nepodařilo položit."); });
+  hotovo(poloz(canvas.scene, { druh: klic, x: roh.x, y: roh.y, smer }), d);
+}
+const hotovo = (slib, d) => slib.then(() => ui.notifications.info(`${d.nazev}: nastraženo. Hráči to nevidí.`)).catch(e => { console.error(ID, e); ui.notifications.error("Past se nepodařilo položit."); });
+/** Střed dveří, na které se kliklo (do jednoho a půl pole). */
+export function nejblizsiDvere(scena, bod) {
+  const dvere = scena.walls.filter(w => w.door > 0).map(w => ({ x: (w.c[0] + w.c[2]) / 2, y: (w.c[1] + w.c[3]) / 2 }));
+  const d = m => Math.hypot(m.x - bod.x, m.y - bod.y), n = dvere.sort((a, b) => d(a) - d(b))[0];
+  return n && d(n) <= 1.5 * scena.grid.size ? n : null;
 }
 
 export class OknoPasti extends ApplicationV2 {

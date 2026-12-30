@@ -69,7 +69,7 @@ async function provede(p, { token, rucne = false, tah = false }) {
   const d = druh(p), klic = p.system.karta || p.system.druh, scena = p.parent.parent, boj = game.combat?.started ? `${game.combat.id}.${game.combat.round}.${game.combat.turn}` : null;
   if (token && drzi(token.actor, klic).length && d.ven) return; // už v ní je
   if (token && boj && p.getFlag(ID, `tahy.${token.id}`) === boj) return; // jednou za tah
-  const koho = cile(p, token);
+  const koho = token && (tah || (d.potom === "jeden" && p.system.stav !== "nastrazena")) ? [token] : cile(p, token);
   if (!d.bezHodu && koho.length && canvas.scene?.id !== scena.id) {
     return rekniPJ(d.nazev, `${esc(token?.name ?? "Někdo")} spustil past na mapě „${esc(scena.name)}“, kterou nemáš otevřenou.`, p, tlacitko("spust", p, "Otevřít mapu a spustit", token ? `data-token="${token.uuid}"` : ""));
   }
