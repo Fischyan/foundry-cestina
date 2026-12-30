@@ -1,5 +1,5 @@
 /** Chování oblasti „Past“. Vstup figurky: kdo táhl, ten zastaví pohyb, vypravěč past vyhodnotí. */
-import { TYP, DRUHY, STAVY, zapnuto, tykaSe, ziva, vzduchem, druh, jaVyhodnocuji, vyhodnocuje, bezpecne, spi } from "./spolecne.js";
+import { TYP, DRUHY, STAVY, zapnuto, tykaSe, ziva, vzduchem, druh, jaVyhodnocuji, vyhodnocuje, bezpecne, spi, podminka } from "./spolecne.js";
 import { spust } from "./jadro.js";
 
 const { StringField, NumberField, BooleanField } = foundry.data.fields;
@@ -36,7 +36,7 @@ export class PastBehavior extends foundry.data.regionBehaviors.RegionBehaviorTyp
     if (!movement || !zapnuto() || !ziva(p) || p.system.spoustec !== "vstup" || !tykaSe(p, token)) return;
     const kroky = movement.passed?.waypoints ?? [], posledni = (movement.pending?.waypoints ?? []).at(-1) ?? movement.destination;
     const akce = kroky.at(-1)?.action ?? movement.destination?.action;
-    if (akce === "displace" || vzduchem(p, akce, token)) return;
+    if (akce === "displace" || vzduchem(p, akce, token) || !podminka(p, token)) return;
     if (akce === "jump" && druh(p).podlaha && !token.testInsideRegion(p.parent, { ...posledni })) return;
     if (udalost.user.isSelf && vyhodnocuje(token.parent)) { token.stopMovement?.(); bezpecne(dokroc)(p, token); }
     if (jaVyhodnocuji(token.parent)) bezpecne(spust)(p, { token });

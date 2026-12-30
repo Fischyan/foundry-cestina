@@ -1,5 +1,5 @@
 /** Srdce modulu, běží jen u vypravěče: spuštění, odhalení, zneškodnění a vyproštění. */
-import { ID, DRUHY, esc, najdi, druh, ziva, tykaSe, pastiSceny, vzdalenost, muzeSiVsimnout, soVsimnout, moznosti, naPraci, zapnuto, jaVyhodnocuji, bezpecne, spi, hracPro, podlazi } from "./spolecne.js";
+import { ID, DRUHY, esc, najdi, druh, ziva, tykaSe, pastiSceny, vzdalenost, muzeSiVsimnout, soVsimnout, moznosti, naPraci, zapnuto, jaVyhodnocuji, bezpecne, podminka, podlazi } from "./spolecne.js";
 import { obrazekNaMapu, idCinnosti } from "./knihovna.js";
 import { pripravBytost, cinnostPasti, bytost } from "./karty.js";
 
@@ -48,11 +48,6 @@ async function provedOdhaleni(p, { kdo } = {}) {
 }
 
 /* ------------------------------ spuštění ------------------------------ */
-const tezka = a => a.items?.some(i => i.type === "equipment" && i.system.equipped && i.system.type?.value === "heavy");
-function podminka(p, token) {
-  if (druh(p).podminka !== "led") return true;
-  return tezka(token.actor) || p.parent.parent.tokens.filter(t => tykaSe(p, t) && t.testInsideRegion(p.parent)).length > 1;
-}
 function cile(p, token) {
   if (druh(p).cil !== "vsichni") return token ? [token] : [];
   const scena = p.parent.parent, kam = scena.regions.get(p.system.ucinek) ?? p.parent;

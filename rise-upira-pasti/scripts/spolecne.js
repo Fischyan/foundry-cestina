@@ -88,3 +88,7 @@ export function podlazi(oblast) {
 export const vzduchem = (p, akce, token) => !!druh(p).podlaha && (akce === "fly" || (token.elevation ?? 0) > podlazi(oblastPasti(p)) + 0.5);
 
 export const hracPro = a => game.users.find(u => !u.isGM && u.active && a?.testUserPermission(u, "OWNER"));
+
+/** Tenký led praskne pod těžkou zbrojí, nebo když už na něm někdo je. */
+const tezka = a => a?.items?.some(i => i.type === "equipment" && i.system.equipped && i.system.type?.value === "heavy");
+export const podminka = (p, token) => druh(p).podminka !== "led" || !!tezka(token.actor) || token.parent.tokens.some(t => t.id !== token.id && tykaSe(p, t) && t.testInsideRegion(oblastPasti(p)));
