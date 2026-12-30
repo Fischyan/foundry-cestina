@@ -945,3 +945,9 @@ body.rup-phone .rup-phone-ok > .rup-phone-back {
 .rup-panel .rup-side-foot > details.rup-more { margin: 0 0 4px; }
 .rup-panel .rup-side-foot > details.rup-more > summary { padding: 4px 0; }
 .rup-panel .rup-alerts li > span > small { display: block; }
+
+/* 1.17.1: tlačítka u řádků v rozbalených seznamech mají text uprostřed a na telefonu stojí vedle sebe. */
+.rup-panel button.rup-inline { display: inline-flex; align-items: center; width: auto; margin: 4px 6px 4px 0; }
+.rup-panel .rup-more > ul { margin: 0; padding-left: 1.2em; }
+.rup-panel .rup-more > ul > li { margin-bottom: 8px; }
+.rup-panel .rup-radek { display: flex; flex-wrap: wrap; }

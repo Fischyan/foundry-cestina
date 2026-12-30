@@ -2,7 +2,9 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
-## Novinky 1.17.0
+## Novinky 1.17.1 a 1.17.0
+
+1.17.1: tlačítka v rozbalených seznamech se na telefonu vejdou vedle sebe, start hry nezastaví karta, kterou easy-loot neumí upravit (vypínač `easyLootKarty`).
 
 - **Zatímco jste byli pryč:** po skoku v čase karta složí odstavec k přečtení nahlas a na klepnutí ho dá hráčům do kroniky.
 - **Mapa, která se mění:** vrstvy na mapě se ukážou a zmizí podle herního data.

@@ -107,7 +107,7 @@ export const Navraty = {
     if (!l.length) return "";
     const tl = (akce, id, ikona, text) => `<button type="button" class="rup-inline" data-action="misto" data-do="${akce}" data-arg="${esc(id)}"><i class="fa-solid ${ikona}"></i> ${text}</button>`;
     const stav = { ceka: "čeká", naplanovano: "může se vrátit", vlozeno: "vrátila se" };
-    return `<details class="rup-more" data-keep="navraty"><summary>Věci, které se vracejí (${l.filter((z) => z.stav !== "vlozeno").length})</summary><ul>${l.map((z) => `<li><strong>${esc(z.nazev)}</strong>, ${esc(z.kdo)}, sezení ${z.sez}: ${stav[z.stav]} ${z.stav === "vlozeno" ? tl("navZpet", z.id, "fa-rotate-left", "Vzít zpátky") : tl("navVloz", z.id, "fa-sack-xmark", "Vložit vybrané figurce")}${tl("navZapomen", z.id, "fa-trash", "Zapomenout")}</li>`).join("")}</ul></details>`;
+    return `<details class="rup-more" data-keep="navraty"><summary>Věci, které se vracejí (${l.filter((z) => z.stav !== "vlozeno").length})</summary><ul>${l.map((z) => `<li><strong>${esc(z.nazev)}</strong>, ${esc(z.kdo)}, sezení ${z.sez}: ${stav[z.stav]}<span class="rup-radek">${z.stav === "vlozeno" ? tl("navZpet", z.id, "fa-rotate-left", "Vzít zpátky") : tl("navVloz", z.id, "fa-sack-xmark", "Vložit vybrané figurce")}${tl("navZapomen", z.id, "fa-trash", "Zapomenout")}</span></li>`).join("")}</ul></details>`;
   }
 };
 

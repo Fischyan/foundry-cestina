@@ -1,4 +1,5 @@
 // Kořist po boji (moduly Easy Loot 5e a Oh You Dead!): prázdná truhla nezůstane na mapě, truhla ani hláška o smrti neprozradí hráčům jméno nestvůry a dvojklik na truhlu otevře okno s kořistí.
+import { zapnuto } from "./funkce.js";
 const EL = "easy-loot", OYD = "oh-you-dead", NEZNAMA = "Neznámá bytost", JMENO = "Kořist";
 const jeTruhla = (actor) => !!actor?.flags?.[EL]?.pile?.episodeId;
 const pracuje = () => game.users.activeGM?.isSelf;
@@ -84,4 +85,27 @@ Hooks.once("setup", () => {
       puvodni.call(this, event);
     });
   };
+});
+
+/** Umí easy-loot kartu upravit? Čeká seznam TABS, který jde procházet a znovu zapsat. */
+export function jdeUpravit(trida) {
+  const tabs = trida.TABS;
+  if (tabs != null && typeof tabs[Symbol.iterator] !== "function") return false;
+  for (let t = trida; t && t !== Function.prototype; t = Object.getPrototypeOf(t)) {
+    const p = Object.getOwnPropertyDescriptor(t, "TABS");
+    if (p) return "value" in p ? !!p.writable : !!p.set;
+  }
+  return true;
+}
+// easy-loot při startu přidává záložku kartám nestvůr. Na kartě s jinak uloženými TABS spadne a přeskočí i dorovnání kořisti po boji.
+// Takovou kartu označíme jeho vlastní značkou „hotovo“, ostatní necháme být.
+Hooks.once("setup", () => {
+  try {
+    if (!game.modules.get(EL)?.active || !zapnuto("easyLootKarty")) return;
+    const znacka = Symbol.for("EasyLootNpcSheetPatched");
+    for (const { cls } of Object.values(CONFIG.Actor?.sheetClasses?.npc ?? {}))
+      if (cls && !cls[znacka] && Object.isExtensible(cls) && !jdeUpravit(cls)) Object.defineProperty(cls, znacka, { value: true, configurable: true });
+  } catch (e) {
+    console.error("rise-upira-pj | Karty pro easy-loot se neoznačily", e);
+  }
 });

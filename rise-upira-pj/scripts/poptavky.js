@@ -77,7 +77,7 @@ ${p.odmena ? `<p>Navíc: <strong>${esc(p.odmena.nazev)}</strong>.</p>` : ""}${p.
     const l = this.ted();
     if (!l.length) return "";
     const tl = (akce, arg, ikona, text) => `<button type="button" class="rup-inline" data-action="misto" data-do="${akce}" data-arg="${esc(arg)}"><i class="fa-solid ${ikona}"></i> ${text}</button>`;
-    return `<details class="rup-more" data-keep="poptavky"><summary>Shání se (${l.length})</summary><ul>${l.map((p) => `<li><strong>${esc(p.kdo)}</strong>: ${p.kolik}× ${esc(p.vec)}, dají ${esc(this.odmena(p))}. Družina má ${this.maji(p).reduce((s, x) => s + x.n, 0)}×. ${tl("popVyves", p.klic, "fa-thumbtack", "Vyvěsit hráčům")}${this.splneno(p) ? tl("popOdevzdej", p.klic, "fa-handshake", "Odevzdat") : ""}</li>`).join("")}</ul></details>`;
+    return `<details class="rup-more" data-keep="poptavky"><summary>Shání se (${l.length})</summary><ul>${l.map((p) => `<li><strong>${esc(p.kdo)}</strong>: ${p.kolik}× ${esc(p.vec)}, dají ${esc(this.odmena(p))}. Družina má ${this.maji(p).reduce((s, x) => s + x.n, 0)}×.<span class="rup-radek">${tl("popVyves", p.klic, "fa-thumbtack", "Vyvěsit hráčům")}${this.splneno(p) ? tl("popOdevzdej", p.klic, "fa-handshake", "Odevzdat") : ""}</span></li>`).join("")}</ul></details>`;
   }
 };
 
