@@ -3,7 +3,11 @@
 const RADKY = 3;
 const probiha = new Set();
 
-const aktivity = predmet => predmet.system?.activities?.size ?? Object.keys(predmet.system?.activities ?? {}).length;
+/** Kolik činností může hráč spustit. Ty, které spouští jen hra, se nepočítají. */
+const aktivity = predmet => {
+  const vse = predmet.system?.activities;
+  return [...(vse?.values?.() ?? Object.values(vse ?? {}))].filter(a => !a.midiProperties?.automationOnly).length;
+};
 const druh = predmet => predmet.system?.type?.value ?? "";
 const podleJmena = (a, b) => a.name.localeCompare(b.name, "cs");
 

@@ -29,6 +29,9 @@ function oblastiNechFoundry(pravidla) {
   pravidla.ruUpraveno = true;
   const puvodni = pravidla.needsTargeting;
   pravidla.needsTargeting = udaje => {
+    // Úder, který se jen připraví a spustí se sám po zásahu, cíl napřed nemá.
+    const predmet = udaje.item ?? udaje.activity?.item;
+    if (predmet?.flags?.["rise-upira-boj"]?.poZasahu && game.modules.get("rise-upira-boj")?.active) return false;
     if (!puvodni(udaje)) return false;
     if (udaje.activity) return !pravidla.getTargetRequirements(udaje).hasTemplate;
     const cinnosti = [...(udaje.item?.system?.activities?.values?.() ?? [])];
