@@ -3,17 +3,10 @@ import { ID, zapnuto, doc, pole, jsemPJ, najdi, bezpecne, pozadej, naPraci, smiZ
 
 const predmetPlochy = oblast => { const i = oblast.getFlag?.("dnd5e", "item"); return najdi(typeof i === "string" ? i : i?.uuid) ?? najdi(oblast.getFlag?.("dnd5e", "activity"))?.item ?? null; };
 
-/** Kolik metrů figurka uvnitř oblasti opravdu ušla. */
-export function metruUvnitr(oblast, token, body) {
-  const DRUH = CONST.REGION_MOVEMENT_SEGMENTS ?? globalThis.CONFIG?.Region?.objectClass?.MOVEMENT_SEGMENT_TYPES ?? { MOVE: 0 };
-  const px = token.parent.grid.size, metr = token.parent.grid.distance;
-  let ujeto = 0;
-  for (const u of oblast.segmentizeMovementPath(token, body)) {
-    if (u.type !== DRUH.MOVE || u.teleport) continue;
-    // Pohyb po mřížce: i šikmé pole se počítá jako jedno.
-    ujeto += Math.max(Math.abs(u.to.x - u.from.x), Math.abs(u.to.y - u.from.y)) / px * metr;
-  }
-  return ujeto;
+/** Kolik polí uvnitř oblasti figurka prošla. Šikmé pole se počítá jako jedno, vyjít ven nebolí. */
+export function poliUvnitr(oblast, token, body) {
+  const cesta = token.getCompleteMovementPath(body);
+  return cesta.slice(1).filter(b => !["displace", "blink"].includes(b.action) && token.testInsideRegion(oblast, b)).length;
 }
 
 async function pohyb(token, movement) {
@@ -22,8 +15,8 @@ async function pohyb(token, movement) {
   for (const oblast of token.parent.regions) {
     const item = predmetPlochy(oblast), f = item?.getFlag(ID, "pohyb");
     if (!f) continue;
-    const metru = metruUvnitr(oblast, token, [movement.origin, ...movement.passed.waypoints]);
-    const kolikrat = Math.floor(metru / f.za + 0.35);
+    const metru = poliUvnitr(oblast, token, [movement.origin, ...movement.passed.waypoints]) * token.parent.grid.distance;
+    const kolikrat = Math.floor(metru / f.za + 0.01);
     if (kolikrat < 1) continue;
     const [n, k] = f.kostky.split("d").map(Number);
     const hod = await new CONFIG.Dice.DamageRoll(`${n * kolikrat}d${k}`, {}, { type: f.typ }).evaluate();
@@ -62,7 +55,30 @@ naPraci("naboj", async ({ item, uroven }, user) => {
   }
 });
 
+/** Pavučina a Kordon: kdo byl uvnitř už při seslání, toho seslání nezasáhne, jen vstup nebo tah. */
+function bezZasahuPriSeslani(chovani) {
+  if (chovani.type === "midi-qol.regionActivity" && predmetPlochy(chovani.parent)?.getFlag(ID, "azVstupem")) chovani.updateSource({ "system.activationEntry": false });
+}
+
+/** Poslední olej nebo ježci: karta zůstane s 0 kusy, dokud plocha trvá, protože zranění počítá z ní. */
+function posledniKus(activity, _volby, _zprava, zmeny) {
+  const item = activity?.item;
+  if (!zapnuto("plochy") || !item?.getFlag?.(ID, "plochaZVeci") || !activity.target?.template?.type || !zmeny?.delete?.includes(item.id)) return;
+  zmeny.delete = zmeny.delete.filter(id => id !== item.id);
+  zmeny.item.push({ _id: item.id, "system.quantity": 0, "system.uses.spent": 0 });
+}
+async function uklidPrazdne(oblast) {
+  if (!jsemPJ()) return;
+  const item = predmetPlochy(oblast);
+  if (!item?.getFlag(ID, "plochaZVeci") || Number(item.system.quantity) > 0) return;
+  if (game.scenes.some(s => s.regions.some(r => r.id !== oblast.id && predmetPlochy(r)?.uuid === item.uuid))) return;
+  await item.delete();
+}
+
 export function initPlochy() {
+  Hooks.on("dnd5e.activityConsumption", (...a) => { try { posledniKus(...a); } catch (e) { console.error(`${ID} |`, e); } });
+  Hooks.on("deleteRegion", bezpecne(uklidPrazdne));
+  Hooks.on("preCreateRegionBehavior", chovani => { try { bezZasahuPriSeslani(chovani); } catch (e) { console.error(`${ID} |`, e); } });
   Hooks.on("moveToken", bezpecne(pohyb));
   Hooks.on("midi-qol.RollComplete", bezpecne(odtlac));
   Hooks.on("midi-qol.RollComplete", bezpecne(sipVyletel));

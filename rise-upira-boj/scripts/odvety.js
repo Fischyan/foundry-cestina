@@ -77,7 +77,7 @@ function znovu({ activity, config }) {
   const actor = item.actor, vlastni = actor?.items?.get(item.id);
   const drzi = pole(actor?.concentration?.items).some(i => i.id === item.id);
   if (!drzi || !vlastni) return;
-  const a = vlastni.system.activities.get(id), targetUuids = pole(game.user.targets).map(t => t.document.uuid);
+  const a = vlastni.system.activities.get(id), dane = config?.midiOptions?.targetUuids, targetUuids = dane?.length ? pole(dane) : pole(game.user.targets).map(t => t.document.uuid);
   setTimeout(() => bezpecne(() => MidiQOL.completeActivityUse(a, { midiOptions: { targetUuids, ignoreUserTargets: true } }, { configure: false }, {}))(), 0);
   return false;
 }
@@ -99,9 +99,10 @@ naPraci("jedno", async ({ item, cile }, user) => {
 });
 
 /* Aura na začátku tahu a hned po proměně */
-const maPromenu = item => pole(item.effects).some(u => u.type === "enchantment" && u.isAppliedEnchantment !== false && !u.disabled && u.origin) || pole(item.effects).some(u => u.type === "enchantment" && !u.disabled);
+// Proměna přidá na kartu použitelnou kopii aury, předloha sama použít nejde. Najít tedy tu, která jde.
+const cinnaAura = item => pole(item.system.activities?.values?.() ?? []).map(a => (Array.isArray(a) ? a[1] : a)).find(a => a.midiProperties?.identifier === "aura" && a.canUse !== false) ?? null;
 async function aura(item) {
-  const f = item.getFlag(ID, "auraNaZacatku"), a = cinnost(item, "aura"), token = item.actor.getActiveTokens()[0];
+  const f = item.getFlag(ID, "auraNaZacatku"), a = cinnaAura(item), token = item.actor.getActiveTokens()[0];
   if (!f || !a || !token || bezvladny(item.actor)) return;
   const cile = MidiQOL.findNearby(-1, token, f.dosah).map(doc).filter(t => zivoty(t.actor) > 0 && !t.hidden);
   if (!cile.length) return;
@@ -111,13 +112,13 @@ async function novyTah(boj, zmena) {
   if (!zapnuto("aury") || !boj.started || !("turn" in zmena || "round" in zmena)) return;
   const actor = boj.combatant?.actor;
   if (!actor || !mojeVec(actor)) return;
-  for (const item of actor.items) if (item.getFlag(ID, "auraNaZacatku") && maPromenu(item)) await aura(item);
+  for (const item of actor.items) if (item.getFlag(ID, "auraNaZacatku") && cinnaAura(item)) await aura(item);
 }
 async function poPromene(activity) {
   const item = activity?.item;
   if (activity?.type !== "enchant" || !item?.getFlag(ID, "auraNaZacatku") || !zapnuto("aury")) return;
   const vlastni = item.actor.items.get(item.id);
-  setTimeout(bezpecne(() => vlastni && maPromenu(vlastni) && aura(vlastni)), 800);
+  setTimeout(bezpecne(() => vlastni && aura(vlastni)), 800);
 }
 
 export function initOdvety() {

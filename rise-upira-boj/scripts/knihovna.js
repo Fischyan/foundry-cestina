@@ -42,14 +42,18 @@ function zmeny(u, ...nove) {
 const ucinkyAktivity = (p, a) => (a?.effects ?? []).map(e => p.effects?.find(u => u._id === e._id)).filter(Boolean);
 
 /** SO, proti kterému se hází: vlastní číslo činnosti, jinak kouzelnické SO toho, kdo kouzlí. */
-const so = a => (a?.save?.dc?.calculation === "spellcasting" || !a?.save?.dc?.formula ? "@attributes.spell.dc" : a.save.dc.formula);
+const so = a => {
+  const { calculation: c, formula: f } = a?.save?.dc ?? {};
+  if (c && c !== "spellcasting") return `@abilities.${c}.dc`;
+  return c === "spellcasting" || !f ? "@attributes.spell.dc" : f;
+};
 const nazevBezCarky = s => String(s).replace(/[,#="]/g, " ");
 
 /** Na konci každého tahu cíl opakuje záchranu a při úspěchu účinek skončí. */
 function opakujZachranu(p, a, vlastnost, kdy = "end") {
   for (const u of ucinkyAktivity(p, a)) {
     const v = vlastnost ?? [a.save?.ability].flat()[0];
-    zmeny(u, zmena("flags.midi-qol.OverTime", `turn=${kdy}, saveDC=${so(a)}, saveAbility=${v}, saveMagic=true, saveCount=1-, allowIncapacitated=true, label=${nazevBezCarky(p.name)}`, "override", { phase: "final", replacement: "origin" }));
+    zmeny(u, zmena("flags.midi-qol.OverTime", `turn=${kdy}, saveDC=${so(a)}, saveAbility=${v}, ${p.type === "spell" ? "saveMagic=true, " : ""}saveCount=1-, allowIncapacitated=true, label=${nazevBezCarky(p.name)}`, "override", { phase: "final", replacement: "origin" }));
   }
 }
 /** Na začátku tahu se hra zeptá, jestli se cíl akcí vyprostí. Může k tomu přidat zranění. */
@@ -108,10 +112,18 @@ function plocha(a, { pravidla = [], koho = 0, vynechSebe = false, teren = false,
 
 /** Typ činnosti, která plochu zakládá: první, kterou nespouští jen hra. */
 const sesilaci = p => seznam(p).find(a => !a.midiProperties?.automationOnly);
+/** Karta, kde se kouzlo sesílá jednou činností a zraňuje druhou: najde tu, která zakládá plochu. */
+const zakladaPlochu = p => seznam(p).find(a => a.type === "utility" && !a.midiProperties?.automationOnly && (a.target?.override ? a.target.template?.type : p.system.target?.template?.type));
 const vlajka = (p, data) => { p.flags ??= {}; p.flags[ID] = sluc(p.flags[ID] ?? {}, data); };
 
 /** Zásah při vstupu a v daném okamžiku tahu. Základ většiny ploch. */
 function zraniVPlose(p, { kdy = ["entry", "turnEnd"], jmeno, ...dalsi } = {}) {
+  const zaklad = zakladaPlochu(p), hod = prvni(p, "save", "damage");
+  if (zaklad && hod) {
+    samocinna(hod, "zasah");
+    plocha(zaklad, { pravidla: kdy.map(k => [k, "useActivity", "zasah"]), ...dalsi });
+    return true;
+  }
   const a = sesilaci(p);
   if (!a || !["save", "damage"].includes(a.type)) return false;
   rozdel(p, a, jmeno);
@@ -179,11 +191,13 @@ export const KNIHOVNA = {
   web(p) {
     const a = prvni(p, "save");
     if (!a) return false;
+    doplnStav(p, a, "restrained", "Zadržený pavučinou", 3600);
     vyprosteni(p, a);
     const stav = kopie(a.effects ?? []);
     const z = rozdel(p, a, "Pavučina chytá");
     z.effects = stav;
     plocha(a, { teren: true, pravidla: [["entry", "useActivity", "zasah"], ["turnStart", "useActivity", "zasah"]] });
+    vlajka(p, { azVstupem: true });
   },
   "spike-growth"(p) {
     const a = sesilaci(p);
@@ -208,8 +222,10 @@ export const KNIHOVNA = {
     if (!a || !z) return false;
     samocinna(z, "zasah", "Šíp vyletí");
     a.consumption = { ...(a.consumption ?? {}), spellSlot: true, targets: [] };
+    // Karta plochu nemá; šípy hlídají 9 metrů kolem sebe.
+    sluc(a, { range: { value: "1.5", units: "m", override: true }, target: { override: true, prompt: true, template: { type: "sphere", size: "9", units: "m", count: "", contiguous: false }, affects: { type: "", count: "", choice: false } } });
     plocha(a, { koho: -1, vynechSebe: true, pravidla: [["entry", "useActivity", "zasah"], ["turnEnd", "useActivity", "zasah"]] });
-    vlajka(p, { naboje: { zaklad: 4, navic: 2, od: 2 } });
+    vlajka(p, { naboje: { zaklad: 4, navic: 2, od: 2 }, azVstupem: true });
   },
 
   /* --- údery po zásahu --- */
@@ -233,7 +249,12 @@ export const KNIHOVNA = {
     return !!a;
   },
   "thunderous-smite": p => !!poZasahu(p, "blizko"),
-  "divine-smite": p => !!poZasahu(p, "blizko"),
+  "divine-smite"(p) {
+    // Zranění navíc proti nemrtvým a běsům zůstává jako samostatné tlačítko na kartě.
+    const navic = seznam(p).filter(a => a.type === "damage" && /bezbož|fiend|undead/i.test(a.name ?? ""));
+    for (const a of navic) sluc(a, { midiProperties: { automationOnly: true } });
+    return !!poZasahu(p, "blizko");
+  },
   "blinding-smite": p => { const a = poZasahu(p, "blizko"); if (!a) return false; opakujZachranu(p, a, "con"); },
   "staggering-smite": p => !!poZasahu(p, "blizko"),
   "branding-smite": p => !!poZasahu(p, "zbran"),
@@ -315,6 +336,9 @@ export const KNIHOVNA = {
     zmeny(u, zmena("flags.automated-conditions-5e.damage.advantage", "oncePerTurn; hasAttack && itemType === 'weapon'; addTo=base", "custom"));
   },
 
+  // Reakce se nabídne jen ve chvíli, kdy se opravdu dá použít. Ručně jde seslat pořád.
+  "feather-fall": p => reakce(p, "nikdy"),
+
   /* --- vybavení --- */
   torch(p) {
     const a = prvni(p, "attack");
@@ -330,6 +354,7 @@ export const KNIHOVNA = {
     sluc(a, { target: { override: true, prompt: false, template: { type: "", size: "" }, affects: { type: "self", count: "", choice: false } } });
   },
   caltrops(p) {
+    vlajka(p, { plochaZVeci: true });
     const a = prvni(p, "save");
     if (!a) return false;
     const stav = kopie(a.effects ?? []);
@@ -339,6 +364,7 @@ export const KNIHOVNA = {
     plocha(a, { pravidla: [["entry", "useActivity", "zasah"]] });
   },
   "ball-bearings"(p) {
+    vlajka(p, { plochaZVeci: true });
     const a = prvni(p, "save");
     if (!a) return false;
     const stav = kopie(a.effects ?? []);
@@ -348,6 +374,7 @@ export const KNIHOVNA = {
     plocha(a, { pravidla: [["entry", "useActivity", "zasah"]] });
   },
   oil(p) {
+    vlajka(p, { plochaZVeci: true });
     const hod = prvni(p, "save"), a = prvni(p, "damage");
     if (hod) {
       const u = ucinek(p, id16("Polity"), { name: "Politý olejem", img: p.img, description: "<p>Ohnivé zranění ti způsobí o 5 víc. Potom olej shoří.</p>", duration: { value: 60, units: "seconds", expiry: "turnStart" }, flags: { dae: { specialDuration: ["isDamaged.fire"], stackable: "noneName" } } });
@@ -358,7 +385,8 @@ export const KNIHOVNA = {
       const jmeno = "Polít a zapálit plochu";
       rozdel(p, a, "Hořící olej");
       a.name = jmeno;
-      sluc(a, { duration: { value: "2", units: "round", override: true } });
+      // Dvě kola zapsaná jako 12 sekund: plochu s trváním v kolech Midi neumí samo uklidit.
+      sluc(a, { duration: { value: "0.2", units: "minute", override: true } });
       plocha(a, { pravidla: [["entry", "useActivity", "zasah"], ["turnEnd", "useActivity", "zasah"]], svetlo: { bright: 1.5, dim: 4.5, color: "#ff8c2a", animationType: "torch" } });
     }
     return !!(hod || a);
@@ -377,11 +405,17 @@ export const KNIHOVNA = {
   "insect-plague": p => zraniVPlose(p, { teren: true }),
   "spirit-guardians": p => zraniVPlose(p, { koho: -1, vynechSebe: true, drzSe: "caster" }),
   "create-bonfire": p => zraniVPlose(p),
-  "wall-of-fire": p => zraniVPlose(p),
+  "wall-of-fire"(p) {
+    // Vztyčení stěny hází záchranu, potom už pálí bez záchrany.
+    const zar = prvni(p, "damage"), stavby = seznam(p).filter(a => a.type === "save");
+    if (!zar || !stavby.length) return zraniVPlose(p);
+    samocinna(zar, "zasah", "Žár stěny");
+    for (const a of stavby) plocha(a, { pravidla: [["entry", "useActivity", "zasah"], ["turnEnd", "useActivity", "zasah"]] });
+  },
   "black-tentacles": p => plochaSeStavem(p, ["entry", "turnEnd"], { teren: true }),
   "evards-black-tentacles": p => plochaSeStavem(p, ["entry", "turnEnd"], { teren: true }),
-  grease: p => plochaSeStavem(p, ["entry", "turnEnd"], { teren: true }),
-  "sleet-storm": p => plochaSeStavem(p, ["entry", "turnStart"], { teren: true }),
+  grease: p => plochaSeStavem(p, ["entry", "turnEnd"], { teren: true }, ["prone", "Ležící"]),
+  "sleet-storm": p => plochaSeStavem(p, ["entry", "turnStart"], { teren: true }, ["prone", "Ležící"]),
   "stinking-cloud": p => plochaSeStavem(p, ["turnStart"], {}),
   "plant-growth"(p) { const a = sesilaci(p); if (!a) return false; plocha(a, { teren: true }); }
 };
@@ -392,13 +426,37 @@ for (const [k, i] of Object.entries(OPAKUJE)) KNIHOVNA[k] ??= p => {
   opakujZachranu(p, a);
 };
 
+/** Karta stav jen popisuje, ale nepřidává: doplní účinek. */
+function doplnStav(p, a, stav, name, sekund = null) {
+  if (ucinkyAktivity(p, a).some(u => u.statuses?.includes(stav))) return;
+  const u = ucinek(p, id16("Stav"), { name, img: p.img, statuses: [stav], duration: { value: sekund, units: "seconds", expiry: null } });
+  a.effects = [...(a.effects ?? []), { _id: u._id, uuid: null, level: {}, onSave: false }];
+}
+/** Schopnosti nestvůr mimo knihovnu: text říká, že se záchrana na konci tahu opakuje, ale karta to nedělala. */
+const OPAKUJE_TEXT = /na konci (?:každého )?(?:svého )?tahu[^.]{0,50}(?:záchran|hod)[^.]{0,30}opak/i;
+function opakujePodleTextu(p) {
+  const text = String(p.system.description?.value ?? "").replace(/<[^>]*>/g, "").replace(/&nbsp;|\s+/g, " ");
+  const hody = seznam(p).filter(a => a.type === "save");
+  if (hody.length !== 1 || !OPAKUJE_TEXT.test(text)) return false;
+  const u = ucinkyAktivity(p, hody[0]);
+  if (!u.length || u.some(x => x.system?.changes?.some(z => /OverTime/.test(z.key)))) return false;
+  opakujZachranu(p, hody[0]);
+  return true;
+}
+
 /** Plocha, kde se hází a při neúspěchu přijde stav (ležící, zadržený, otrávený). */
-function plochaSeStavem(p, kdy, dalsi) {
+function plochaSeStavem(p, kdy, dalsi, stavNavic) {
   const a = prvni(p, "save");
   if (!a) return false;
+  if (stavNavic) doplnStav(p, a, ...stavNavic);
   const stav = kopie(a.effects ?? []);
   rozdel(p, a).effects = stav;
   plocha(a, { pravidla: kdy.map(k => [k, "useActivity", "zasah"]), ...dalsi });
+}
+function reakce(p, kdy) {
+  const a = sesilaci(p);
+  if (!a || a.useConditionText) return false;
+  a.useConditionText = `reaction === "${kdy}"`;
 }
 /** Kouzelníka vlastní plocha nezasáhne. Zápis „-self“ zná Midi. */
 function vynechKouzlice(p) {
@@ -450,7 +508,7 @@ export function uprav(data) {
   let ano = false;
   try {
     if (Object.hasOwn(KNIHOVNA, oznaceni)) ano = KNIHOVNA[oznaceni](p) !== false;
-    if (!ano) { const q = kopie(data); if (hejno(q)) { vlajka(q, { verze: VERZE }); return q; } return null; }
+    if (!ano) { const q = kopie(data); if (hejno(q) || opakujePodleTextu(q)) { vlajka(q, { verze: VERZE }); return q; } return null; }
   } catch (e) {
     console.error(`${ID} | knihovna ${oznaceni}`, e);
     return null;
