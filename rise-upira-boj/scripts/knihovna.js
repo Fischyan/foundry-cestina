@@ -173,12 +173,13 @@ export const KNIHOVNA = {
   "hunger-of-hadar"(p) {
     const a = sesilaci(p), chlad = prvni(p, "damage"), kyselina = prvni(p, "save");
     if (!a || !chlad || !kyselina || a === chlad || a === kyselina) return false;
-    samocinna(chlad, "zacatek");
+    samocinna(chlad, "zacatek", "Zranění chladem");
     samocinna(kyselina, "konec");
     // Vyšší pozice přidává jen jednomu ze dvou zranění.
     for (const d of kyselina.damage?.parts ?? []) d.scaling = { mode: "", number: 1, formula: "" };
     const u = tma(p, "Pohlcený tmou", "Uvnitř koule nic nevidíš. Zmizí to, jakmile z ní vyjdeš.");
-    plocha(a, { teren: true, pravidla: [["entry", "applyEffect", u._id], ["exit", "removeEffect", u._id], ["turnStart", "useActivity", "zacatek"], ["turnEnd", "useActivity", "konec"]] });
+    plocha(a, { teren: true, pravidla: [["entry", "applyEffect", u._id], ["exit", "removeEffect", u._id], ["entry", "useActivity", "zacatek"], ["turnStart", "useActivity", "zacatek"], ["turnEnd", "useActivity", "konec"]] });
+    vlajka(p, { azVstupem: true }); // domácí pravidlo: chlad zraní i při vstupu, nejvýš jednou za tah; při seslání ne
   },
   "fog-cloud": p => uvnitr(p, tma(p, "V mlze", "Přes hustou mlhu nevidíš a nikdo nevidí tebe.")),
   darkness: p => uvnitr(p, tma(p, "V magické tmě", "Do magické tmy ani z ní není vidět.")),
