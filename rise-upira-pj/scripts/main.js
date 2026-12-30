@@ -7,6 +7,7 @@ import { Nahled } from "./nahled.js";
 import { jump, toggleToc } from "./rozvrzeni.js";
 import { registerShopSettings, initShop } from "./obchod.js";
 import { initOpar } from "./opar.js";
+import { Svet, initSvet } from "./svet.js";
 import { Stul, initStul } from "./stul.js";
 import { Pravidla } from "./pravidla.js";
 import { Boj, initBoj } from "./boj.js";
@@ -280,6 +281,7 @@ const Renown = {
       });
     }
     ui.notifications.info(`${fj?.name}: ${before} → ${after} (${level(after)})`);
+    await Svet.poPovesti(fid, after - before, reason, { tise }).catch((x) => console.error(MOD, x));
   },
   async setKnown(fid, known) {
     const st = this.state();
@@ -857,6 +859,7 @@ const Session = {
           body: `<p>@UUID[${prep.uuid}]{${esc(prep.name)}}</p>${frontWarnings()}`
         })
       });
+    await Svet.zacatek(s.no).catch((x) => console.error(MOD, x));
     if (game.settings.get(MOD, "weatherOnStart")) await Weather.regenerate();
     await Stul.sync();
   },
@@ -2007,6 +2010,7 @@ Hooks.on("updateJournalEntry", (j) => {
   }, 250);
 });
 
+initSvet({ findJournal, ensureJournal, setPage, nexusFactions, Renown, Session });
 initAutomation({
   Stul, PJPanel, Renown, Ledger, Session, Fronts, changeMoney, findJournal, ensureJournal, setPage, partyActors, gameDate,
   esc, num, level, purseGp, deleriumOf, suppliesOf, currentKraj, nexusFactions, secondsPerDay, MOD, W
@@ -2131,7 +2135,7 @@ Hooks.once("ready", async () => {
     open: () => PJPanel.open(), openTab: (tab, page) => PJPanel.openTab(tab, page), craft: () => CraftApp.open(),
     Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate, currentKraj,
     // Pro Clauda: celý stav kampaně jedním voláním a balíček změn po sezení (jde vrátit).
-    Notes, Phone, Nahled, Stul, Pravidla, Boj, Kontrola, Obrazky,
+    Svet, Notes, Phone, Nahled, Stul, Pravidla, Boj, Kontrola, Obrazky,
     snapshot, Bundle, applyBundle: (b, o) => Bundle.apply(b, o), undoBundle: (o) => Bundle.undo(o)
   };
   initShop();

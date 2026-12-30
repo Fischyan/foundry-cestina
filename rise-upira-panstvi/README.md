@@ -12,6 +12,7 @@ Vzhled a nápad se Stolem vycházejí z modulu [Ultimate Kingdom Manager](https:
 - **Věhlas** (nejvýš 3 týdně a 6 mezi dvěma sezeními) vede od Party přes Spolek, Cech a Velký cech k Bratrstvu. Každý stupeň dá na výběr jednu ze dvou výhod.
 - **Povýšení v cizích cechách:** hráč o něj požádá a vidí své zásluhy, PJ potvrdí, nebo odmítne.
 - **Základna:** druh sídla s první stavbou hned, příkaz stavby se uloží při výběru, útok a zloději čekají na rozhodnutí PJ, nahoře je obrázek sídla.
+- **Volno mezi sezeními** (0.6.3): jedna frakce přidá ze Stolu nejvýš 1 bod pověsti, ať trvá týden nebo pět.
 - Pravidla cechu jsou v `scripts/spolek.js`, okno v `scripts/spolek-okno.js`, erby v `scripts/pixely.js`. Lidé mají malovaný obrázek řemesla ze základní sady Foundry (0.6.1).
 
 ## Stůl, frakce a cechy (0.3.0)

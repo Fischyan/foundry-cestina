@@ -407,6 +407,7 @@ export const Frakce = {
         if (d.spolek.sezeni) d.spolek.sezeni.v = Math.max(0, d.spolek.sezeni.v - p.vehlas);
       }
       d.tyden = p.tyden;
+      d.volno = p.volno ?? undefined;
       d.karty = d.karty.filter((k) => k.id !== p.karta.id);
       d.karty.push({ ...p.karta, stav: "stul", vybrano: null, vybral: "", do: Math.max(p.karta.do, game.time.worldTime + daySeconds()) });
       d.kronika = d.kronika.filter((x) => x.vec !== p.karta.id);
@@ -453,15 +454,33 @@ export const Frakce = {
     return smi;
   },
 
+  /**
+   * Volno mezi sezeními: jedna frakce smí ze Stolu získat nejvýš +1, ať trvá týden nebo pět.
+   * Během sezení, nebo bez PJ panelu, vrací null a platí jen týdenní strop.
+   */
+  _volno(d) {
+    const s = panel()?.Session?.get?.();
+    if (!s || s.active) return null;
+    const klic = `${s.no}:${s.started ?? 0}`;
+    if (d.volno?.klic !== klic) d.volno = { klic, povest: {} };
+    return d.volno.povest;
+  },
+
   async vysledek(d, k, out, { ok, kdo, actor = null, jak = "", bezPenez = false, hrdina = null, poslano = false }) {
     out ??= {};
     const zpet = { co: k.nazev, karta: clone(k), povest: [], zl: [], plan: [], hrdina, poslano, tyden: clone(d.tyden ?? { povest: {}, plan: {} }) };
     const verejne = [];
     const jenPJ = [];
+    const volno = this._volno(d);
+    zpet.volno = clone(d.volno ?? null);
     // Žádosti jdou jedna po druhé (viz proved), takže dva rychlé kliky kartu nevyřídí dvakrát.
     d.karty = d.karty.filter((x) => x.id !== k.id);
     for (const [id, o0] of Object.entries(out.povest ?? {})) {
-      const o = await this._povest(d, id, this._strop(d, "povest", id, Number(o0), Math.max(1, Number(o0))), k.nazev, false);
+      const chce = Number(o0);
+      const smi = volno && chce > 0 ? Math.min(chce, Math.max(0, 1 - (volno[id] ?? 0))) : chce;
+      if (smi < chce) jenPJ.push(`${esc(game.journal.get(id)?.name)}: pověst ${smi ? "jen +1" : "se nezvedla"}, za jedno volno víc nejde`);
+      const o = await this._povest(d, id, this._strop(d, "povest", id, smi, Math.max(1, chce)), k.nazev, false);
+      if (volno && o > 0) volno[id] = (volno[id] ?? 0) + o;
       if (!o) continue;
       zpet.povest.push([id, o]);
       const zname = this.povesti(d)[id]?.known;

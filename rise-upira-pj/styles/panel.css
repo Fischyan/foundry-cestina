@@ -919,3 +919,5 @@ body.rup-phone .rup-phone-ok > .rup-phone-back {
 .rup-offer .rup-offer-rychle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .rup-offer .rup-offer-rychle button { min-height: 2.4rem; height: auto; padding: 2px 6px; line-height: 1.2; white-space: normal; }
 @media (max-width: 600px) { .rup-offer .rup-offer-rychle { grid-template-columns: 1fr 1fr; } }
+.rup-offer .rup-offer-povest { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0.5rem 0 0; }
+.rup-offer .rup-offer-povest select { min-height: 2.4rem; max-width: 100%; }

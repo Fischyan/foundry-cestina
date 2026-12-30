@@ -1,6 +1,8 @@
 // Říše upíra – obchody bez cen: hráč nabídne zboží, cenu řekne PJ. Navazuje na obchody Augur Nexus.
 // Když se obchody v Nexusu změní, modul nic nepřepíše, jen to napíše do konzole a obchody zůstanou, jak byly.
 
+import { Svet } from "./svet.js";
+
 const MOD = "rise-upira-pj";
 const NEXUS = "augur-nexus";
 const HIDDEN = "cena ?";
@@ -193,6 +195,7 @@ async function prepareOffer(n, shop, request, buy, sell) {
   return {
     lines,
     shop: shop.name,
+    shopId: shop.id,
     who: wallet?.name ?? game.users.get(request.requestingUserId)?.name ?? "Hráč",
     purse: wallet ? zl(adapter.getWalletValue?.(wallet)) : null,
     inventoryUuid: holder?.uuid
@@ -215,10 +218,13 @@ async function zapisObchod(o, prices) {
 /** Okno pro PJ. Vrací ceny za kus v měďácích, nebo null, když PJ odmítne či okno zavře. */
 async function askGM(o) {
   const cs = (v) => v.toLocaleString("cs-CZ", { maximumFractionDigits: 2 });
+  let vztah = Svet.obchod(o.shopId);
+  // Sleva pomáhá hráči: při nákupu platí míň, při prodeji dostane víc. Slevy se nesčítají, vždy se počítá z ceníku.
+  const cena = (l, k) => Math.round(zl(l.amount) * (l.dir === "buy" ? k : k < 1 ? 2 - k : 1) * 100) / 100;
   const rows = o.lines
     .map(
       (l, i) => `<tr><td>${l.dir === "buy" ? "Kupuje" : "Prodává"}</td><td><strong>${esc(l.name)}</strong></td><td>${l.qty}×</td>
-<td><input type="number" name="p${i}" value="${zl(l.amount)}" min="0" step="0.01" inputmode="decimal" aria-label="Cena za kus: ${esc(l.name)}"></td></tr>`
+<td><input type="number" name="p${i}" value="${cena(l, vztah.k)}" min="0" step="0.01" inputmode="decimal" aria-label="Cena za kus: ${esc(l.name)}"></td></tr>`
     )
     .join("");
   const total = (form) => o.lines.reduce((s, l, i) => s + (l.dir === "buy" ? 1 : -1) * l.qty * (Number(form.elements[`p${i}`].value) || 0), 0);
@@ -230,22 +236,26 @@ async function askGM(o) {
     content: `<p><strong>${esc(o.who)}</strong> · ${esc(o.shop)}${o.purse === null ? "" : ` · v měšci ${cs(o.purse)} zl`}</p>
 <table class="rup-offer-table"><thead><tr><th></th><th>Zboží</th><th>Kusů</th><th>Cena za kus (zl)</th></tr></thead><tbody>${rows}</tbody></table>
 <div class="rup-offer-rychle">${[["1", "Ceník"], ["0.9", "Sleva 10 %"], ["0.8", "Sleva 20 %"], ["1.5", "Nouze +50 %"]].map(([k, t]) => `<button type="button" data-kolik="${k}">${t}</button>`).join("")}</div>
-<p class="rup-offer-total"></p><p class="hint">Vyplněná cena je z ceníku. Přepiš ji, na čem jste se dohodli. Hráč ceník nevidí.</p>`,
+<p class="rup-offer-povest"><label>Obchod patří k: <select name="frakce"><option value="">nikomu</option>${Svet.frakce().map((f) => `<option value="${esc(f.id)}"${f.id === vztah.fid ? " selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label> <span class="rup-offer-vztah">${esc(vztah.text)}</span></p>
+<p class="rup-offer-total"></p><p class="hint">Cena je z ceníku, už i s pověstí družiny. Přepiš ji, na čem jste se dohodli. Hráč ceník nevidí.</p>`,
     render: (_ev, dialog) => {
       const form = dialog.element.querySelector("form") ?? dialog.form;
       const out = dialog.element.querySelector(".rup-offer-total");
       const update = () => (out.textContent = say(total(form)));
+      const vypln = (k) => {
+        o.lines.forEach((l, i) => (form.elements[`p${i}`].value = cena(l, k)));
+        update();
+      };
       form.addEventListener("input", update);
-      // Sleva pomáhá hráči: při nákupu platí míň, při prodeji dostane víc.
       for (const b of form.querySelectorAll("[data-kolik]"))
         b.addEventListener("click", () => {
-          const k = Number(b.dataset.kolik);
-          o.lines.forEach((l, i) => {
-            const nasobek = l.dir === "buy" ? k : k < 1 ? 2 - k : 1;
-            form.elements[`p${i}`].value = Math.round(zl(l.amount) * nasobek * 100) / 100;
-          });
-          update();
+          vypln(Number(b.dataset.kolik));
         });
+      form.elements.frakce?.addEventListener("change", async (ev) => {
+        vztah = await Svet.priradObchod(o.shopId, ev.target.value);
+        dialog.element.querySelector(".rup-offer-vztah").textContent = vztah.text;
+        vypln(vztah.k);
+      });
       update();
     },
     buttons: [

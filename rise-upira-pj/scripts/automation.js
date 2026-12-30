@@ -2,6 +2,7 @@
 // Moduly z main.js se předávají přes init(), aby nevznikl kruhový import.
 
 import { card } from "./ui.js";
+import { Svet } from "./svet.js";
 
 let D; // závislosti z main.js
 const panstvi = () => {
@@ -73,6 +74,7 @@ Formát balíčku (vše nepovinné):
   "cechy": [ { "cech": "název", "actor": "jméno postavy", "hodnost": 0 } ], // −1 = není člen, 0 = první hodnost; poplatek se strhne
   "plany": [ { "faction": "název", "delta": 1 } ],               // dílky plánu frakce
   "nasCech": { "vehlas": 1, "zl": 10 },                         // vlastní cech družiny
+  "ozveny": [ { "sez": 3, "kdo": "Saya", "co": "…", "pamatuje": "kdo", "jak": "jak se to vrátí", "kdy": "S5" } | { "zaznelo": "id nebo přesné znění co" } ],
   "chat": { "gm": "<p>poznámka pro PJ</p>" }
 }
 */
@@ -149,6 +151,11 @@ export const Bundle = {
     const fp = chcePanstvi && P ? P.zmeny(b, { resolveFaction, resolveActor }) : { kroky: [], lines: [], errors: [] };
     errors.push(...fp.errors);
 
+    const ozvena = (k) => Svet.data().ozveny.find((x) => x.id === k || x.co === k);
+    for (const o of b.ozveny ?? []) {
+      if (o.zaznelo ? !ozvena(o.zaznelo) : !o.co || !o.jak) errors.push(o.zaznelo ? `Ozvěna „${o.zaznelo}“ neexistuje.` : "Ozvěna: chybí, co udělali nebo jak se to vrátí.");
+    }
+
     // --- popis změn ---
     if (b.session?.no != null) lines.push(`Číslo sezení → ${b.session.no}`);
     const stR = Renown.state();
@@ -174,6 +181,7 @@ export const Bundle = {
     if (b.prep?.journal) lines.push(`Nová příprava sezení: ${b.prep.journal}`);
 
     lines.push(...fp.lines);
+    for (const o of b.ozveny ?? []) lines.push(o.zaznelo ? `Ozvěna zazněla: ${ozvena(o.zaznelo)?.co}` : `Nová ozvěna (${o.kdo || "družina"}): ${o.co}`);
 
     if (dryRun || errors.length) return { ok: !errors.length, dryRun: true, lines, errors };
 
@@ -273,6 +281,10 @@ export const Bundle = {
     }
 
     for (const krok of fp.kroky) await krok();
+    if ((b.ozveny ?? []).length) {
+      backup.svet = Svet.data();
+      await Svet.pridejOzveny(b.ozveny);
+    }
 
     // --- záznam a karta ---
     const hj = await historyJournal();
@@ -346,6 +358,7 @@ export const Bundle = {
       await Ledger.render(bk.ledger);
     }
     if (bk.frakce) await panstvi()?.Frakce.obnov(bk.frakce);
+    if (bk.svet) await Svet.uloz({ ...bk.svet, obchody: Svet.data().obchody });
     if (bk.session) await Session.set(bk.session);
     // Pozpátku: když balíček změnil stejnou postavu víckrát, platí nejstarší záloha.
     for (const a of (bk.actors ?? []).slice().reverse()) {
@@ -400,9 +413,10 @@ async function onWorldTime(worldTime, delta) {
   const days = Math.floor(worldTime / spd) - Math.floor((worldTime - delta) / spd);
   if (days <= 0) return;
   const moved = game.settings.get(D.MOD, "frontsAuto") ? await D.Fronts.tickDays(days) : [];
-  if (!game.settings.get(D.MOD, "dayCard") && !moved.length) return;
+  const udalosti = Svet.mezi(worldTime - delta, worldTime);
+  if (!game.settings.get(D.MOD, "dayCard") && !moved.length && !udalosti.length) return;
   // Více posunů rychle za sebou = jedna karta.
-  if (Date.now() - lastDayCard < 1500 && !moved.length) return;
+  if (Date.now() - lastDayCard < 1500 && !moved.length && !udalosti.length) return;
   lastDayCard = Date.now();
   const { esc } = D;
   const frontHtml = moved.length
@@ -420,9 +434,9 @@ async function onWorldTime(worldTime, delta) {
     content: card({
       kind: "day",
       icon: "fa-sun",
-      title: days > 1 ? `Uplynulo ${days} dní` : "Nový den",
+      title: days > 4 ? `Uplynulo ${days} dní` : days > 1 ? `Uplynuly ${days} dny` : "Nový den",
       sub: D.gameDate(),
-      body: `${frontHtml}${low.length ? `<p class="rup-warn">Bez jídla nebo vody: ${low.map((a) => esc(a.name)).join(", ")}</p>` : ""}${hotovo ? "" : "<p>Jídlo a voda za včerejšek: ťukni, jen jestli jsi to neudělal už večer.</p>"}`,
+      body: `${frontHtml}${Svet.html(udalosti)}${low.length ? `<p class="rup-warn">Bez jídla nebo vody: ${low.map((a) => esc(a.name)).join(", ")}</p>` : ""}${hotovo ? "" : "<p>Jídlo a voda za včerejšek: ťukni, jen jestli jsi to neudělal už večer.</p>"}`,
       buttons: [
         ...(hotovo ? [] : [{ label: days > 1 ? "Konec dne: jídlo a voda" : "Konec dne: odečíst jídlo a vodu", icon: "fa-bowl-food", action: "macro", arg: KONEC_DNE }]),
         { label: "Otevřít Družinu", icon: "fa-users", action: "panel", arg: "overview" }
