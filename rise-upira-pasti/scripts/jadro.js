@@ -85,6 +85,7 @@ async function provede(p, { token, rucne = false, tah = false }) {
   const vzkaz = p.system.vzkaz || d.vzkaz;
   if (vzkaz && !tah) await rekniPJ(d.nazev, esc(vzkaz), p);
   if (d.tezkyTeren && hotovo) await tezkyTeren(p);
+  if (d.mlha) await mlha(p);
   const chyceni = d.ven ? koho.filter(t => drzi(t.actor, klic).length) : [];
   if (chyceni.length) await rekni(karta(d.nazev, `<p>${chyceni.map(t => `<strong>${esc(t.name)}</strong>`).join(", ")}: ${esc(d.stav.jmeno.toLowerCase())}. Ven se dá za akci, pomoct může i kdokoli vedle.</p>`, d.obr,
     chyceni.map(t => tlacitko("ven", p, `${esc(d.ven.popis)}${chyceni.length > 1 ? ` (${esc(t.name)})` : ""} <small>${naKolik(d.ven)}</small>`, `data-token="${t.uuid}"`)).join("")));
@@ -98,6 +99,16 @@ async function zasah(p, tokeny) {
   if (!c) return rekniPJ(druh(p).nazev, "Karta pasti chybí, zranění prosím hoď ručně.", p);
   await pouzij(c, tokeny);
 }
+/** Co past na místě nechá: suť, nebo mlhu, přes kterou není vidět. */
+const ZBYTKY = ["dnd5e.difficultTerrain", "midi-qol.regionLight"];
+async function mlha(p) {
+  if (p.parent.behaviors.some(b => b.type === ZBYTKY[1])) return;
+  await p.parent.createEmbeddedDocuments("RegionBehavior", [{ type: ZBYTKY[1], name: "Mlha", system: { negative: true, fill: true, walls: false, bright: 1, dim: 1, color: druh(p).mlha, priority: 10, animationType: "denseSmoke" } }]);
+}
+async function uklidZbytky(p) {
+  const ids = p.parent.behaviors.filter(b => ZBYTKY.includes(b.type)).map(b => b.id);
+  if (ids.length) await p.parent.deleteEmbeddedDocuments("RegionBehavior", ids);
+}
 async function tezkyTeren(p) {
   if (p.parent.behaviors.some(b => b.type === "dnd5e.difficultTerrain")) return;
   await p.parent.createEmbeddedDocuments("RegionBehavior", [{ type: "dnd5e.difficultTerrain", name: "Suť", system: { types: ["rocks"] } }]);
@@ -107,8 +118,7 @@ async function tezkyTeren(p) {
 async function uklidDilek(p) { await p.parent.parent.tiles.get(p.system.dilek)?.delete(); }
 export async function nastraz(p) {
   await uklidDilek(p);
-  const teren = p.parent.behaviors.filter(b => b.type === "dnd5e.difficultTerrain").map(b => b.id);
-  if (teren.length) await p.parent.deleteEmbeddedDocuments("RegionBehavior", teren);
+  await uklidZbytky(p);
   await p.update({ "system.stav": "nastrazena", "system.zbyva": druh(p).nabiti, "system.dilek": "" });
   await p.unsetFlag(ID, "tahy");
   await p.parent.update({ visibility: CONST.REGION_VISIBILITY.GAMEMASTER });
@@ -116,6 +126,7 @@ export async function nastraz(p) {
 export async function zneskodni(p, kdo, popis) {
   if (!ziva(p)) return;
   const d = druh(p);
+  await uklidZbytky(p);
   if (d.jama && p.system.dilek) await ukazNaMape(p, 0.45); else await uklidDilek(p);
   await p.update({ "system.stav": "zneskodnena", ...(d.jama ? {} : { "system.dilek": "" }) });
   await p.parent.update({ visibility: CONST.REGION_VISIBILITY.GAMEMASTER });

@@ -61,7 +61,7 @@ export const DRUHY = {
   znak: { nazev: "Strážný znak", obr: "magic/symbols/runes-star-pentagon-orange.webp", vel: [1, 1], kruh: 4, so: 15, hledat: ["inv", "arc"], jenHledanim: true, nabiti: 1, cil: "vsichni", spoustec: "dvere",
     text: "Na dřevě se rozsvítil znak. Zvuk přišel až potom.", zachrana: ["dex", 15], zraneni: [["5d8", "thunder"]], polovina: true,
     zneskodni: [{ popis: "Setřít znak", dov: ["arc"], so: 15 }], pokazi: "o5" },
-  plyn: { nazev: "Jedovatý plyn", obr: "magic/air/fog-gas-smoke-dense-green.webp", vel: [4, 4], so: 14, hledat: ["prc", "inv"], nabiti: null, cil: "vsichni", potom: "jeden", setrvani: true,
+  plyn: { nazev: "Jedovatý plyn", obr: "magic/air/fog-gas-smoke-dense-green.webp", vel: [4, 4], so: 14, hledat: ["prc", "inv"], nabiti: null, cil: "vsichni", potom: "jeden", setrvani: true, mlha: "#4f7a2a",
     text: "Něco zasyčelo. Vzduch zhoustl a zezelenal.", zachrana: ["con", 13], zraneni: [["4d8", "poison"]], polovina: true,
     zneskodni: [{ popis: "Ucpat trysky", dov: ["slt", "ath"], so: 13 }], pokazi: "o5" }
 };
