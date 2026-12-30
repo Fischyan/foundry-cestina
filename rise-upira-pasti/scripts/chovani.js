@@ -1,8 +1,16 @@
 /** Chování oblasti „Past“. Vstup figurky: kdo táhl, ten zastaví pohyb, vypravěč past vyhodnotí. */
-import { TYP, DRUHY, STAVY, zapnuto, tykaSe, ziva, vzduchem, druh, jaVyhodnocuji, vyhodnocuje, bezpecne } from "./spolecne.js";
+import { TYP, DRUHY, STAVY, zapnuto, tykaSe, ziva, vzduchem, druh, jaVyhodnocuji, vyhodnocuje, bezpecne, spi } from "./spolecne.js";
 import { spust } from "./jadro.js";
 
 const { StringField, NumberField, BooleanField } = foundry.data.fields;
+
+/** Pohyb se zastaví přesně na hraně pasti; figurku dotáhneme na celé políčko uvnitř. */
+async function dokroc(p, token) {
+  await spi(50);
+  const { x, y } = token._source, cil = token.getSnappedPosition({ x, y, elevation: token._source.elevation });
+  if ((cil.x === x && cil.y === y) || !token.testInsideRegion(p.parent, { x: cil.x, y: cil.y })) return;
+  await token.update({ x: cil.x, y: cil.y }, { movement: { [token.id]: { autoRotate: false } } });
+}
 
 export class PastBehavior extends foundry.data.regionBehaviors.RegionBehaviorType {
   static defineSchema() {
@@ -30,7 +38,7 @@ export class PastBehavior extends foundry.data.regionBehaviors.RegionBehaviorTyp
     const akce = kroky.at(-1)?.action ?? movement.destination?.action;
     if (akce === "displace" || vzduchem(p, akce, token)) return;
     if (akce === "jump" && druh(p).podlaha && !token.testInsideRegion(p.parent, { ...posledni })) return;
-    if (udalost.user.isSelf && vyhodnocuje(token.parent)) token.stopMovement?.();
+    if (udalost.user.isSelf && vyhodnocuje(token.parent)) { token.stopMovement?.(); bezpecne(dokroc)(p, token); }
     if (jaVyhodnocuji(token.parent)) bezpecne(spust)(p, { token });
   }
 

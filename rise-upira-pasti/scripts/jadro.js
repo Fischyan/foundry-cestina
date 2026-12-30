@@ -1,5 +1,5 @@
 /** Srdce modulu, běží jen u vypravěče: spuštění, odhalení, zneškodnění a vyproštění. */
-import { ID, DRUHY, esc, najdi, druh, ziva, tykaSe, pastiSceny, vzdalenost, muzeSiVsimnout, soVsimnout, moznosti, naPraci, zapnuto, jaVyhodnocuji, bezpecne, spi, hracPro } from "./spolecne.js";
+import { ID, DRUHY, esc, najdi, druh, ziva, tykaSe, pastiSceny, vzdalenost, muzeSiVsimnout, soVsimnout, moznosti, naPraci, zapnuto, jaVyhodnocuji, bezpecne, spi, hracPro, podlazi } from "./spolecne.js";
 import { obrazekNaMapu, idCinnosti } from "./knihovna.js";
 import { pripravBytost, cinnostPasti, bytost } from "./karty.js";
 
@@ -26,7 +26,7 @@ async function ukazNaMape(p, alpha = 0.9) {
   if (stary) { await stary.update({ alpha }); return stary.id; }
   const b = obrys(oblast), jedno = !druh(p).jama, g = scena.grid.size;
   const s = jedno ? Math.min(b.width, b.height, 2 * g) : null;
-  const data = { x: b.x, y: b.y, width: s ?? b.width, height: s ?? b.height, alpha, texture: { src: obrazekNaMapu(p.system.druh), anchorX: 0, anchorY: 0, fit: "fill" }, elevation: oblast.elevation?.bottom ?? 0, sort: 5, flags: { [ID]: { past: p.uuid } } };
+  const data = { x: b.x, y: b.y, width: s ?? b.width, height: s ?? b.height, alpha, texture: { src: obrazekNaMapu(p.system.druh), anchorX: 0, anchorY: 0, fit: "fill" }, elevation: podlazi(oblast), sort: 5, flags: { [ID]: { past: p.uuid } } };
   if (s) { data.x += (b.width - s) / 2; data.y += (b.height - s) / 2; }
   if (oblast.levels?.size) data.levels = [...oblast.levels];
   const [d] = await scena.createEmbeddedDocuments("Tile", [data]);
@@ -210,7 +210,7 @@ async function dvere(wall, zmeny, _v, userId) {
 }
 export function pastDveri(wall) {
   const [x1, y1, x2, y2] = wall.c, bod = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
-  return pastiSceny(wall.parent).find(p => p.system.spoustec === "dvere" && ziva(p) && p.parent.testPoint({ ...bod, elevation: p.parent.elevation?.bottom ?? 0 })) ?? null;
+  return pastiSceny(wall.parent).find(p => p.system.spoustec === "dvere" && ziva(p) && p.parent.testPoint({ ...bod, elevation: podlazi(p.parent) })) ?? null;
 }
 export function initJadro() {
   Hooks.on("moveToken", bezpecne(token => okolo(token)));

@@ -79,7 +79,12 @@ function zed(a, b, token) {
 }
 export const pasivni = a => Number(a?.system?.skills?.prc?.passive) || 0;
 export const muzeSiVsimnout = (p, token) => zapnuto("pasivne") && p.system.stav === "nastrazena" && !(p.system.jenHledanim ?? druh(p).jenHledanim) && (token.actor?.type === "character") && !token.actor.statuses?.has("blinded") && !token.actor.statuses?.has("unconscious") && pasivni(token.actor) >= soVsimnout(p);
+/** Výška podlahy pod pastí. Neomezená oblast má ve Foundry spodek −∞, pak platí spodek podlaží. */
+export function podlazi(oblast) {
+  const v = [oblast.elevation?.bottom, ...[...(oblast.levels ?? [])].map(id => oblast.parent?.levels?.get?.(id)?.elevation?.bottom)];
+  return v.find(n => typeof n === "number" && Number.isFinite(n)) ?? 0;
+}
 /** Podlahová past nechytí toho, kdo letí. */
-export const vzduchem = (p, akce, token) => !!druh(p).podlaha && (akce === "fly" || (token.elevation ?? 0) > (oblastPasti(p).elevation?.bottom ?? 0) + 0.5);
+export const vzduchem = (p, akce, token) => !!druh(p).podlaha && (akce === "fly" || (token.elevation ?? 0) > podlazi(oblastPasti(p)) + 0.5);
 
 export const hracPro = a => game.users.find(u => !u.isGM && u.active && a?.testUserPermission(u, "OWNER"));
