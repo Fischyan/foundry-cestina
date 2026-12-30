@@ -7,7 +7,7 @@ const ted = () => game.time.worldTime;
 const ohne = actor => pole(actor?.effects).filter(u => u.getFlag(ID, "druh") === "ohen");
 const vecOhne = u => u.parent?.items?.get(u.getFlag(ID, "ohen")?.item);
 const zbyvaDo = u => Math.max(0, (Number(u.getFlag(ID, "ohen")?.konec) || 0) - ted());
-const minut = s => { const m = Math.max(1, Math.round(s / 60)); return m >= 120 ? `${(m / 60).toLocaleString("cs", { maximumFractionDigits: 1 })} hodiny` : m >= 60 ? `${m === 60 ? "1 hodinu" : `1 hodinu a ${m - 60} min`}` : `${m} min`; };
+const minut = s => { const m = Math.max(1, Math.round(s / 60)); const h = Math.round(m / 6) / 10; return m >= 120 ? `${h.toLocaleString("cs")} ${Number.isInteger(h) && h >= 5 ? "hodin" : "hodiny"}` : m >= 60 ? `${m === 60 ? "1 hodinu" : `1 hodinu a ${m - 60} min`}` : `${m} min`; };
 const uber = async item => { const n = Number(item.system.quantity) || 0; return n > 1 ? item.update({ "system.quantity": n - 1 }) : item.delete(); };
 
 async function zhasni(u, duvod) {

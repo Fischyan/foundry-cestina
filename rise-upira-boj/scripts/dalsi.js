@@ -140,7 +140,8 @@ naPraci("houzevnatost", async ({ cil, zraneni, utocnik }, user) => {
   if (!smiZa(user, najdi(utocnik)) || !a || zivoty(a) > 0 || !sVlajkou(a, "houzevnatost").length) return;
   if (!(await hodZachranu(a, "con", 5 + zraneni))) return;
   await a.update({ "system.attributes.hp.value": 1 });
-  if (a.statuses?.has("dead")) await a.toggleStatusEffect("dead", { active: false });
+  // Smrt mezitím mohl sundat i někdo jiný, pak už není co mazat.
+  if (a.statuses?.has("dead")) await a.toggleStatusEffect("dead", { active: false }).catch(() => null);
   const c = game.combat?.combatants.find(x => x.actor === a);
   if (c?.defeated) await c.update({ defeated: false });
   await zprava(a, "Nemrtvá houževnatost", "Měla padnout, ale zůstává stát na 1 životě.");
@@ -168,19 +169,25 @@ naPraci("vzdor", async ({ cil, utocnik, boj, n }, user) => {
   await zprava(a, "Vzdor", "Kouzlo mělo uspět, ale nepřítel mu vzdoroval. Záchrana se počítá jako úspěšná.");
 });
 /** Azyl a dvojníci: rozhodne se dřív, než se počítá zranění. */
+const ztraceny = new WeakMap(); // útok → cíle, které nakonec vůbec nenapadl
+const ztrat = (w, t) => { w.hitTargets.delete(t); ztraceny.set(w, [...(ztraceny.get(w) ?? []), t]); };
+/** Ztracený útok není „vedle“: až je jasné, že nezranil, zmizí i ze seznamu cílů, aby čepel chráněného aspoň neškrábla. */
+function zapomenCile(w) {
+  for (const t of ztraceny.get(w) ?? []) w.targets?.delete?.(t);
+}
 async function obrana(w) {
   if (!zapnuto("dalsi") || w?.activity?.type !== "attack") return;
   for (const t of pole(w.hitTargets)) {
     const a = doc(t).actor;
     const azyl = druhu(a, "azyl")[0], so = azyl && Number(pole(zdrojUcinku(azyl)?.system.activities?.values?.()).find(x => x.type === "save")?.save?.dc?.value);
     if (so && !(await hodZachranu(w.actor, "wis", so))) {
-      w.hitTargets.delete(t);
+      ztrat(w, t);
       await zprava(w.actor, azyl.name, "Útočník se nedokázal přimět zaútočit na chráněný cíl. Útok je ztracený.");
       continue;
     }
     const obrazy = druhu(a, "dvojnik");
     if (!obrazy.length || !(await kostka(`${obrazy.length}d6cs>=3`))) continue;
-    w.hitTargets.delete(t);
+    ztrat(w, t);
     pozadej("dvojnik", { cil: doc(t).uuid, utocnik: w.actor.uuid });
   }
 }
@@ -220,6 +227,7 @@ export function initDalsi() {
   Hooks.on("midi-qol.preCheckSaves", bezpecne(jenNa));
   Hooks.on("midi-qol.postCheckSaves", bezpecne(vzdor));
   Hooks.on("midi-qol.hitsChecked", bezpecne(obrana));
+  Hooks.on("midi-qol.postActiveEffects", bezpecne(zapomenCile));
   for (const f of [poCinu, sejmi, houzevnatost]) Hooks.on("midi-qol.RollComplete", bezpecne(f));
 }
-export const _zkouska = { tahSkoncil, poSmrti, neumre, vzdor, obrana, zatemni };
+export const _zkouska = { tahSkoncil, poSmrti, neumre, vzdor, obrana, zapomenCile, zatemni };
