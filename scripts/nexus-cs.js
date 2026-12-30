@@ -890,7 +890,19 @@ Object.assign(EXACT, {
   "Captain": "Kapitán",
   "Crew Manifest": "Posádka",
   "Current Location": "Současné místo",
-  "Location unknown": "Kde je, se neví"
+  "Location unknown": "Kde je, se neví",
+  "Your campaign, connected": "Celá kampaň na jednom místě",
+  "Choose an entry from the browser to open it here.": "Vyber něco ze seznamu vlevo a otevře se to tady.",
+  "Explore their profiles, journals, and connections in one place.": "Profil, deník i vazby najdeš pohromadě.",
+  "Split": "Rozdělit",
+  "New tab": "Nová karta",
+  "Unaffiliated": "Bez organizace",
+  "No organization": "Nikam nepatří",
+  "All Types": "Všechny druhy",
+  "Search journals": "Hledat deníky",
+  "No journals in this view.": "Žádné deníky.",
+  "Use the Nexus Browser": "jak používat Nexus",
+  "Close tab": "Zavřít kartu"
 });
 
 // Jména zboží; delší názvy oken mají přednost před zbožím.
@@ -910,6 +922,8 @@ const RULES = [
   [/^(\d+) items?$/, (m, n) => `${n} ${plural(n, "předmět", "předměty", "předmětů")}`],
   [/^(\d+) immediate connections?$/, (m, n) => `${n} ${plural(n, "přímá vazba", "přímé vazby", "přímých vazeb")}`],
   [/^(\d+) connections?$/, (m, n) => `${n} ${plural(n, "vazba", "vazby", "vazeb")}`],
+  [/^(\d+)\/(\d+) Goals?$/, (m, a, b) => `Cíle: ${a} z ${b}`],
+  [/^Open (.+) dossier or drag to connect$/, (m, a) => `Otevřít spis: ${a}, nebo přetáhnout a propojit`],
   [/^All \((\d+)\)$/, (m, n) => `Vše (${n})`],
   [/^Buy one (.+) for (.+)$/, (m, a, b) => `Koupit 1× ${a} za ${b}`],
   [/^Sell one (.+) for (.+)$/, (m, a, b) => `Prodat 1× ${a} za ${b}`],
@@ -966,10 +980,17 @@ const ROOT = ".augur-nexus, .augur-fantasy";
 const SKIP = "input, textarea, select, [contenteditable], .ProseMirror, .editor-content, .journal-page-content, .prosemirror";
 const ATTRS = ["title", "placeholder", "aria-label", "data-tooltip"];
 
+// Ve výběrech se překládají jen pevné volby Nexusu, které mají vlastní hodnotu; jména vytvořená ve hře ne.
+const skipped = el => {
+  const sel = el.closest("select");
+  if (!sel) return !!el.closest(SKIP);
+  return sel.matches("[contenteditable] select") || !el.closest("option")?.hasAttribute("value");
+};
+
 function translateNode(node) {
   if (node.nodeType === Node.TEXT_NODE) {
     const parent = node.parentElement;
-    if (!parent || !parent.closest(ROOT) || parent.closest(SKIP)) return;
+    if (!parent || !parent.closest(ROOT) || skipped(parent)) return;
     const next = translate(node.nodeValue);
     if (next !== node.nodeValue) node.nodeValue = next;
     return;
@@ -979,11 +1000,11 @@ function translateNode(node) {
   if (!el.closest(ROOT) && !el.querySelector?.(ROOT)) return;
   const scope = el.closest(ROOT) ? [el] : Array.from(el.querySelectorAll(ROOT));
   for (const root of scope) {
-    if (root.closest(SKIP)) continue;
+    if (root.matches("select") ? false : skipped(root)) continue;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = walker.nextNode())) {
-      if (n.parentElement?.closest(SKIP)) continue;
+      if (n.parentElement && skipped(n.parentElement)) continue;
       const next = translate(n.nodeValue);
       if (next !== n.nodeValue) n.nodeValue = next;
     }
