@@ -8,6 +8,8 @@ import { AKCE as CECH, casSpolku, pridejVehlas, ma } from "./spolek.js";
 export const TYDEN = 7;
 export const MAX_KARET = 3;
 export const POSLANY = 2;
+/** Na jak dlouho se odloží splněný plán frakce (dny). */
+export const ODKLAD = 28;
 
 export const DOVEDNOSTI = {
   acr: "Akrobacie", ani: "Zacházení se zvířaty", arc: "Mystika", ath: "Atletika", dec: "Klamání", his: "Historie", ins: "Vhled",
@@ -108,7 +110,7 @@ export const Frakce = {
           popis: m.popis ?? "", vyhody: m.vyhody ?? {}, povest: pov[j.id]?.value ?? 0,
           hodnosti: cech ? (m.hodnosti ?? []) : [], clenove: cech ? (m.clenove ?? {}) : {}, zasluhy: m.zasluhy ?? {}, zadosti: cech ? (m.zadosti ?? {}) : {}
         };
-        if (pj) Object.assign(out, { zna: !!pov[j.id]?.known, tajne: m.tajne ?? "", fronta: m.fronta ?? null, plan: this.plan(m), dalsiPlany: Math.max(0, (m.plany?.length ?? 0) - (m.planIdx ?? 0) - 1), vztahy: m.vztahy ?? {} });
+        if (pj) Object.assign(out, { zna: !!pov[j.id]?.known, tajne: m.tajne ?? "", fronta: m.fronta ?? null, plan: this.plan(m), odlozeno: this.odlozeno(m), dalsiPlany: Math.max(0, (m.plany?.length ?? 0) - (m.planIdx ?? 0) - 1), vztahy: m.vztahy ?? {} });
         return out;
       });
     const zname = new Set(f.map((x) => x.id));
@@ -131,6 +133,15 @@ export const Frakce = {
   plan(m) {
     const p = m?.plany?.[m.planIdx ?? 0];
     return p ? { ...p, hodnota: Math.min(p.dilku, m.hodnota ?? 0) } : null;
+  },
+  /** Do kdy je splněný plán odložený, nebo 0. Kdyby se čas ve hře vrátil, odklad nikdy není delší než ODKLAD dní. */
+  odlozeno(m, ted = game.time.worldTime) {
+    return m?.odlozeno > ted ? Math.min(m.odlozeno, ted + ODKLAD * daySeconds()) : 0;
+  },
+  /** Zná družina tuhle frakci? Smí se ptát i hráč. */
+  znama(id) {
+    if (game.user.isGM) return !!this.povesti(this.data())[id]?.known;
+    return (game.settings.get(MOD, "frakce")?.f ?? []).some((x) => x.id === id);
   },
   /** Kopie pro hráče do nastavení světa (zapisuje jen aktivní PJ, a jen když se něco změnilo). */
   async zverejni(d) {
@@ -347,6 +358,7 @@ export const Frakce = {
       const p = this.plan(m);
       if (!p) return;
       m.hodnota = Math.max(0, Math.min(p.dilku, p.hodnota + Number(o)));
+      if (m.hodnota >= p.dilku) delete m.odlozeno; // PJ plán dokončil ručně
       await this.uloz(d);
     },
     async stalose({ id }) {
@@ -355,6 +367,7 @@ export const Frakce = {
       const p = this.plan(m);
       if (!p) return;
       m.planIdx = (m.planIdx ?? 0) + 1;
+      delete m.odlozeno;
       m.hodnota = 0;
       const j = game.journal.get(id);
       this.zapis(d, `${esc(j?.name)}: plán „${esc(p.nazev)}“ se splnil. ${esc(p.splneno)}`, true);
@@ -366,8 +379,9 @@ export const Frakce = {
       const d = this.data();
       const m = d.f[id];
       const p = this.plan(m);
-      if (!p) return;
+      if (!p || p.hodnota < p.dilku) return; // druhé kliknutí už nemá co odložit
       m.hodnota = Math.max(0, p.dilku - 1);
+      m.odlozeno = game.time.worldTime + ODKLAD * daySeconds();
       await this.uloz(d);
     },
     async tyden() {
@@ -466,6 +480,26 @@ export const Frakce = {
     return d.volno.povest;
   },
 
+  /** Smí teď posel panství u frakce něco získat? Platí stejný strop jako pro Stůl. */
+  smiPosel(id) {
+    const d = this.data();
+    return (d.tyden?.povest?.[id] ?? 0) < 1 && (this._volno(d)?.[id] ?? 0) < 1;
+  },
+  /** Posel panství: změní pověst přes stejný strop jako Stůl a vrátí skutečný posun. */
+  posel(id, o, duvod) {
+    const beh = this._rada.then(async () => {
+      const d = this.data();
+      const volno = this._volno(d);
+      const smi = volno && o > 0 ? Math.min(o, Math.max(0, 1 - (volno[id] ?? 0))) : o;
+      const x = await this._povest(d, id, this._strop(d, "povest", id, smi, 1), duvod, true);
+      if (volno && x > 0) volno[id] = (volno[id] ?? 0) + x;
+      if (this.denik()) await this.uloz(d);
+      return x;
+    });
+    this._rada = beh.catch(() => {});
+    return beh;
+  },
+
   async vysledek(d, k, out, { ok, kdo, actor = null, jak = "", bezPenez = false, hrdina = null, poslano = false }) {
     out ??= {};
     const zpet = { co: k.nazev, karta: clone(k), povest: [], zl: [], plan: [], hrdina, poslano, tyden: clone(d.tyden ?? { povest: {}, plan: {} }) };
@@ -498,7 +532,8 @@ export const Frakce = {
       const m = d.f[id];
       const p = this.plan(m);
       if (!p) continue;
-      const cil = Math.max(0, Math.min(p.dilku, p.hodnota + this._strop(d, "plan", id, Number(o0), 2)));
+      // Odložený plán nedokončí ani karta ze Stolu.
+      const cil = Math.max(0, Math.min(this.odlozeno(m) ? p.dilku - 1 : p.dilku, p.hodnota + this._strop(d, "plan", id, Number(o0), 2)));
       if (cil === p.hodnota) continue;
       m.hodnota = cil;
       zpet.plan.push([id, cil - p.hodnota]);
@@ -537,8 +572,14 @@ export const Frakce = {
       const m = d.f[j.id];
       const p = this.plan(m);
       if (!p || m.fronta || p.hodnota >= p.dilku) continue;
+      if (this.odlozeno(m)) {
+        m.odlozeno = this.odlozeno(m);
+        continue;
+      }
       const h = (await new Roll("1d6").evaluate()).total;
-      const o = Math.min(h === 1 ? 0 : h === 6 ? 2 : 1, p.dilku - p.hodnota);
+      // Po uplynutí odkladu se plán pohne vždycky, aby otázka zase přišla.
+      const o = Math.min(m.odlozeno ? 2 : h === 1 ? 0 : h === 6 ? 2 : 1, p.dilku - p.hodnota);
+      delete m.odlozeno;
       m.hodnota = p.hodnota + o;
       d.tyden.plan[j.id] = o;
       if (m.hodnota >= p.dilku) hotove.push(`<strong>${esc(j.name)}</strong>: ${esc(p.nazev)}`);
@@ -552,7 +593,7 @@ export const Frakce = {
     return hotove;
   },
   async chysta(hotove) {
-    if (hotove.length) await this.sepni("Ve světě se něco chystá", `<ul>${hotove.map((x) => `<li>${x}</li>`).join("")}</ul><p>Rozhodneš jedním kliknutím: Stalo se, nebo Odložit.</p>`);
+    if (hotove.length) await this.sepni("Ve světě se něco chystá", `<ul>${hotove.map((x) => `<li>${x}</li>`).join("")}</ul><p>Rozhodneš jedním kliknutím: Stalo se, nebo Odložit o 4 týdny.</p>`);
   },
   /** Posun herního času: propadlé karty a týdenní dění. */
   async cas(worldTime) {
@@ -662,8 +703,8 @@ export const Frakce = {
     for (const { jmeno, vztahy, ...o } of obsah.frakce) {
       const id = dle[jmeno];
       if (!id) continue;
-      const { planIdx = 0, hodnota = 0, clenove = {}, zasluhy = {}, zadosti = {} } = d.f[id] ?? {};
-      d.f[id] = { ...o, vztahy: naId(vztahy), planIdx, hodnota, clenove, zasluhy, zadosti };
+      const { planIdx = 0, hodnota = 0, clenove = {}, zasluhy = {}, zadosti = {}, odlozeno } = d.f[id] ?? {};
+      d.f[id] = { ...o, vztahy: naId(vztahy), planIdx, hodnota, clenove, zasluhy, zadosti, ...(odlozeno ? { odlozeno } : {}) };
     }
     const byly = new Set([...d.karty, ...d.zasoba].map((k) => k.klic).filter(Boolean).concat(d.pouzite ?? []));
     for (const z of obsah.zalezitosti ?? []) {

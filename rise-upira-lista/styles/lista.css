@@ -52,3 +52,6 @@ body.ru-lista-bg3 #token-action-hud-app { display: none !important; }
 /* Delší české nápisy na tlačítkách odpočinku. */
 #bg3-hotbar-container .rest-turn-button { padding: 0 2px; letter-spacing: -.02em; }
 #bg3-hotbar-container .rest-turn-button > * { max-width: 100%; overflow-wrap: normal; }
+
+.ru-karta-tlacitka { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.ru-karta-tlacitka button { flex: 1 1 auto; width: auto; min-height: 28px; }

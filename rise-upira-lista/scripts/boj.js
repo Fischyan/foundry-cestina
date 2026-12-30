@@ -9,6 +9,12 @@ function nacti() {
   try { pamet = JSON.parse(sessionStorage.getItem(KLIC)) ?? {}; } catch { pamet = {}; }
 }
 
+/** Uloží změny stavu z jiných souborů a promítne je do lišty. */
+export function ulozStav() {
+  uloz();
+  prekresli();
+}
+
 export const vBoji = postava => !!game.combat?.started
   && game.combat.combatants.some(b => b.actor?.uuid === postava?.uuid);
 
@@ -31,7 +37,11 @@ export function utokuZaAkci(postava, zbran) {
 export function pouzito(postava, druh, { utok = false, zbran = null } = {}) {
   if (!postava || !vBoji(postava)) return;
   const s = stavPostavy(postava);
-  if (druh === "bonus") s.bonus = 1;
+  // Útok navíc z Mistra velkých zbraní stojí bonusovou akci.
+  if (druh === "action" && utok && zbran && s.utokZaBonus === zbran.id) {
+    s.bonus = 1;
+    delete s.utokZaBonus;
+  } else if (druh === "bonus") s.bonus = 1;
   else if (druh === "reaction") s.reakce = 1;
   else if (druh === "action") {
     if (utok && s.utoky > 0) s.utoky--;
@@ -73,7 +83,7 @@ export function pohyb(postava, figurka) {
     celkem = dnd5e.utils.convertLength(nejvic, data.units, { to: mapa, legacy: false }).value;
   }
   celkem *= 1 + stavPostavy(postava).sprint;
-  const usel = (figurka.document.movementHistory ?? []).reduce((soucet, bod) => soucet + (Number.isFinite(bod.cost) ? bod.cost : 0), 0);
+  const usel = (figurka.document.movementHistory ?? []).reduce((soucet, bod) => soucet + (bod.action !== "displace" && Number.isFinite(bod.cost) ? bod.cost : 0), 0);
   return { celkem, zbyva: Math.max(0, celkem - usel), jednotky: mapa };
 }
 
@@ -137,7 +147,7 @@ export function filtrSAkcemi(Puvodni) {
         if (ma !== this._used.includes(tlacitko)) this.used = tlacitko;
       }
       this.ruBylBoj = boj;
-      document.getElementById("bg3-hotbar-container")?.classList.toggle("ru-dalsi-utok", boj && s.utoky > 0);
+      document.getElementById("bg3-hotbar-container")?.classList.toggle("ru-dalsi-utok", boj && (s.utoky > 0 || !!s.utokZaBonus));
       if (!boj) return;
       if (s.utoky > 0) {
         const zbyva = document.createElement("span");

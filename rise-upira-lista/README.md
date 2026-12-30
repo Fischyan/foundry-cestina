@@ -8,6 +8,7 @@ Doplněk k modulům [BG3 Inspired HUD – Core](https://github.com/BragginRites/
 - prázdná lišta se poprvé naplní sama (zbraně a schopnosti, kouzla, lektvary a svitky)
 - v boji zhasíná použitou akci, bonusovou akci a reakci a ukazuje zbývající pohyb
 - společné akce: Sprint, Odpoutání, Úhyb, Pomoc, Skrývání, Hledání, Příprava, Strčit nebo chytit
+- Odpoutání, Pomoc, Strčit nebo chytit a Skrývání opravdu působí: dají účinek, hodí záchranu, posunou figurku (jde vypnout v nastavení)
 - oznámení „Jsi na řadě“
 
 Vypravěč má lištu na začátku vypnutou. Zapne a vypne ji klávesou H.

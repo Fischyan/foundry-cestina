@@ -3,6 +3,8 @@
 
 import { Notes } from "./notes.js";
 import { Svet } from "./svet.js";
+import { sesbirej, html as mistaHtml, htmlOdDo } from "./mista.js";
+import { zapnuto } from "./funkce.js";
 import { layout, headings, headingItems } from "./rozvrzeni.js";
 
 const MOD = "rise-upira-pj";
@@ -155,7 +157,8 @@ export const Stul = {
     // Nejdřív text, ten potřebuješ hned. Mapa a hudba se načítají déle.
     await this.save(st);
     await shown();
-    await this.stage(this.setup(page));
+    // Panel zůstane chvíli zamčený, aby dvojklik nepřeskočil rovnou o dvě scény.
+    await Promise.all([this.stage(this.setup(page)), new Promise((done) => setTimeout(done, this.musicDelay))]);
   },
 
   /** Odhalení uprostřed scény: vlajka world.rupScena.pozdeji {scene, playlist, sound, text}. */
@@ -182,6 +185,7 @@ export const Stul = {
     const st = this.state();
     const failed = [];
     const before = game.scenes.active?.playlist ?? null;
+    const prepnuto = !!scene && !scene.active;
     if (scene && !scene.active) {
       try {
         await scene.activate();
@@ -193,7 +197,8 @@ export const Stul = {
     try {
       if (playlist || quiet) {
         // Foundry po přepnutí mapy samo pouští její hudbu, ta naše musí přijít až potom.
-        await new Promise((done) => setTimeout(done, this.musicDelay));
+        // Když se mapa nemění nebo svou hudbu nemá, není na co čekat.
+        if (!zapnuto("hudbaBezCekani") || (prepnuto && scene.playlist)) await new Promise((done) => setTimeout(done, this.musicDelay));
         // Zastavit jen hudbu scén, ne zvuky počasí.
         for (const p of new Set([before, scene?.playlist, game.playlists.get(st.hudba)])) if (p?.playing && p !== playlist) await p.stopAll();
         if (playlist && sound) await playlist.update({ playing: true, sounds: playlist.sounds.map((x) => ({ _id: x.id, playing: x.id === sound.id })) });
@@ -297,21 +302,42 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}
 <button type="button" class="rup-obrazek-tl" data-action="obrazek"><i class="fa-solid fa-image"></i> Ukázat hráčům obrázek</button>`;
   },
 
+  /** Co čeká na PJ, na jednom místě. Zapsané otázky sem nepatří, ty mají seznam „Dořešit po sezení“. */
+  async ceka(panel) {
+    if (!zapnuto("ceka")) return "";
+    const s = D.session();
+    const fr = panel.pocetFrakci();
+    const oz = Svet.dnesni(s.no + (s.active ? 0 : 1)).length;
+    const l = [
+      ...(fr?.ceka ? [{ text: `Stůl: ${fr.ceka === 1 ? "1 věc k vyřešení" : `věcí k vyřešení: ${fr.ceka}`}`, icon: "fa-flag", tab: "frakce", page: "stul" }] : []),
+      ...(fr?.cech ? [{ text: `Náš cech: ${fr.cech}`, icon: "fa-hammer", tab: "frakce", page: "cech" }] : []),
+      ...(oz ? [{ text: `Ozvěny na dnes: ${oz}`, icon: "fa-seedling", ozveny: true }] : []),
+      ...(await sesbirej("ceka", panel)).flat()
+    ];
+    if (!l.length) return "";
+    const cil = (x) => (x.ozveny ? 'data-action="stul" data-do="read" data-id="ozveny"' : x.do ? `data-action="misto" data-do="${esc(x.do)}" data-arg="${esc(x.arg ?? "")}"` : `data-action="rupTab" data-tab="${esc(x.tab)}" data-page="${esc(x.page ?? "")}"`);
+    return `<div class="rup-ceka" role="group" aria-label="Čeká na tebe"><strong>Čeká na tebe</strong>${l.map((x) => `<button type="button" ${cil(x)}><i class="fa-solid ${esc(x.icon ?? "fa-circle-exclamation")}"></i> <span>${esc(x.text)}</span></button>`).join("")}</div>`;
+  },
+
   async render(panel) {
     const v = panel.stul;
     const s = D.session();
     const prep = this.prep();
     const st = this.state();
     const hlava = (navic) => `<div class="rup-when"><span class="rup-hero-kicker">Sezení ${(s.no || 0) + (s.active ? 0 : 1)}${s.active ? "" : " · ještě nezačalo"}</span><strong>${D.gameDate()}</strong><small>${esc(D.around())}</small>${navic}</div>`;
-    const todo = `${s.active ? Svet.formular() : ""}${this.todoBox(st)}`;
-    if (!prep) return `${hlava("")}<p class="rup-hint">Příprava sezení zatím není. Napiš Claudovi „připrav další sezení“.</p>${todo}`;
+    const nahore = (await this.ceka(panel)) + (await htmlOdDo("sezeni", 0, 50, panel));
+    // Efekty a kruhy pro hráče jsou sbalené, aby nahoře zbylo místo na scény. Když kruhy běží, jsou vidět hned.
+    const efekty = await htmlOdDo("sezeni", 50, Infinity, panel);
+    const efektyHtml = efekty ? `<details class="rup-more" data-keep="efekty"${/rup-hodiny-pj|rup-primary/.test(efekty) ? " open" : ""}><summary><i class="fa-solid fa-masks-theater"></i> Efekty pro hráče</summary>${efekty}</details>` : "";
+    const todo = `${efektyHtml}${await mistaHtml("sezeniDole", panel)}${s.active ? Svet.formular() : ""}${this.todoBox(st)}`;
+    if (!prep) return `${hlava("")}<p class="rup-hint">Příprava sezení zatím není. Napiš Claudovi „připrav další sezení“.</p>${nahore}${todo}`;
 
     const { scenes, g, now, next, left } = this.progress(prep, st);
     const head = hlava(this.tempo(s, scenes, g, now));
     const sheet = this.sheetPage(prep);
     if (v.prep !== prep.id) Object.assign(v, { prep: prep.id, page: null });
     const secrets = this.secrets(prep, st);
-    const view = v.page === "tajemstvi" ? v.page : null;
+    const view = ["tajemstvi", "ozveny"].includes(v.page) ? v.page : null;
     const shown = view ? null : (prep.pages.get(v.page) ?? scenes[now]?.page ?? sheet);
     const short = (x) => x.name.split(":")[0];
 
@@ -346,7 +372,10 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}
       : "";
     let body = "";
     let heads = [];
-    if (view) body = secretHtml + oldHtml;
+    if (view === "ozveny") {
+      const oz = Svet.dnesni(s.no + (s.active ? 0 : 1));
+      body = `<h3>Ozvěny na dnes</h3>${oz.length ? `<ul class="rup-checks">${oz.map((o) => `<li><button type="button" class="rup-check" data-action="stul" data-do="ozvena" data-id="${o.id}"><i class="fa-regular fa-square"></i> <span>${Svet.radek(o)}</span></button></li>`).join("")}</ul><p class="rup-hint">Stačí jedna věta. Ťukni, co zaznělo.</p>` : `<p class="rup-hint">Na dnes už nic nezbývá.</p>`}`;
+    } else if (view) body = secretHtml + oldHtml;
     else if (shown) {
       const onSheet = shown === sheet && shown.type === "text";
       const text = headings(onSheet ? await Notes.enrich(this.splitSheet(sheet).html, sheet) : await Notes.pageHtml(shown));
@@ -374,7 +403,7 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}
     const group = (title, items) => (items.length ? `<h4>${title}</h4>${items.join("")}` : "");
     // Frakce: co položit na stůl na začátku večera. Obsah má záložka Frakce, odsud je jen zkratka.
     const fr = panel.pocetFrakci();
-    const frText = fr && (fr.ceka ? `Frakce: čeká na tebe ${fr.ceka}` : fr.stul ? `Frakce: na stole ${fr.stul}` : "Frakce: vybrat na stůl");
+    const frText = fr && (fr.ceka && !zapnuto("ceka") ? `Frakce: čeká na tebe ${fr.ceka}` : fr.stul ? `Frakce: na stole ${fr.stul}` : "Frakce: vybrat na stůl");
     const toc = [
       group("Večer", [
         sheet ? item(sheet.id, "fa-file-lines", "Přehled večera") : "",
@@ -386,10 +415,10 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}
       group("Navíc, když zbude čas", spare.map((p) => item(p.id, "fa-plus", esc(p.name)))),
       group("Po ruce", other.map((p) => item(p.id, "fa-bookmark", esc(p.name))))
     ].join("");
-    const here = view ? "Tajemství" : shown === sheet ? "Přehled večera" : (shown?.name ?? "").replace(/\s*\(\d+\s*min\)\s*$/i, "");
+    const here = view === "ozveny" ? "Ozvěny na dnes" : view ? "Tajemství" : shown === sheet ? "Přehled večera" : (shown?.name ?? "").replace(/\s*\(\d+\s*min\)\s*$/i, "");
     const alerts = panel.alerts().filter((a) => a.lvl === "bad");
     const alertHtml = alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lvl}"><i class="fa-solid ${a.icon}"></i> <span>${a.text}</span></li>`).join("")}</ul>` : "";
-    return layout({ top: head + main + alertHtml, toc, label: `Obsah večera<small>${esc(here)}</small>`, foot: todo, read: body });
+    return layout({ top: head + main + nahore + alertHtml, toc, label: `Obsah večera<small>${esc(here)}</small>`, foot: todo, read: body });
   },
 
   /** Po vykreslení: zvýraznit v tabulce listu řádek scény, která se hraje. */
@@ -412,6 +441,7 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}
       const reveal = this.later(this.prep()?.pages.get(id));
       if (reveal) await this.stage(reveal);
     } else if (what === "secret") await this.toggle(id);
+    else if (what === "ozvena") await Svet.pridejOzveny([{ zaznelo: id }]);
     else if (what === "pametUkazat" || what === "pametZapsat") {
       if (!(await Svet.zapamatuj(what === "pametUkazat"))) return;
     }

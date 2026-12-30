@@ -1,7 +1,8 @@
 // Říše upíra – Království: území (hexy na mapě), osady, suroviny, úřady, neklid, měsíční tahy a činnosti.
-// Vlastní pravidla pro D&D 5e. Kontroly: k20 + ukazatel proti DC 10 + hexy/4.
+// Vlastní pravidla pro D&D 5e. Kontroly: k20 + ukazatel proti obtížnosti podle velikosti panství (11 až 17).
 import { STATS, ROLES, RESOURCES, REALM_SIZES, TERRAIN, IMPROVEMENTS, SETTLEMENT_SIZES, BUILDINGS, ACTIVITIES, REALM_EVENTS } from "./data.js";
 import { renderPanorama } from "./panorama.js";
+import { Frakce } from "./frakce.js";
 import { MOD, warn, esc, num, daySeconds, gameDate, partyActors, roll, kraje, GMNotes, napovedaSveta } from "./util.js";
 
 const BLD = Object.fromEntries(BUILDINGS.map((b) => [b.id, b]));
@@ -64,6 +65,14 @@ function factionFor(territory) {
   });
 }
 
+/** Zná družina tuhle frakci? Neznámou nesmí prozradit zpráva ani okno hráče. */
+const znamaFrakce = (id) => Frakce.znama(id);
+/** Území, které patří skryté frakci, hráčům nejmenujeme. */
+function znameUzemi(t) {
+  const f = factionFor(t);
+  return !f || znamaFrakce(f.id);
+}
+
 /* ------------------------------------------------------------------ */
 
 export const Realm = {
@@ -86,7 +95,21 @@ export const Realm = {
     return [...REALM_SIZES].reverse().find((s) => n >= s.min) ?? REALM_SIZES[0];
   },
   dc(R) {
-    return 10 + Math.floor(R.hexes.length / 4);
+    return this.size(R).so;
+  },
+  /** Kolik vynáší daně: každé pole krát násobek svého kraje. Pole s nestvůrou nevynáší nic. */
+  vaha(R, K = kraje()) {
+    return R.hexes.reduce((s, h) => s + (h.blocked ? 0 : (K[h.kraj]?.nasobek ?? 1)), 0);
+  },
+  stoji(R, type) {
+    return R.settlements.some((S) => S.buildings.some((b) => b.type === type && b.status === "hotovo"));
+  },
+  /** Bonus k obraně proti banditům a nestvůrám: vojsko z kasáren a hlídky. */
+  obrana(R) {
+    return (this.stoji(R, "kasarna") ? 2 : 0) + (R.events?.guard ? 2 : 0);
+  },
+  settlementCost(R, h) {
+    return Math.round(30 * (kraje()[h?.kraj]?.nasobek ?? 1));
   },
   settlementSize(S) {
     const n = S.buildings.filter((b) => b.status === "hotovo").length;
@@ -120,7 +143,7 @@ export const Realm = {
     for (const S of R.settlements) for (const b of S.buildings) if (b.status === "hotovo") bld += BLD[b.type]?.stat?.[stat] ?? 0;
     bld = Math.min(4, bld);
     let imp = 0;
-    if (stat === "hosp") imp = Math.floor(R.hexes.filter((h) => h.improvement === "cesta").length / 4);
+    if (stat === "hosp") imp = Math.min(3, Math.floor(R.hexes.filter((h) => h.improvement === "cesta").length / 4));
     if (stat === "stab") imp = Math.min(2, R.hexes.filter((h) => h.improvement === "vez").length);
     const unrest = -Math.floor((R.unrest ?? 0) / 5);
     return { role, roleName, bld, imp, unrest, total: role + bld + imp + unrest };
@@ -144,24 +167,32 @@ export const Realm = {
   },
   production(R) {
     const res = Object.fromEntries(Object.keys(RESOURCES).map((k) => [k, 0]));
-    let gold = R.hexes.length; // základní daně: 1 zl za hex
+    const K = kraje();
+    const nas = (h) => K[h?.kraj]?.nasobek ?? 1;
+    // Základní daně: 3 zl za každé z prvních deseti polí, pak 1 zl. Příjem se násobí krajem stejně jako ceny.
+    let gold = 0;
+    R.hexes.forEach((h, i) => {
+      if (!h.blocked) gold += (i < 10 ? 3 : 1) * nas(h);
+    });
     for (const h of R.hexes) {
       if (h.blocked) continue;
       for (const [k, v] of Object.entries(TERRAIN[h.terrain]?.res ?? {})) res[k] += v;
       const imp = IMPROVEMENTS[h.improvement];
       if (imp) {
         for (const [k, v] of Object.entries(imp.res ?? {})) res[k] += v;
-        gold += imp.gold ?? 0;
+        gold += (imp.gold ?? 0) * nas(h);
       }
     }
-    for (const S of R.settlements)
+    for (const S of R.settlements) {
+      const h = R.hexes.find((x) => x.key === S.hexKey && x.sceneId === S.sceneId);
       for (const b of S.buildings) {
         if (b.status !== "hotovo") continue;
         const d = BLD[b.type];
-        gold += d?.gold ?? 0;
+        gold += (d?.gold ?? 0) * nas(h);
         for (const [k, v] of Object.entries(d?.res ?? {})) res[k] += v;
       }
-    return { res, gold };
+    }
+    return { res, gold: Math.round(gold) };
   },
   consumption(R) {
     let food = Math.ceil(R.hexes.length / 2);
@@ -247,7 +278,8 @@ export const Realm = {
     R.hexes.push(hex);
     if (!free) R.claims++;
     if (settlement) R.settlements.push({ id: foundry.utils.randomID(), name: settlement, hexKey: hex.key, sceneId: scene.id, buildings: [] });
-    const where = `${K[kraj]?.nazev ?? kraj}${info.territories.length ? `, území: ${info.territories.join(", ")}` : ""}`;
+    const zname = info.territories.filter(znameUzemi);
+    const where = `${esc(K[kraj]?.nazev ?? kraj)}${zname.length ? `, území: ${esc(zname.join(", "))}` : ""}`;
     this.log(st, `Panství zabralo hex ${hex.key} (${TERRAIN[hex.terrain].name}; ${where})${cost ? ` za ${cost} zl` : ""}${userName ? `, rozhodl(a) ${userName}` : ""}.`);
     await this.saveAll(st);
     await this.drawHex(hex);
@@ -280,7 +312,7 @@ export const Realm = {
     const h = R?.hexes.find((x) => x.key === key);
     if (!h) return;
     R.hexes = R.hexes.filter((x) => x !== h);
-    R.settlements = R.settlements.filter((s) => s.hexKey !== key);
+    R.settlements = R.settlements.filter((s) => s.hexKey !== key || s.sceneId !== h.sceneId);
     this.log(st, `Panství ztratilo hex ${key}.`);
     await this.saveAll(st);
     const sc = game.scenes.get(h.sceneId);
@@ -347,6 +379,7 @@ export const Realm = {
     const h = R?.hexes.find((x) => x.key === key);
     const d = IMPROVEMENTS[imp];
     if (!h || !d) return;
+    if (h.improvement === imp) return warn(`${d.name} už v tomhle hexu stojí.`);
     if (!TERRAIN[h.terrain].imp.includes(imp)) return warn(`${d.name} na terénu ${TERRAIN[h.terrain].name} nejde.`);
     const cost = Math.round(d.cost * (kraje()[h.kraj]?.nasobek ?? 1));
     if (st.base.treasury < cost) return warn(`Chybí peníze (${cost} zl).`);
@@ -383,7 +416,7 @@ export const Realm = {
     const h = R?.hexes.find((x) => x.key === key);
     if (!h) return;
     if (R.settlements.some((s) => s.hexKey === key)) return warn("V tomto hexu už osada je.");
-    const cost = 30;
+    const cost = this.settlementCost(R, h);
     if (st.base.treasury < cost) return warn(`Na založení osady chybí ${cost} zl.`);
     const miss = this.payMat(st, { drevo: 2 });
     if (miss) return warn(`Chybí suroviny: ${miss}.`);
@@ -401,10 +434,11 @@ export const Realm = {
     const d = BLD[type];
     if (!S || !d) return;
     const sz = this.settlementSize(S);
-    if (S.buildings.length >= sz.slots) return warn(`${S.name}: osada nemá místo (${sz.name}, ${sz.slots} budov). Postavte Domy, ať vyroste.`);
+    if (S.buildings.length >= sz.slots) return warn(`${S.name}: ${sz.name} má místo jen na ${sz.slots} budov a všechna jsou zabraná. ${S.buildings.some((b) => b.status === "stavba") ? "Až se dostaví rozestavěné budovy, osada může vyrůst." : "Víc už se sem nevejde."}`);
     if (d.once && S.buildings.some((b) => b.type === type)) return warn(`${d.name} už v osadě je.`);
     if (d.minSize && SETTLEMENT_SIZES.indexOf(sz) < d.minSize) return warn(`${d.name} jde postavit až ve větší osadě.`);
     const h = R.hexes.find((x) => x.key === S.hexKey);
+    if (d.teren && h?.terrain !== d.teren) return warn(`${d.name} jde postavit jen v osadě u řeky nebo moře.`);
     const cost = Math.round(d.cost * (kraje()[h?.kraj]?.nasobek ?? 1));
     if (st.base.treasury < cost) return warn(`Chybí peníze (${cost} zl).`);
     const miss = this.payMat(st, d.mat);
@@ -422,15 +456,20 @@ export const Realm = {
     await this.saveAll(st);
   },
 
-  async queue({ act, factionId, userName }) {
+  async queue({ act, factionId, userName, userId }) {
     const st = this.all();
     const R = st.realm;
     const a = ACT[act];
     if (!R || !a) return;
     const max = this.size(R).maxActs;
     if (R.queue.length >= max) return warn(`Na jeden tah nejvýš ${max} činnosti.`);
-    if (a.faction && !factionId) return warn("Vyberte frakci.");
-    R.queue.push({ id: foundry.utils.randomID(), act, factionId: factionId || null, by: userName || "" });
+    if (a.faction) {
+      if (!game.journal.get(factionId)) return warn("Vyberte frakci.");
+      // Hráč smí jednat jen s frakcí, kterou zná.
+      if (!game.users.get(userId)?.isGM && !znamaFrakce(factionId)) return;
+      if (R.queue.some((q) => q.act === act && q.factionId === factionId)) return warn("K téhle frakci už posel v tomto tahu jede.");
+    }
+    R.queue.push({ id: foundry.utils.randomID(), act, factionId: a.faction ? factionId : null, by: userName || "" });
     await this.saveAll(st);
   },
 
@@ -464,6 +503,7 @@ export const Realm = {
     const pub = [];
     const gm = [];
     const unrest0 = R.unrest;
+    let ztracene = null;
 
     // 1) Dokončené budovy
     for (const S of R.settlements)
@@ -492,9 +532,9 @@ export const Realm = {
     const eco = await this.check(R, "hosp");
     let ecoTxt = "";
     if (eco.deg === 3) {
-      gold += R.hexes.length * 2;
+      gold += Math.round(this.vaha(R) * 2);
       ecoTxt = " Výborně se obchodovalo.";
-    } else if (eco.deg === 2) gold += R.hexes.length;
+    } else if (eco.deg === 2) gold += Math.round(this.vaha(R));
     else if (eco.deg === 0) {
       R.unrest++;
       ecoTxt = " Výběrčí kradli, lidé reptají.";
@@ -514,10 +554,20 @@ export const Realm = {
     }
 
     // 4) Činnosti
+    const posly = new Set();
     for (const q of R.queue) {
       const a = ACT[q.act];
       if (!a) continue;
       const cost = a.cost ?? 0;
+      if (a.faction) {
+        // Jeden posel k jedné frakci za tah; platí stejný strop pověsti jako na Stole. Zbytečná cesta nic nestojí.
+        const tamUz = posly.has(q.factionId);
+        posly.add(q.factionId);
+        if (tamUz || !Frakce.smiPosel(q.factionId)) {
+          pub.push(`${a.name}: ${znamaFrakce(q.factionId) ? `${esc(game.journal.get(q.factionId)?.name)} teď dalšího posla nepřijme` : "posel teď nemá za kým jet"}. Nic to nestálo.`);
+          continue;
+        }
+      }
       if (st.base.treasury < cost) {
         pub.push(`${a.name}: nebylo na ni (${cost} zl).`);
         continue;
@@ -542,7 +592,7 @@ export const Realm = {
         case "dane": {
           R.unrest++;
           if (c.ok) {
-            const g = R.hexes.length * (c.deg === 3 ? 3 : 2);
+            const g = Math.round(this.vaha(R) * (c.deg === 3 ? 3 : 2));
             st.base.treasury = r2(st.base.treasury + g);
             res = `Vybráno ${g} zl. Neklid +1.`;
           } else res = "Lidé peníze schovali. Neklid +1.";
@@ -560,14 +610,17 @@ export const Realm = {
           break;
         case "diplomacie": {
           const f = game.journal.get(q.factionId);
-          const Ren = game.modules.get("rise-upira-pj")?.api?.Renown;
-          if (c.ok && f && Ren) {
-            await Ren.change(f.id, 1, "Posel panství", true);
-            res = `${esc(f.name)}: reputace +1.`;
-          } else if (c.deg === 0 && f && Ren) {
-            await Ren.change(f.id, -1, "Posel panství urazil", true);
-            res = `${esc(f.name)}: posel urazil, reputace −1.`;
-          } else res = "Posel se vrátil s prázdnou.";
+          const o = !f ? 0 : c.ok ? await Frakce.posel(f.id, 1, "Posel panství") : c.deg === 0 ? await Frakce.posel(f.id, -1, "Posel panství urazil") : 0;
+          if (!o) res = "Posel se vrátil s prázdnou.";
+          else {
+            const veta = `${esc(f.name)}: ${o > 0 ? "pověst +1" : "posel urazil, pověst −1"}.`;
+            // Skrytá frakce zůstává skrytá i ve zprávě pro hráče.
+            if (znamaFrakce(f.id)) res = veta;
+            else {
+              res = "Posel se vrátil, podrobnosti ví PJ.";
+              gm.push(veta);
+            }
+          }
           break;
         }
         case "obchod":
@@ -575,7 +628,7 @@ export const Realm = {
             let g = R.res.luxus * 10;
             R.res.luxus = 0;
             for (const k of ["jidlo", "drevo", "kamen", "ruda"]) {
-              const extra = Math.max(0, R.res[k] - 5);
+              const extra = Math.max(0, R.res[k] - (k === "jidlo" ? Math.max(5, this.consumption(R)) : 5));
               g += extra * 2;
               R.res[k] -= extra;
             }
@@ -592,11 +645,12 @@ export const Realm = {
           break;
         case "osidlit":
           if (c.ok && R.settlements.length) {
-            const S = R.settlements[Math.floor(Math.random() * R.settlements.length)];
-            if (S.buildings.length < this.settlementSize(S).slots) {
+            const volne = R.settlements.filter((S) => S.buildings.length < this.settlementSize(S).slots);
+            const S = volne[Math.floor(Math.random() * volne.length)];
+            if (S) {
               S.buildings.push({ id: foundry.utils.randomID(), type: "domy", status: "hotovo", readyAt: now });
               res = `Do osady ${esc(S.name)} přišli noví lidé (Domy zdarma).`;
-            } else res = `${esc(S.name)} už nemá místo.`;
+            } else res = "V osadách už není místo.";
           } else res = "Osadníci nepřišli.";
           break;
       }
@@ -648,13 +702,14 @@ export const Realm = {
         for (const a of partyActors()) if (foundry.utils.hasProperty(a, "system.attributes.inspiration")) await a.update({ "system.attributes.inspiration": true });
         break;
       case "bandite": {
-        const c = await this.check(R, "stab", R.events.guard ? 2 : 0);
+        const c = await this.check(R, "stab", this.obrana(R));
         if (c.ok) evTxt += ` Vojáci je rozprášili (${c.txt}).`;
         else {
-          const g = Math.min(st.base.treasury, (await roll("1d6")) * 2);
+          const hradby = this.stoji(R, "hradby");
+          const g = r2(Math.min(st.base.treasury, (await roll("1d6")) * (hradby ? 1 : 2)));
           st.base.treasury = r2(st.base.treasury - g);
           R.unrest++;
-          evTxt += ` Oloupili kupce: −${g} zl, neklid +1 (${c.txt}).`;
+          evTxt += ` Oloupili kupce${hradby ? ", za hradby se ale nedostali" : ""}: −${num(g)} zl, neklid +1 (${c.txt}).`;
         }
         R.events.guard = false;
         break;
@@ -662,10 +717,14 @@ export const Realm = {
       case "nestvura": {
         const free = R.hexes.filter((h) => !R.settlements.some((s) => s.hexKey === h.key) && !h.blocked);
         const h = free[Math.floor(Math.random() * free.length)];
-        if (h) {
+        const obrana = this.obrana(R);
+        const c = h && obrana ? await this.check(R, "stab", obrana) : null;
+        if (h) R.events.guard = false;
+        if (c?.ok) evTxt += ` Vojáci a hlídky ji zahnali (${c.txt}).`;
+        else if (h) {
           h.blocked = true;
-          evTxt += ` Hex ${h.key} (${TERRAIN[h.terrain].name}).`;
-          gm.push(`Nestvůra v hexu ${h.key}: po zahnání klikni u hexu na „Zahnáno“.`);
+          evTxt += ` Usadila se v hexu ${h.key} (${TERRAIN[h.terrain].name}). Dokud ji družina nezažene, hex nic nevynáší.`;
+          gm.push(`Připrav krátké setkání. Nestvůra v hexu ${h.key}: po zahnání klikni u hexu na „Zahnáno“.`);
         } else evTxt = "Okolo se potuluje nestvůra, ale do země se neodvážila.";
         break;
       }
@@ -679,8 +738,7 @@ export const Realm = {
         break;
       }
       case "nemoc": {
-        const spital = R.settlements.some((S) => S.buildings.some((b) => b.type === "spital" && b.status === "hotovo"));
-        const c = await this.check(R, "stab", spital ? 2 : 0);
+        const c = await this.check(R, "stab", this.stoji(R, "spital") ? 2 : 0);
         if (c.ok) evTxt += ` Nemoc se podařilo zastavit (${c.txt}).`;
         else {
           R.unrest++;
@@ -699,11 +757,12 @@ export const Realm = {
       const free = R.hexes.filter((h) => !R.settlements.some((s) => s.hexKey === h.key));
       const h = free[free.length - 1];
       if (h) {
-        pub.push(`Neklid přerostl ve vzpouru: hex ${h.key} se odtrhl.`);
-        await this.saveAll(st);
-        await this.unclaim({ key: h.key });
-        const s2 = this.all();
-        Object.assign(st.realm, { hexes: s2.realm.hexes, settlements: s2.realm.settlements });
+        R.hexes = R.hexes.filter((x) => x !== h);
+        ztracene = h;
+        // Kdo nejvíc reptal, odešel. Bez toho by vzpoura brala další pole každý měsíc sama od sebe.
+        R.unrest = Math.max(0, R.unrest - 5);
+        pub.push(`Neklid přerostl ve vzpouru: hex ${h.key} (${TERRAIN[h.terrain].name}) se odtrhl. V zemi se trochu uklidnilo, neklid −5.`);
+        this.log(st, `Vzpoura: panství přišlo o hex ${h.key} (${TERRAIN[h.terrain].name}).`);
       }
     } else if (R.unrest >= 10) pub.push("V zemi to vře: neklid je vysoký, všechny kontroly mají postih.");
 
@@ -712,6 +771,8 @@ export const Realm = {
     else R.lastTurn = now;
     this.log(st, `<strong>${esc(R.name)}, měsíc ${R.turnNo}:</strong> ${pub.join(" ")}`);
     await this.saveAll(st);
+    const sc = ztracene?.drawingId ? game.scenes.get(ztracene.sceneId) : null;
+    if (sc?.drawings?.get(ztracene.drawingId)) await sc.deleteEmbeddedDocuments("Drawing", [ztracene.drawingId]);
     if (gm.length) await GMNotes.add(`<strong>Království, měsíc ${R.turnNo}:</strong> ${gm.join(" ")}`, R.turnNo);
 
     const stat = `Pokladna ${num(st.base.treasury)} zl · neklid ${R.unrest} (${unrest0 <= R.unrest ? "+" : ""}${R.unrest - unrest0}) · ${Object.entries(R.res).map(([k, v]) => `${RESOURCES[k].toLowerCase()} ${v}`).join(", ")}`;
@@ -783,15 +844,8 @@ export const RealmViews = {
     }).join("");
     const factions = nexusFactions();
     const acts = ACTIVITIES.map((a) => `<option value="${a.id}">${esc(a.name)} (${STATS[a.stat].name}${a.cost ? `, ${a.cost} zl` : ""}${a.mat ? `, ${Realm.matText(a.mat)}` : ""})</option>`).join("");
-    const queue = R.queue.map((q) => `<li>${esc(ACT[q.act]?.name)}${q.factionId ? ` – ${esc(game.journal.get(q.factionId)?.name)}` : ""}${q.by ? ` <em>(${esc(q.by)})</em>` : ""} <a data-action="realmUnqueue" data-id="${q.id}" data-tooltip="Zrušit"><i class="fa-solid fa-xmark"></i></a></li>`).join("");
-    const known = (() => {
-      try {
-        const s = game.modules.get("rise-upira-pj")?.api?.Renown?.state();
-        return s ? factions.filter((f) => s.f[f.id]?.known || gm) : factions;
-      } catch (e) {
-        return factions;
-      }
-    })();
+    const queue = R.queue.map((q) => `<li>${esc(ACT[q.act]?.name)}${q.factionId ? ` – ${gm || znamaFrakce(q.factionId) ? esc(game.journal.get(q.factionId)?.name) : "někdo, koho neznáte"}` : ""}${q.by ? ` <em>(${esc(q.by)})</em>` : ""} <a data-action="realmUnqueue" data-id="${q.id}" data-tooltip="Zrušit"><i class="fa-solid fa-xmark"></i></a></li>`).join("");
+    const known = factions.filter((f) => gm || znamaFrakce(f.id));
     return `${this.overview(st)}
 <h3>Úřady</h3><p class="rup-hint">Ukazatel bere nejlepší dovednost ze svých dvou úřadů. Neobsazený ukazatel má −1.</p>
 <table class="rup-table"><thead><tr><th>Úřad</th><th>Ukazatel</th><th>Držitel</th></tr></thead><tbody>${roles}</tbody></table>
@@ -817,15 +871,16 @@ ${Object.keys(RESOURCES).map((k) => `<button type="button" data-action="realmAdj
     const rows = R.hexes.map((h) => {
       const S = R.settlements.find((s) => s.hexKey === h.key);
       const T = TERRAIN[h.terrain];
+      const uz = (h.territories ?? []).filter((t) => gm || znameUzemi(t));
       const imps = T.imp.filter((k) => k !== h.improvement).map((k) => {
         const d = IMPROVEMENTS[k];
         const cost = Math.round(d.cost * (K[h.kraj]?.nasobek ?? 1));
         return `<option value="${k}">${esc(d.name)} – ${cost} zl${Object.keys(d.mat).length ? `, ${Realm.matText(d.mat)}` : ""} (${esc(d.text)})</option>`;
       }).join("");
       const terrSel = gm ? `<select data-change="realmTerrain" data-key="${h.key}">${Object.entries(TERRAIN).map(([k, v]) => `<option value="${k}" ${k === h.terrain ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select>` : esc(T.name);
-      return `<tr><td>${h.key}</td><td>${terrSel}</td><td>${esc(K[h.kraj]?.nazev ?? h.kraj)}${h.territories?.length ? `<br><span class="rup-hint">${esc(h.territories.join(", "))}</span>` : ""}</td>
+      return `<tr><td>${h.key}</td><td>${terrSel}</td><td>${esc(K[h.kraj]?.nazev ?? h.kraj)}${uz.length ? `<br><span class="rup-hint">${esc(uz.join(", "))}</span>` : ""}</td>
 <td>${h.improvement ? esc(IMPROVEMENTS[h.improvement].name) : "–"}${h.blocked ? ` <strong class="rup-warn">nestvůra</strong>${gm ? ` <button type="button" data-action="realmUnblock" data-key="${h.key}" style="width:auto">Zahnáno</button>` : ""}` : ""}</td>
-<td>${S ? `<strong>${esc(S.name)}</strong>` : `<input type="text" data-key="${h.key}" name="sname" placeholder="název osady" style="width:110px"> <button type="button" data-action="realmSettle" data-key="${h.key}" style="width:auto" data-tooltip="30 zl, 2 dřevo">Založit</button>`}</td>
+<td>${S ? `<strong>${esc(S.name)}</strong>` : `<input type="text" data-key="${h.key}" name="sname" placeholder="název osady" style="width:110px"> <button type="button" data-action="realmSettle" data-key="${h.key}" style="width:auto" data-tooltip="${Realm.settlementCost(R, h)} zl, 2 dřevo">Založit</button>`}</td>
 <td>${imps ? `<select data-key="${h.key}" name="imp">${imps}</select> <button type="button" data-action="realmImprove" data-key="${h.key}" style="width:auto">Postavit</button>` : ""}
 ${gm ? `<a data-action="realmUnclaim" data-key="${h.key}" data-tooltip="Odebrat hex"><i class="fa-solid fa-trash"></i></a>` : ""}</td></tr>`;
     }).join("");
@@ -846,7 +901,7 @@ ${gm ? `<a data-action="realmUnclaim" data-key="${h.key}" data-tooltip="Odebrat 
       const h = R.hexes.find((x) => x.key === S.hexKey);
       const nas = K[h?.kraj]?.nasobek ?? 1;
       const blds = S.buildings.map((b) => `<li>${esc(BLD[b.type]?.name)}${b.status === "stavba" ? ` <em>(hotovo s prvním tahem po ${gameDate(b.readyAt)})</em>` : ""}</li>`).join("");
-      const opts = BUILDINGS.map((d) => `<option value="${d.id}">${esc(d.name)} – ${Math.round(d.cost * nas)} zl, ${Realm.matText(d.mat)}: ${esc(d.text)}</option>`).join("");
+      const opts = BUILDINGS.filter((d) => !d.teren || h?.terrain === d.teren).map((d) => `<option value="${d.id}">${esc(d.name)} – ${Math.round(d.cost * nas)} zl, ${Realm.matText(d.mat)}: ${esc(d.text)}</option>`).join("");
       return `<div class="rup-recipe rise-osada"><h3>${R.settlements[0] === S ? `<i class="fa-solid fa-crown"></i> ` : ""}${esc(S.name)} <small>${sz.name}</small></h3>${renderPanorama(S, h?.terrain)}
 <p class="rise-meta"><span><i class="fa-solid fa-trowel-bricks"></i> ${S.buildings.length} z ${sz.slots} budov</span><span><i class="fa-solid fa-wheat-awn"></i> jídlo ${sz.food} za měsíc</span></p>
 <ul class="rise-budovy">${blds || "<li>Zatím nic.</li>"}</ul>

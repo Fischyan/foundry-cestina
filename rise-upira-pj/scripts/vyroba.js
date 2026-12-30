@@ -2,6 +2,7 @@
 // Stejný obsah kreslí okno hráče i záložka Výroba v PJ panelu. Rozdíl dela jen game.user.isGM.
 import { PART_SOURCES } from "./recipes.js";
 import { card, CARD_ACTIONS } from "./ui.js";
+import { zapnuto } from "./funkce.js";
 
 const MOD = "rise-upira-pj";
 const BC = "beavers-crafting";
@@ -14,6 +15,68 @@ let H = null; // pomocné funkce z main.js
 const kde = () => ({ ...PART_SOURCES, ...(H.findJournal?.("recipes")?.getFlag("world", "partSources") ?? {}) });
 const norm = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const hledani = (S, co) => `<input type="search" class="rup-vyr-hledat" name="vyrHledat" value="${esc(S.hledat ?? "")}" placeholder="${co}" aria-label="${co}" autocomplete="off">`;
+
+/* --- Recepty se objevují postupně --- */
+
+const denik = () => H.findJournal?.("recipes");
+const poznane = () => denik()?.getFlag("world", "poznaneSuroviny") ?? [];
+const odhalene = () => denik()?.getFlag("world", "odhaleneRecepty") ?? [];
+/** Surovina, kterou jde běžně koupit nebo nasbírat. Pozná se z rady „kde ji vzít“. */
+const bezna = (n) => /koup|sbír|ulov/.test(kde()[n] ?? "");
+const druzinaMa = (n) => H.partyActors().some((a) => H.itemQty(a, n) > 0);
+const znama = (n) => bezna(n) || poznane().includes(n) || druzinaMa(n);
+/** Vidí recept hráči? Ano, když všechny suroviny znají nebo koupí, nebo když jim ho PJ ukázal. */
+export function viditelny(r) {
+  return !zapnuto("receptyPostupne") || odhalene().includes(r.id) || (r.parts ?? []).every((p) => znama(p.name));
+}
+/** Recepty, které smí na obrazovku tomuhle uživateli. */
+const receptyPro = (pj) => (pj ? H.Crafting.recipes() : H.Crafting.recipes().filter(viditelny));
+
+/** Nová surovina v batohu hrdiny: zapamatuje se a hráč dostane tip, na co by šla použít. */
+let rada = Promise.resolve();
+async function novaSurovina(item) {
+  const a = item.parent;
+  if (!zapnuto("receptyPostupne") || a?.type !== "character" || !H.partyActors().some((x) => x.id === a.id)) return;
+  const j = denik();
+  const recepty = H.Crafting.recipes();
+  // Totéž zboží může mít víc jmen, proto se hledá stejně jako při výrobě.
+  const jmeno = [...new Set(recepty.flatMap((r) => (r.parts ?? []).map((p) => p.name)))].find((n) => n === item.name);
+  if (!j || !jmeno || poznane().includes(jmeno)) return;
+  await j.setFlag("world", "poznaneSuroviny", [...poznane(), jmeno]);
+  await H.Crafting.render?.(j);
+  if (bezna(jmeno)) return;
+  const jde = recepty.filter((r) => r.parts?.some((p) => p.name === jmeno) && viditelny(r)).map((r) => r.name);
+  if (!jde.length) return;
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor: a }),
+    whisper: game.users.filter((u) => u.isGM || a.testUserPermission(u, "OWNER")).map((u) => u.id),
+    content: card({ kind: "craft", icon: "fa-lightbulb", title: jmeno, body: `<p>Tohle by šlo použít na: <strong>${esc(jde.slice(0, 5).join(", "))}</strong>${jde.length > 5 ? " a další" : ""}. Najdeš to ve Výrobě.</p>` })
+  });
+}
+
+/* --- Víc kusů na jeden hod --- */
+
+const VOLNO = [
+  [1, "1 kus", "volno do týdne"],
+  [2, "2 kusy", "víc než týden volna"],
+  [3, "3 kusy", "víc než tři týdny volna"]
+];
+/** Smí se recept vyrábět po víc kusech? Rozhodují data receptu (vic: true u spotřebních věcí do 100 zl). */
+export const jdeVic = (r) => !!r?.vic && zapnuto("vicKusu");
+/** Recept na víc kusů: suroviny i výsledek krát počet, hod je pořád jeden. Počet mimo 1 až 3 se srovná. */
+export function nasob(r, n) {
+  const k = jdeVic(r) ? Math.min(3, Math.max(1, Math.floor(Number(n)) || 1)) : 1;
+  if (k === 1) return r;
+  return { ...r, kusu: k, name: `${r.name} (${k}×)`, time: k === 2 ? "víc než týden" : "víc než tři týdny", parts: (r.parts ?? []).map((p) => ({ ...p, qty: p.qty * k })), result: r.result ? { ...r.result, qty: (r.result.qty ?? 1) * k } : r.result };
+}
+
+/** Má postava v batohu nástroj, kterým se hází? null = recept žádný nechce. */
+export function maNastroj(actor, r) {
+  const klic = r.check?.tool;
+  if (!klic) return null;
+  const jm = [H.toolName(klic), CONFIG.DND5E.tools?.[klic]?.label].filter(Boolean).map(norm);
+  return [...actor.items].some((i) => i.type === "tool" && (i.system.type?.baseItem === klic || jm.includes(norm(i.name))));
+}
 
 /** Popis plánu: hráč nevidí tajné části a do okna se nedostane nic spustitelného. */
 async function popis(html) {
@@ -155,7 +218,7 @@ export const Vyroba = {
   init(pomocne) {
     H = pomocne;
   },
-  stav: () => ({ actor: null, cast: "bezne", recept: null, kouzlo: null, dilo: null, detail: false, sber: null, sberCr: "1", odeslano: null }),
+  stav: () => ({ actor: null, cast: "bezne", recept: null, kouzlo: null, dilo: null, detail: false, kusu: 1, sber: null, sberCr: "1", odeslano: null }),
 
   actors() {
     return game.user.isGM ? H.partyActors() : game.actors.filter((a) => a.type === "character" && a.isOwner);
@@ -188,7 +251,8 @@ export const Vyroba = {
 
   bezne(S, a, pj) {
     const C = H.Crafting;
-    const vse = C.recipes().map((r) => ({ r, s: C.status(a, r), umi: C.umi(a, r) }));
+    const vse = receptyPro(pj).map((r) => ({ r, s: C.status(a, r), umi: C.umi(a, r), tajny: pj && !viditelny(r) }));
+    if (!vse.length) return `<p class="rup-hint">Zatím neznáš žádný recept. Objeví se sám, jakmile najdeš suroviny.</p>`;
     const jde = vse.filter((x) => x.s.ok && (pj || x.r.result !== null)).sort((x, y) => Number(y.umi) - Number(x.umi));
     const vybrany = vse.find((x) => x.r.id === S.recept) ?? jde[0] ?? vse[0];
     S.recept = vybrany.r.id;
@@ -198,7 +262,7 @@ export const Vyroba = {
       const chybi = x.s.parts.filter((p) => p.have < p.qty).length;
       return chybi ? `chybí ${pocet(chybi, "surovina", "suroviny", "surovin")}` : "chybí vhodné kouzlo";
     };
-    const r1 = (x) => radek("recept", { id: x.r.id }, x === vybrany, x.r.name, pod(x), x.s.ok ? (x.umi ? "jde" : "jde pozor") : "", obrazek(C.img(x.r), "fa-flask"), [x.r.name, x.r.cat, ...(x.r.parts ?? []).map((p) => p.name)].join(" "));
+    const r1 = (x) => radek("recept", { id: x.r.id }, x === vybrany, x.r.name, `${pod(x)}${x.tajny ? ", hráči nevidí" : ""}`, x.s.ok ? (x.umi ? "jde" : "jde pozor") : "", obrazek(C.img(x.r), "fa-flask"), [x.r.name, x.r.cat, ...(x.r.parts ?? []).map((p) => p.name)].join(" "));
     const zbytek = vse.filter((x) => !jde.includes(x));
     const kat = [...new Set(zbytek.map((x) => x.r.cat))];
     const seznam = `${hledani(S, "Hledat věc nebo surovinu")}<h3>${pj ? "Může hned" : "Můžeš hned"} (${jde.length})</h3>${jde.map(r1).join("") || `<p class="rup-hint">Zatím nic. Vyber věc níž a uvidíš, co ${pj ? "postavě" : "ti"} chybí.</p>`}
@@ -206,19 +270,26 @@ ${kat.map((k) => `<h3>${esc(k)}</h3>${zbytek.filter((x) => x.r.cat === k).map(r1
     return this.dvojice(seznam, this.beznyDetail(S, a, pj, vybrany));
   },
 
-  beznyDetail(S, a, pj, { r, s, umi }) {
+  beznyDetail(S, a, pj, { r: zaklad, s, umi, tajny }) {
     const C = H.Crafting;
+    const vic = jdeVic(zaklad);
+    if (!vic) S.kusu = 1;
+    const r = nasob(zaklad, S.kusu);
+    if (r !== zaklad) s = C.status(a, r);
+    const nastroj = maNastroj(a, r);
     const ceka = S.odeslano && S.odeslano.actor === a.id;
     const jenPJ = !pj && r.result === null;
     const hodi = `${esc(C.checkLabel(r))}, SO ${r.dc}`;
     const zabere = /den|dn[íy]/.test(r.time) ? `${esc(r.time)} volna` : esc(r.time);
     const tlacitko = jenPJ
       ? `<p class="rup-hint">Magické předměty vznikají jen po domluvě. Řekni PJ, co chceš vyrobit.</p>`
-      : tl("vyrobit", {}, ceka ? "fa-hourglass-half" : "fa-hammer", ceka ? "Hod odeslán, výsledek přijde do chatu" : "Vyrobit a hodit", "rup-primary", s.ok && !ceka ? "" : "disabled");
-    return `<h2>${obrazek(C.img(r), "fa-flask", "velky")}${esc(r.name)}${r.result?.qty > 1 ? ` <small>${r.result.qty} ks</small>` : ""}</h2>
+      : tl("vyrobit", {}, ceka ? "fa-hourglass-half" : "fa-hammer", ceka ? "Hod odeslán, výsledek přijde do chatu" : "Vyrobit a hodit", "rup-primary", s.ok && !ceka ? "" : "disabled") + (tajny ? tl("ukazat", { id: zaklad.id }, "fa-eye", "Ukázat hráčům") : "");
+    return `<h2>${obrazek(C.img(r), "fa-flask", "velky")}${esc(zaklad.name)}${r.result?.qty > 1 ? ` <small>${r.result.qty} ks</small>` : ""}</h2>
 <dl class="rup-vyr-udaje"><div><dt>Zabere</dt><dd>${zabere}</dd></div><div><dt>Hod</dt><dd>${hodi}</dd></div></dl>
 ${r.requires ? `<p><strong>Podmínka:</strong> ${esc(r.requires)}</p>` : ""}
 ${umi ? "" : `<p class="rup-warn"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(a.name)} nemá cvik (zdatnost) s tímhle: ${esc(C.checkLabel(r))}. ${r.check?.tool ? "Hází se jen vlastnost, takže to bude těžší." : "Bonus k hodu bude menší."}</p>`}
+${nastroj === false ? `<p class="rup-warn"><i class="fa-solid fa-toolbox"></i> ${esc(a.name)} nemá v batohu nástroj: ${esc(C.checkLabel(r))}. ${pj ? "Domluv se s hráčem, jestli si ho půjčí." : "Domluv se s PJ, od koho si ho půjčíš."}</p>` : ""}
+${vic ? `<div class="rup-form"><label>Kolik kusů <select name="vyrKusu">${VOLNO.map(([n, t, v]) => `<option value="${n}" ${n === S.kusu ? "selected" : ""}>${zaklad.result?.qty > 1 ? `${n * zaklad.result.qty} ks` : t} (${v})</option>`).join("")}</select></label></div>` : ""}
 <h3>Suroviny</h3>${surovinyHtml(s.parts, pj)}
 ${C.spellSelect(a, r, S.kouzlo)}
 ${r.risk ? `<p class="rup-warn"><i class="fa-solid fa-biohazard"></i> ${esc(r.risk.text)} (SO ${r.risk.dc})</p>` : ""}
@@ -338,8 +409,9 @@ ${bezi && R.instruction ? `<details class="rup-more" data-keep="vyr-${esc(klic)}
   async suroviny(S, a, pj) {
     const plany = [];
     if (bcApi()) for (const p of Dila.plany(a)) if (!p.tajny) plany.push({ name: p.name, veci: ((await bcApi().recipeOf(p.uuid)).costs ?? []).flatMap((g) => g.options ?? []).filter(Dila.predmet).map((o) => o.name) });
-    const recepty = H.Crafting.recipes();
-    const jmena = [...new Set([...recepty.flatMap((r) => (r.parts ?? []).map((p) => p.name)), ...plany.flatMap((p) => p.veci)])].sort((x, y) => x.localeCompare(y, "cs"));
+    const recepty = receptyPro(pj);
+    const vlastni = H.Crafting.recipes().flatMap((r) => (r.parts ?? []).map((p) => p.name)).filter((n) => H.itemQty(a, n) > 0);
+    const jmena = [...new Set([...recepty.flatMap((r) => (r.parts ?? []).map((p) => p.name)), ...vlastni, ...plany.flatMap((p) => p.veci)])].sort((x, y) => x.localeCompare(y, "cs"));
     const naCo = (n) => [...plany.filter((p) => p.veci.includes(n)), ...recepty.filter((r) => r.parts?.some((p) => p.name === n))].map((r) => r.name);
     const r1 = (n) => {
       const co = naCo(n);
@@ -369,6 +441,10 @@ ${hledani(S, "Hledat surovinu nebo co se z ní vyrábí")}<h3>${pj ? `${esc(a.na
     const na = (n, f) => el.querySelector(`select[name="${n}"]`)?.addEventListener("change", (ev) => f(ev.target.value));
     na("vyrActor", (v) => {
       Object.assign(S, { actor: v, kouzlo: null, dilo: null });
+      prekresli();
+    });
+    na("vyrKusu", (v) => {
+      S.kusu = Number(v) || 1;
       prekresli();
     });
     na("vyrSber", (v) => (S.sber = v));
@@ -412,14 +488,15 @@ ${hledani(S, "Hledat surovinu nebo co se z ní vyrábí")}<h3>${pj ? `${esc(a.na
         S.detail = false;
         break;
       case "recept":
-        if (S.recept !== d.id) S.kouzlo = null;
+        if (S.recept !== d.id) Object.assign(S, { kouzlo: null, kusu: 1 });
         Object.assign(S, { recept: d.id, detail: true });
         break;
       case "dilo":
         Object.assign(S, { dilo: d.id, detail: true });
         break;
       case "vyrobit": {
-        const r = H.Crafting.recipes().find((x) => x.id === S.recept);
+        const zaklad = H.Crafting.recipes().find((x) => x.id === S.recept);
+        const r = zaklad && nasob(zaklad, S.kusu);
         t.disabled = true;
         if (a && r && (await H.Crafting.craft(a, r, { spellId: S.kouzlo })) === "odeslano") {
           const o = (S.odeslano = { actor: a.id });
@@ -428,6 +505,11 @@ ${hledani(S, "Hledat surovinu nebo co se z ní vyrábí")}<h3>${pj ? `${esc(a.na
         }
         break;
       }
+      case "ukazat":
+        await denik()?.setFlag("world", "odhaleneRecepty", [...new Set([...odhalene(), d.id])]);
+        await H.Crafting.render?.(denik());
+        ui.notifications.info("Hráči recept teď uvidí ve Výrobě.");
+        break;
       case "zacit": {
         t.disabled = true;
         const v = await bcApi().craft(a.uuid, d.uuid, { time: "interaction" });
@@ -518,6 +600,13 @@ export function hlidejVyrobu(okna) {
     }, 150);
   };
   for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, (i) => i.parent?.documentName === "Actor" ? obnov(i.parent) : i.parent ? null : obnov());
+  // Nový recept nebo poznaná surovina se hned ukáže i hráčům.
+  Hooks.on("updateJournalEntry", (j) => j.getFlag("world", "rupRole") === "recipes" && obnov());
+  // Jen nová věc v batohu; samotná změna počtu kusů nic neodemyká.
+  Hooks.on("createItem", (i) => {
+    if (!game.users.activeGM?.isSelf) return;
+    rada = rada.then(() => novaSurovina(i)).catch((e) => console.error(MOD, e));
+  });
   Hooks.on("updateActor", (a, zmeny) => zmeny?.flags?.[BC] && obnov(a));
   for (const h of ["controlToken", "targetToken"]) Hooks.on(h, () => game.user?.isGM && obnov());
 }

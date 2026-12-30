@@ -2,6 +2,18 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
+## Novinky 1.16.0
+
+Nasazuje se spolu s Panstvím 0.7.0 a lištou 0.2.0. Každá novinka jde vypnout zvlášť: `game.modules.get("rise-upira-pj").api.prepni("id", false)`.
+
+- **Boj na pár kliknutí:** Nástroje › Boj umí boj začít, sám pošle hráčům hod na pořadí a po konci nabídne suroviny, mince a odpočinek.
+- **Čeká na tebe:** jeden řádek v Sezení s tím, co opravdu čeká. Když nic nečeká, zmizí.
+- **Efekty pro hráče:** otřes, zhasnutí, nápis přes obraz, ticho a kruhy, které hráči vidí. K tomu režisér boje a hod celé družiny.
+- **Družina:** hvězdička heroické inspirace, soustředění a stavy. Jako jídlo se počítá totéž co v makru Konec dne.
+- **Obchody:** karavany, zakázky u řemeslníků, prodej kořisti, dluhy a dražby. Okno ceny samo upozorní na domluvená pravidla.
+- **Svět:** figurky na velké mapě vidí jen PJ, lovecký zápisník, nepřítel, který utekl a vrátí se, otázka u ohně.
+- **Zbraně a výroba:** mistrovství zbraní, jedna vrstva na zbrani, víc kusů najednou, recepty postupně.
+
 ## Novinky 1.15.0
 
 - **Bude si to pamatovat:** při rozehraném sezení PJ v záložce Sezení zapíše, která postava nebo frakce si čin družiny zapamatuje. Hráčům se věta ukáže nahoře na obrazovce, jen když PJ klepne. Skryté frakce a neznámé postavy se hráčům ukážou jako „Někdo“.

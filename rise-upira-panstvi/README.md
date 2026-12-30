@@ -18,7 +18,7 @@ Vzhled a nápad se Stolem vycházejí z modulu [Ultimate Kingdom Manager](https:
 ## Stůl, frakce a cechy (0.3.0)
 - **Stůl:** záležitosti s lhůtou. Nabídka, problém, nebo slyšení (volba bez hodu). Každá postava vyřeší jednu za herní týden vlastní dovedností, jednou týdně může družina někoho poslat (k20 + 2, bez odměny). Výsledek sám změní pověst, peníze i plány frakcí. PJ může poslední věc vrátit.
 - **Frakce a cechy:** pověst, výhody, u cechů hodnosti s jednorázovým poplatkem. Body pověsti vede PJ panel. Nová frakce je skrytá, dokud ji PJ neukáže.
-- **Dění na pozadí:** každých 7 herních dní se pohnou plány frakcí (k6: 1 stojí, 2–5 jeden dílek, 6 dva). Splněný plán čeká na PJ: Stalo se, nebo Odložit.
+- **Dění na pozadí:** každých 7 herních dní se pohnou plány frakcí (k6: 1 stojí, 2–5 jeden dílek, 6 dva). Splněný plán čeká na PJ: Stalo se, nebo Odložit o 4 týdny.
 - **Tajemství:** hlavní data jsou v deníku jen pro PJ (`rupRole` „frakce-pj“). Hráčům se do nastavení `rise-upira-panstvi.frakce` posílá jen vyčištěná kopie.
 - **Obsah kampaně** v modulu není. Nahrává se přes `game.modules.get("rise-upira-panstvi").api.Frakce.nahraj(obsah, { nanecisto: true })`.
 
@@ -26,6 +26,7 @@ Vzhled a nápad se Stolem vycházejí z modulu [Ultimate Kingdom Manager](https:
 - Společné útočiště družiny, roste s úrovní: Útočiště (2 stavby) → Tvrz od 5. úrovně (4) → Pevnost od 9. (6) → Panství od 13. (8).
 - 16 staveb (kuchyně, dílna, kovárna, bylinkářská zahrada, strážnice, palisáda, úkryt před Oparem, šenk, kaple, stáje, laboratoř, archiv, síť zvědů, cvičiště, obchodní sklad…), každá s příkazy.
 - Tah základny každých 7 herních dní (sám při posunu času): stavby, výplaty, příkazy (peníze, předměty do skladu, obránci, zvěsti, inspirace), událost.
+- Obránci se nabírají jen na příkaz a každý příkaz k verbování nebo výcviku se provede jednou.
 
 ## Království (měsíce)
 - **Území:** hexy na hlavní mapě. Token družiny na hex → „Zabrat hex“. Hex se obarví barvou panství, osady mají na mapě jméno. Kraj (a jeho cenový násobek) se pozná z regionů s vlajkou `world.rupKraj`; hex na území cizí frakce jí sníží reputaci (přes PJ panel).
@@ -33,8 +34,9 @@ Vzhled a nápad se Stolem vycházejí z modulu [Ultimate Kingdom Manager](https:
 - **Osady a budovy:** Ves → Městečko → Město → Velkoměsto; 15 budov (tržiště, chrám, kasárna, hradby, radnice, kovárna, dílny, palác…).
 - **Suroviny:** jídlo, dřevo, kámen, ruda, luxus. Peníze jsou společné se základnou.
 - **Úřady:** Panovník, Velekněz, Kancléř, Pokladník, Maršál, Vyzvědač. Ukazatele Hospodářství, Stabilita, Věrnost = nejlepší dovednost držitele + budovy + vylepšení − neklid.
-- **Tah království** každých 30 dní: příjem a kontrola Hospodářství, spotřeba jídla, naplánované činnosti (slavnosti, daně, potlačení nepokojů, posel k frakci, obchodní výprava, hlídky, osadníci), kontrola Stability, událost. Kontroly: k20 + ukazatel proti DC 10 + hexy/4.
-- **Neklid** 0–20: každých 5 = −1 ke kontrolám; od 15 se odtrhne hex. Tresty jen za dlouhé zanedbání.
+- **Tah království** každých 30 dní: příjem a kontrola Hospodářství, spotřeba jídla, naplánované činnosti (slavnosti, daně, potlačení nepokojů, posel k frakci, obchodní výprava, hlídky, osadníci), kontrola Stability, událost. Kontroly: k20 + ukazatel proti obtížnosti podle velikosti panství (11, 13, 15 a 17). Příjem z daní se násobí krajem stejně jako ceny.
+- **Posel k frakci** drží stejný strop pověsti jako Stůl: nejvýš +1 za jedno volno, ke stejné frakci jednou za tah.
+- **Neklid** 0–20: každých 5 = −1 ke kontrolám; od 15 se odtrhne hex a neklid o 5 klesne. Tresty jen za dlouhé zanedbání.
 
 Poznámky jen pro PJ (zvěsti, hrozby) se ukládají do skrytého deníku „Panství – poznámky PJ“, ne do nastavení světa, které hráči umí přečíst. Hráčský deník „Základna družiny“ se aktualizuje sám.
 

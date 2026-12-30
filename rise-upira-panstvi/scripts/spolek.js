@@ -129,11 +129,12 @@ function clovek(obor = z(klice), jmena = []) {
 /** Nová nástěnka: tři zakázky (s výhodou pět), každá z jiného oboru, dokud to jde. A dva uchazeči. */
 function nastenka(S) {
   const st = stupenCechu(S);
-  const obory = [...klice].sort(() => Math.random() - 0.5);
+  // Zaměření cechu má jen první zakázka, další jsou z ostatních oborů.
+  const obory = [S.zamereni, ...klice.filter((o) => o !== S.zamereni).sort(() => Math.random() - 0.5)];
   const byly = new Set(S.bezi.map((b) => b.nazev));
   S.zakazky = [];
   for (let i = 0; i < 3 + (ma(S, "vyber") ? 2 : 0); i++) {
-    const obor = i === 0 ? S.zamereni : obory[i % 4];
+    const obor = obory[i % obory.length];
     const [, nazev, text, d] = z(ZAKAZKY.filter((x) => x[0] === obor && !byly.has(x[1])));
     byly.add(nazev);
     // První je vždy lehká, aby bylo co dělat i na začátku. S postupem cechu přibývá těžkých.

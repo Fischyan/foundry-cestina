@@ -1,0 +1,32 @@
+/* Dramatický okamžik, hodiny pro hráče a karta režiséra boje (scena.js, rezie.js) */
+.rup-napis { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 6vw; pointer-events: none; text-align: center; background: radial-gradient(ellipse at center, rgb(4 5 8 / 78%), rgb(4 5 8 / 35%) 60%, transparent 85%); animation: rup-napis 6s ease both; }
+.rup-napis span { color: #f3ead8; font: 400 clamp(2rem, 7vw, 5.5rem)/1.15 var(--rup-title-font, Amiri, serif); letter-spacing: 0.06em; text-shadow: 0 2px 14px #000, 0 0 3px #000; overflow-wrap: anywhere; }
+@keyframes rup-napis { 0%, 100% { opacity: 0; } 14%, 80% { opacity: 1; } }
+.rup-zatmeni { position: fixed; inset: 0; z-index: 50; pointer-events: none; background: #000; animation: rup-zatmeni 2.6s ease both; }
+@keyframes rup-zatmeni { 0%, 100% { opacity: 0; } 25%, 60% { opacity: 0.94; } }
+
+#rup-hodiny { position: fixed; z-index: 60; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; pointer-events: none; }
+.rup-hodiny-kus { display: flex; align-items: center; gap: 8px; padding: 4px 14px 4px 5px; border: 1px solid rgb(201 168 105 / 55%); border-radius: 30px; background: rgb(10 12 15 / 88%); color: #f3ead8; font: 400 1.05rem/1.2 var(--rup-title-font, Amiri, serif); }
+.rup-hodiny-kus svg { width: 40px; height: 40px; flex: none; }
+.rup-hodiny-kus span { max-width: 11rem; }
+.rup-hodiny-kus path, .rup-hodiny-radek path { fill: rgb(255 255 255 / 6%); stroke: #c9a869; stroke-width: 1.4; transition: fill 0.4s; }
+.rup-hodiny-kus path.plny, .rup-hodiny-radek path.plny { fill: #d3ad5f; }
+.rup-hodiny-kus.zle path, .rup-hodiny-radek.zle path { stroke: #c96a60; }
+.rup-hodiny-kus.zle path.plny, .rup-hodiny-radek.zle path.plny { fill: #b23a33; }
+.rup-hodiny-kus.plne { box-shadow: 0 0 14px rgb(243 234 216 / 55%); }
+@media (max-width: 700px) { #rup-hodiny { gap: 6px; } .rup-hodiny-kus { font-size: 0.85rem; padding-right: 9px; } .rup-hodiny-kus svg { width: 30px; height: 30px; } }
+
+.rup-panel .rup-okamzik button { flex: 1 1 auto; }
+.rup-panel .rup-hodiny-pj { margin: 6px 0; }
+.rup-panel .rup-hodiny-radek { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.rup-panel .rup-hodiny-radek svg { width: 40px; height: 40px; flex: none; }
+.rup-panel .rup-hodiny-radek span { flex: 1; min-width: 0; }
+.rup-panel .rup-hodiny-radek small { display: block; }
+.rup-panel .rup-hodiny-radek button { flex: 0 0 44px; width: 44px; min-height: 40px; }
+
+.rup-panel .rup-rezie { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--rup-line); border-left: 3px solid var(--rup-accent, #b23a33); border-radius: 4px; background: var(--rup-bg-karta); }
+.rup-panel .rup-rezie h3 { margin: 0 0 4px; }
+.rup-panel .rup-rezie ul { list-style: none; margin: 0; padding: 0; }
+.rup-panel .rup-rezie-ted { padding: 6px 0; border-top: 1px solid var(--rup-line); }
+.rup-panel .rup-rezie-ted p { margin: 0 0 4px; }
+.rup-panel .rup-rezie-rekni { font-style: italic; color: var(--rup-parchment); }

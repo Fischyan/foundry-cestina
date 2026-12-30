@@ -9,9 +9,12 @@
 //   morale   – +1 nálada
 //   intel    – zvěsti: PJ dostane šeptem připomínku a stav front, hráči jen oznámení
 //   inspire  – všechny postavy družiny dostanou hrdinskou inspiraci
-//   note     – jen text pro PJ (rozhodne sám)
+//   note     – jen text pro PJ (rozhodne sám); přijde jednou, dokud se příkaz nezmění
+// Pole pj u stavby = připomínka pro PJ, přijde šeptem při dokončení (věci, které hra sama nehlídá).
 
 const EQ = "dnd5e.equipment24";
+/** Tyhle příkazy se provedou jednou a pak čekají na nový. Stavba je nikdy nezačne sama. */
+export const JEDNOU = ["defenders", "inspire"];
 
 export const RANKS = [
   { rank: 1, name: "Útočiště", minLevel: 1, slots: 2, maxDefenders: 4 },
@@ -41,26 +44,26 @@ export const FACILITIES = [
     id: "kuchyne", name: "Kuchyně a spižírna", icon: "fa-bowl-food", cost: 100, days: 7, upkeep: 1, rank: 1,
     text: "Teplé jídlo a zásoby na cestu.",
     orders: [
-      { id: "zasoby", name: "Připravit zásoby", out: { kind: "item", pack: "world.zbozi-rise-upira", name: "Zásoby (1 den)", czName: "Zásoby (1 den)", qty: "2d6", price: 0.5 } }
+      { id: "zasoby", name: "Připravit zásoby", out: { kind: "item", pack: "world.zbozi-rise-upira", name: "Zásoby (1 den)", czName: "Zásoby (1 den)", qty: "4d6", price: 0.5 } }
     ]
   },
   {
     id: "dilna", name: "Dílna", icon: "fa-screwdriver-wrench", cost: 250, days: 14, upkeep: 2, rank: 1,
     text: "Truhlář a provazník. Vyrábí drobné vybavení a opravuje.",
     orders: [
-      { id: "lano", name: "Upléct lano", out: { kind: "item", pack: EQ, name: "Rope", czName: "Lano (15 m)", qty: 2, price: 1 } },
-      { id: "bodce", name: "Ukout bodáky", out: { kind: "item", pack: EQ, name: "Caltrops", czName: "Bodáky (pytlík)", qty: 2, price: 1 } },
-      { id: "opravy", name: "Opravy pro okolí", out: { kind: "gold", formula: "2d6" } }
+      { id: "lano", name: "Upléct lano", out: { kind: "item", pack: EQ, name: "Rope", czName: "Lano (15 m)", qty: 4, price: 1 } },
+      { id: "bodce", name: "Ukout bodáky", out: { kind: "item", pack: EQ, name: "Caltrops", czName: "Bodáky (pytlík)", qty: 4, price: 1 } },
+      { id: "opravy", name: "Opravy pro okolí", out: { kind: "gold", formula: "3d6" } }
     ]
   },
   {
     id: "kovarna", name: "Kovárna", icon: "fa-hammer", cost: 500, days: 21, upkeep: 3, rank: 1,
     text: "Výheň, kovadlina a kovář, který se nebojí práce.",
     orders: [
-      { id: "dyka", name: "Ukout dýky", out: { kind: "item", pack: EQ, name: "Dagger", czName: "Dýka", qty: 2, price: 2 } },
+      { id: "dyka", name: "Ukout dýky", out: { kind: "item", pack: EQ, name: "Dagger", czName: "Dýka", qty: 5, price: 2 } },
       { id: "mec", name: "Ukout dlouhý meč", out: { kind: "item", pack: EQ, name: "Longsword", czName: "Dlouhý meč", qty: 1, price: 15 } },
       { id: "stit", name: "Ukout štít", out: { kind: "item", pack: EQ, name: "Shield", czName: "Štít", qty: 1, price: 10 } },
-      { id: "kovani", name: "Kovat pro okolí", out: { kind: "gold", formula: "3d6" } }
+      { id: "kovani", name: "Kovat pro okolí", out: { kind: "gold", formula: "6d6" } }
     ]
   },
   {
@@ -68,17 +71,17 @@ export const FACILITIES = [
     text: "Záhony léčivých bylin za zdí, chráněné před Oparem.",
     orders: [
       { id: "lektvar", name: "Léčivé lektvary", out: { kind: "item", pack: EQ, name: "Potion of Healing", czName: "Léčivý lektvar", qty: 1, price: 50 } },
-      { id: "protijed", name: "Protijedy", out: { kind: "item", pack: EQ, name: "Antitoxin", czName: "Protijed", qty: 2, price: 50 } },
-      { id: "byliny", name: "Prodat byliny", out: { kind: "gold", formula: "2d6" } }
+      { id: "protijed", name: "Protijedy", out: { kind: "item", pack: EQ, name: "Antitoxin", czName: "Protijed", qty: 1, price: 50 } },
+      { id: "byliny", name: "Prodat byliny", out: { kind: "gold", formula: "4d6" } }
     ]
   },
   {
     id: "strazni", name: "Strážnice", icon: "fa-shield-halved", cost: 250, days: 14, upkeep: 2, rank: 1,
-    text: "Kavalec, zbrojnice a rozpis hlídek. Se strážnicí se nekrade.",
+    text: "Kavalec, zbrojnice a rozpis hlídek. Se strážnicí se nekrade. Strop obránců je o 4 vyšší, každý obránce stojí 1 zl týdně.",
     passive: { defenderCap: 4, noTheft: true },
     orders: [
       { id: "verbovat", name: "Naverbovat obránce", out: { kind: "defenders", formula: "1d4" } },
-      { id: "hlidky", name: "Hlídkovat v okolí", out: { kind: "note", text: "Hlídky zmapovaly okolí. Při příští cestě z/do základny družina nemůže být zaskočena." } }
+      { id: "hlidky", name: "Hlídkovat v okolí", out: { kind: "note", text: "Hlídky znají okolí. Dokud hlídkují, družinu na cestě do základny ani z ní nikdo nezaskočí." } }
     ]
   },
   {
@@ -89,9 +92,10 @@ export const FACILITIES = [
   },
   {
     id: "krypt", name: "Úkryt před Oparem", icon: "fa-house-chimney-crack", cost: 300, days: 14, upkeep: 1, rank: 1,
-    text: "Utěsněný sklep s kadidlem a mokrými plachtami. Odpočinek v základně nikdy nezvyšuje kontaminaci.",
+    text: "Utěsněný sklep s kadidlem a mokrými plachtami. Kdo spí v základně, tomu kontaminace neroste. Hlídá to PJ.",
+    pj: "Kdo spí v základně, tomu kontaminace neroste. Hra to sama nehlídá, případné zvýšení po odpočinku vrať.",
     orders: [
-      { id: "ocista", name: "Očistné kadidlo", out: { kind: "note", text: "Služebnictvo připravilo kadidlo: kdo si v základně dlouze odpočine, sníží kontaminaci o 1." } }
+      { id: "ocista", name: "Očistné kadidlo", out: { kind: "note", text: "Služebnictvo pálí kadidlo. Dokud ho pálí, kdo si v základně dlouze odpočine, sníží kontaminaci o 1. Hra to sama neodečte." } }
     ]
   },
   {
@@ -114,7 +118,8 @@ export const FACILITIES = [
   },
   {
     id: "staje", name: "Stáje", icon: "fa-horse", cost: 200, days: 14, upkeep: 2, rank: 1,
-    text: "Koně a vozík. Cesty z/do základny jsou o čtvrtinu rychlejší.",
+    text: "Koně a vozík. Cesty do základny a z ní jsou o čtvrtinu rychlejší. Při cestě to započítá PJ.",
+    pj: "Cesty do základny a z ní trvají o čtvrtinu kratší dobu. Hra to sama nepočítá, započítej to při cestování.",
     orders: [
       { id: "pujcovat", name: "Půjčovat koně", out: { kind: "gold", formula: "1d6*2" } }
     ]
@@ -132,7 +137,7 @@ export const FACILITIES = [
     id: "archiv", name: "Archiv a knihovna", icon: "fa-book", cost: 400, days: 21, upkeep: 1, rank: 2,
     text: "Police, mapy a písař, který umí hledat.",
     orders: [
-      { id: "badat", name: "Bádat", out: { kind: "note", text: "Hráči smí položit jednu otázku o světě, místě nebo nestvůře. Odpověz pravdivě (jako by uspěli v hodu na Pátrání)." } },
+      { id: "badat", name: "Bádat", out: { kind: "note", text: "Dokud písař bádá, hráči smí jednou týdně položit jednu otázku o světě, místě nebo nestvůře. Odpověz pravdivě (jako by uspěli v hodu na Pátrání)." } },
       { id: "mapy", name: "Kreslit mapy", out: { kind: "gold", formula: "2d6*2" } }
     ]
   },
@@ -217,12 +222,12 @@ export const RESOURCES = {
   luxus: "Luxus"
 };
 
-/** Velikost království podle počtu hexů. */
+/** Velikost království podle počtu hexů. so = obtížnost kontrol, roste jen s velikostí. */
 export const REALM_SIZES = [
-  { min: 0, name: "Panství", maxActs: 2, claims: 1 },
-  { min: 10, name: "Hrabství", maxActs: 3, claims: 2 },
-  { min: 25, name: "Vévodství", maxActs: 4, claims: 2 },
-  { min: 50, name: "Království", maxActs: 5, claims: 3 }
+  { min: 0, name: "Panství", maxActs: 2, claims: 2, so: 11 },
+  { min: 10, name: "Hrabství", maxActs: 3, claims: 2, so: 13 },
+  { min: 25, name: "Vévodství", maxActs: 4, claims: 3, so: 15 },
+  { min: 50, name: "Království", maxActs: 5, claims: 3, so: 17 }
 ];
 
 /** Terén hexu: co dává sám o sobě a jaká vylepšení na něm jdou. */
@@ -242,7 +247,7 @@ export const IMPROVEMENTS = {
   pila: { name: "Pila", cost: 20, mat: {}, res: { drevo: 2 }, text: "+2 dřevo za tah" },
   lom: { name: "Lom", cost: 30, mat: { drevo: 1 }, res: { kamen: 2 }, text: "+2 kámen za tah" },
   dul: { name: "Důl", cost: 40, mat: { drevo: 2 }, res: { ruda: 2 }, text: "+2 ruda za tah" },
-  cesta: { name: "Cesta", cost: 20, mat: { kamen: 1 }, gold: 2, text: "+2 zl za tah, každé 4 cesty +1 Hospodářství" },
+  cesta: { name: "Cesta", cost: 20, mat: { kamen: 1 }, gold: 2, text: "+2 zl za tah, každé 4 cesty +1 Hospodářství (nejvýš +3)" },
   vez: { name: "Strážní věž", cost: 30, mat: { kamen: 1, drevo: 1 }, stat: { stab: 1 }, text: "+1 Stabilita (nejvýš +2 ze všech věží)" }
 };
 
@@ -256,19 +261,19 @@ export const SETTLEMENT_SIZES = [
 
 /** Budovy v osadách. stat = bonus k ukazateli (budovy dohromady nejvýš +4 na ukazatel), gold/res = za tah, unrest = snížení neklidu za tah. */
 export const BUILDINGS = [
-  { id: "domy", name: "Domy", cost: 10, mat: { drevo: 1 }, days: 7, text: "Lidé potřebují kde bydlet. Bez domů osada neroste.", gold: 1 },
+  { id: "domy", name: "Domy", cost: 10, mat: { drevo: 1 }, days: 7, text: "Lidé potřebují kde bydlet. +1 zl za tah.", gold: 1 },
   { id: "mlyn", name: "Mlýn", cost: 30, mat: { drevo: 2 }, days: 14, res: { jidlo: 2 }, text: "+2 jídlo za tah." },
   { id: "trziste", name: "Tržiště", cost: 50, mat: { drevo: 2 }, days: 14, stat: { hosp: 1 }, gold: 4, text: "+1 Hospodářství, +4 zl za tah." },
   { id: "hostinec", name: "Hostinec", cost: 40, mat: { drevo: 2 }, days: 14, stat: { vern: 1 }, gold: 2, text: "+1 Věrnost, +2 zl za tah." },
   { id: "chram", name: "Chrám", cost: 80, mat: { kamen: 3 }, days: 28, stat: { vern: 1 }, unrest: 1, text: "+1 Věrnost, neklid −1 za tah." },
-  { id: "kasarna", name: "Kasárna", cost: 60, mat: { drevo: 2, kamen: 1 }, days: 21, stat: { stab: 1 }, text: "+1 Stabilita. Království má vojsko na hrozby." },
-  { id: "hradby", name: "Hradby", cost: 100, mat: { kamen: 4 }, days: 28, stat: { stab: 1 }, text: "+1 Stabilita. Útoky na osadu jsou slabší." },
+  { id: "kasarna", name: "Kasárna", cost: 60, mat: { drevo: 2, kamen: 1 }, days: 21, stat: { stab: 1 }, text: "+1 Stabilita. Vojsko: +2 k obraně proti banditům a může zahnat nestvůru." },
+  { id: "hradby", name: "Hradby", cost: 100, mat: { kamen: 4 }, days: 28, stat: { stab: 1 }, text: "+1 Stabilita. Bandité ukradnou nejvýš polovinu." },
   { id: "radnice", name: "Radnice", cost: 60, mat: { drevo: 1, kamen: 2 }, days: 21, stat: { hosp: 1, stab: 1 }, once: true, text: "+1 Hospodářství, +1 Stabilita. Jedna na osadu." },
   { id: "kovarna", name: "Kovárna", cost: 40, mat: { kamen: 1 }, days: 14, convert: { ruda: 1, gold: 6 }, text: "Spotřebuje 1 rudu a vydělá 6 zl za tah." },
   { id: "dilny", name: "Řemeslnické dílny", cost: 50, mat: { drevo: 2 }, days: 14, convert: { drevo: 1, luxus: 1 }, text: "Z 1 dřeva udělá 1 luxusní zboží za tah." },
   { id: "spital", name: "Špitál", cost: 60, mat: { kamen: 2 }, days: 21, stat: { vern: 1 }, text: "+1 Věrnost." },
   { id: "skola", name: "Škola a písárna", cost: 60, mat: { drevo: 1, kamen: 1 }, days: 21, stat: { hosp: 1 }, text: "+1 Hospodářství." },
-  { id: "pristav", name: "Přístaviště", cost: 60, mat: { drevo: 3 }, days: 21, gold: 5, text: "+5 zl za tah (osada u řeky nebo moře)." },
+  { id: "pristav", name: "Přístaviště", cost: 60, mat: { drevo: 3 }, days: 21, gold: 5, teren: "reka", text: "+5 zl za tah. Jen pro osadu u řeky nebo moře." },
   { id: "strazni", name: "Strážnice", cost: 40, mat: { drevo: 1, kamen: 1 }, days: 14, stat: { stab: 1 }, text: "+1 Stabilita." },
   { id: "palac", name: "Palác", cost: 200, mat: { kamen: 6, luxus: 2 }, days: 56, stat: { vern: 2 }, once: true, minSize: 2, text: "+2 Věrnost. Jen ve Městě a větším." }
 ];
@@ -276,12 +281,12 @@ export const BUILDINGS = [
 /** Činnosti, které družina naplánuje na příští tah království. */
 export const ACTIVITIES = [
   { id: "slavnosti", name: "Uspořádat slavnosti", stat: "vern", cost: 20, mat: { luxus: 1 }, text: "Úspěch: neklid −2. Neúspěch: peníze přijdou vniveč." },
-  { id: "dane", name: "Vybrat zvláštní daně", stat: "hosp", cost: 0, text: "Úspěch: +2 zl za každý hex. Neklid +1 vždy." },
+  { id: "dane", name: "Vybrat zvláštní daně", stat: "hosp", cost: 0, text: "Úspěch: +2 zl za každý hex krát násobek kraje. Neklid +1 vždy." },
   { id: "nepokoje", name: "Potlačit nepokoje", stat: "stab", cost: 10, text: "Úspěch: neklid −1k4. Kritický neúspěch: neklid +1." },
-  { id: "diplomacie", name: "Vyslat posla k frakci", stat: "vern", cost: 15, faction: true, text: "Úspěch: reputace u frakce +1. Kritický neúspěch: −1." },
-  { id: "obchod", name: "Obchodní výprava", stat: "hosp", cost: 20, text: "Úspěch: prodá všechen luxus za 10 zl/kus a 2 suroviny od každého druhu nad 5 za 2 zl." },
-  { id: "hlidky", name: "Hlídky proti hrozbě", stat: "stab", cost: 10, text: "Úspěch: PJ prozradí jednu hrozbu, která se blíží. Příští událost Útok je slabší." },
-  { id: "osidlit", name: "Přivést osadníky", stat: "vern", cost: 30, text: "Úspěch: v náhodné osadě vyrostou Domy zdarma." }
+  { id: "diplomacie", name: "Vyslat posla k frakci", stat: "vern", cost: 15, faction: true, text: "Úspěch: pověst u frakce +1. Kritický neúspěch: −1. Ke stejné frakci jen jednou za tah a za jedno volno nejvýš +1." },
+  { id: "obchod", name: "Obchodní výprava", stat: "hosp", cost: 20, text: "Úspěch: prodá všechen luxus po 10 zl a přebytky ostatních surovin po 2 zl. Od každé nechá aspoň 5 a jídlo na další měsíc." },
+  { id: "hlidky", name: "Hlídky proti hrozbě", stat: "stab", cost: 10, text: "Úspěch: PJ prozradí jednu hrozbu, která se blíží. +2 k obraně proti příštím banditům nebo nestvůře." },
+  { id: "osidlit", name: "Přivést osadníky", stat: "vern", cost: 30, text: "Úspěch: v náhodné osadě, kde je místo, vyrostou Domy zdarma." }
 ];
 
 /** Události království (k100), jednou za tah. */
@@ -291,7 +296,7 @@ export const REALM_EVENTS = [
   { max: 54, id: "trh", name: "Výroční trh", text: "Do země se sjeli kupci. +2k6 zl." },
   { max: 60, id: "poutnici", name: "Uprchlíci", text: "Z okolí přicházejí lidé, kteří utekli před Oparem. Přijmout je (jídlo −2, Domy zdarma v hlavní osadě), nebo odmítnout (neklid +1)?", pj: "Nech hráče rozhodnout." },
   { max: 67, id: "bandite", name: "Bandité", text: "Na cestách řádí bandité." },
-  { max: 72, id: "nestvura", name: "Nestvůra", text: "V jednom z hexů se usadila nestvůra. Dokud ji družina nezažene, hex nic nevynáší.", pj: "Připrav krátké setkání." },
+  { max: 72, id: "nestvura", name: "Nestvůra", text: "V zemi se objevila nestvůra." },
   { max: 77, id: "spor", name: "Spor šlechticů", text: "Dva vlivní poddaní se hádají o hranice." },
   { max: 82, id: "nemoc", name: "Nemoc", text: "Ve vsi se šíří horečka." },
   { max: 87, id: "posel", name: "Posel frakce", text: "Frakce z okolí posílá posla: nabízí spojenectví, nebo hrozí.", pj: "Vyber frakci podle kraje." },

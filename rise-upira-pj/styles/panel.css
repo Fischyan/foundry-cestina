@@ -698,9 +698,9 @@ body.rup-phone .rup-nahled button { min-height: 44px; }
 .rup-panel .rup-body[data-tab="notes"] { container: rup-body / size; }
 .rup-panel .rup-split { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 0 14px; align-items: start; }
 /* Posouvá se jen seznam. Hlavní tlačítko nahoře a zápisník dole zůstávají na očích. */
-.rup-panel .rup-side { position: sticky; top: 0; display: flex; flex-direction: column; max-height: 100cqh; }
+.rup-panel .rup-side { position: sticky; top: 0; display: flex; flex-direction: column; max-height: 100cqh; overflow-y: auto; scrollbar-width: thin; }
 .rup-panel .rup-side > * { flex: 0 0 auto; }
-.rup-panel .rup-side > .rup-toc { flex: 0 1 auto; min-height: 90px; overflow-y: auto; scrollbar-width: thin; }
+.rup-panel .rup-side > .rup-toc { flex: 0 1 auto; min-height: min(240px, 40cqh); overflow-y: auto; scrollbar-width: thin; }
 .rup-panel .rup-read { min-width: 0; }
 .rup-panel .rup-read > article { margin: 0; }
 .rup-panel .rup-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0 0 8px; }
@@ -930,3 +930,17 @@ body.rup-phone .rup-phone-ok > .rup-phone-back {
 .rup-pamatuje-chat { margin: 0; font-style: italic; }
 .rup-pamatuje { position: fixed; z-index: 9999; top: 14vh; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(90vw, 40rem); padding: 10px 26px; pointer-events: none; text-align: center; color: #f3ead8; background: linear-gradient(90deg, transparent, rgb(8 10 12 / 88%) 12%, rgb(8 10 12 / 88%) 88%, transparent); font: 400 1.5rem/1.3 var(--rup-title-font); text-shadow: 0 1px 3px #000; animation: rup-pamatuje 7s ease both; }
 @keyframes rup-pamatuje { 0%, 100% { opacity: 0; } 8%, 85% { opacity: 1; } }
+
+/* 1.16: řádek „Čeká na tebe“, hvězdička inspirace a okno ceny */
+.rup-panel .rup-ceka { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--rup-gold); border-radius: 4px; background: var(--rup-bg-karta); font-size: 0.95em; }
+.rup-panel .rup-ceka > strong { flex: 1 0 100%; font-weight: normal; color: var(--rup-gold); }
+.rup-panel .rup-ceka > button { width: auto; min-height: 30px; margin: 0; padding: 3px 10px; text-align: left; white-space: normal; line-height: 1.3; }
+.rup-panel .rup-pc-hlava { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.rup-panel .rup-hvezda { flex: 0 0 36px; width: 36px; height: 36px; margin: 0; padding: 0; border-color: transparent; background: none; font-size: 1.15em; color: var(--rup-silver-dim); }
+.rup-panel .rup-hvezda.on { color: var(--rup-gold); }
+.rup-panel .rup-pc-zaco { color: var(--rup-text-dim); line-height: 1.3; }
+.rup-panel .rup-pc-state { flex-wrap: wrap; }
+.rup-phone .rup-panel .rup-hvezda { flex-basis: 44px; width: 44px; height: 44px; }
+.rup-offer-hlida { margin: .4rem 0; padding-left: 1.1rem; font-size: .92em; }
+.rup-panel .rup-side-foot > details.rup-more { margin: 0 0 4px; }
+.rup-panel .rup-side-foot > details.rup-more > summary { padding: 4px 0; }

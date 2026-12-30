@@ -1,6 +1,8 @@
 import { prelozNastaveni, sledujTexty, prelozVykreslovacPopisku, prelozOkno } from "./cesky.js";
 import { registrujBoj, filtrSAkcemi } from "./boj.js";
 import { SpolecneAkce } from "./akce.js";
+import { registrujNastaveniAkci, registrujZasahy } from "./zasahy.js";
+import { registrujNastaveniSchopnosti, registrujSchopnosti } from "./schopnosti.js";
 import { upravVyberCile } from "./cile.js";
 import { umisti, umistiBrzy } from "./umisteni.js";
 import { naplnit, naplnitKdyzPrazdna } from "./naplneni.js";
@@ -125,6 +127,8 @@ Hooks.once("init", () => {
     hint: "Když na tebe v boji přijde řada, ukáže se přes obrazovku krátký nápis.",
     scope: "client", config: true, type: Boolean, default: true
   });
+  registrujNastaveniAkci();
+  registrujNastaveniSchopnosti();
   game.modules.get(ID).api = { naplnit, mojeFigurka };
 });
 
@@ -148,11 +152,13 @@ Hooks.on("bg3HudRegistrationComplete", () => {
 });
 
 Hooks.once("ready", async () => {
+  registrujZasahy();
   if (!jeZapnuto()) {
     if (game.user.isGM) ui.notifications.warn("Lišta jako v Baldur's Gate 3 potřebuje zapnuté moduly BG3 Inspired HUD – Core a D&D5e.");
     return;
   }
   registrujBoj();
+  registrujSchopnosti();
   sledujTexty(() => {
     upravVyberCile();
     schovejStare();

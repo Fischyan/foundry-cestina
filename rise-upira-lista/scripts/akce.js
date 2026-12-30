@@ -1,4 +1,6 @@
 import { pouzito, sprint, uhyb, vBoji } from "./boj.js";
+import { ZARIDI, akceZaridi, soStrceni } from "./zasahy.js";
+import { vcasnyUstup } from "./schopnosti.js";
 
 /** Akce, které má každý. Texty jsou zkrácené a sedí s tahákem pro hráče. */
 const AKCE = [
@@ -14,10 +16,6 @@ const AKCE = [
 
 const bezpecne = text => foundry.utils.escapeHTML(String(text));
 
-function soStrceni(postava) {
-  return 8 + (postava.system.abilities?.str?.mod ?? 0) + (postava.system.attributes?.prof ?? 0);
-}
-
 async function zprava(postava, figurka, akce, jakoBonus) {
   const navic = akce.id === "strceni"
     ? `<p>Cíl hází záchranu Síly nebo Obratnosti (vybere si) proti <strong>SO ${soStrceni(postava)}</strong>.</p>` : "";
@@ -30,6 +28,12 @@ async function zprava(postava, figurka, akce, jakoBonus) {
 export async function proved(postava, figurka, id, { bonus = false } = {}) {
   const akce = AKCE.find(a => a.id === id);
   if (!akce || !postava?.isOwner) return;
+  if (await vcasnyUstup(postava, id, bonus)) bonus = true;
+  const naMape = figurka?.document ?? postava.getActiveTokens?.(true, true)?.[0];
+  if (ZARIDI[id] && akceZaridi() && naMape) {
+    if (await ZARIDI[id](naMape)) pouzito(postava, bonus ? "bonus" : "action", { utok: !!akce.utok });
+    return;
+  }
   if (id === "skryvani" || id === "hledani") {
     const hod = await postava.rollSkill({ skill: id === "skryvani" ? "ste" : "prc" });
     if (!hod?.length) return; // hráč okno s hodem zavřel
@@ -37,7 +41,9 @@ export async function proved(postava, figurka, id, { bonus = false } = {}) {
   await zprava(postava, figurka, akce, bonus);
   if (id === "sprint") sprint(postava);
   if (id === "uhyb") {
-    await postava.toggleStatusEffect("dodging", { active: true });
+    const ucinek = await postava.toggleStatusEffect("dodging", { active: true });
+    // Značka, podle které PJ úhyb uklidí i tehdy, když boj skončí dřív než další tah.
+    if (ucinek?.setFlag) await ucinek.setFlag("rise-upira-lista", "druh", "uhyb");
     uhyb(postava);
   }
   pouzito(postava, bonus ? "bonus" : "action", { utok: !!akce.utok });

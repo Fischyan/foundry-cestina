@@ -12,10 +12,25 @@ import { Stul, initStul } from "./stul.js";
 import { Pravidla } from "./pravidla.js";
 import { Boj, initBoj } from "./boj.js";
 import { Kontrola } from "./kontrola.js";
-import { Vyroba, hlidejVyrobu } from "./vyroba.js";
+import { Vyroba, hlidejVyrobu, nasob, viditelny } from "./vyroba.js";
 import "./skryta-jmena.js";
 import "./korist.js";
 import { Obrazky } from "./obrazky.js";
+import { initVrstvy } from "./vrstvy.js";
+import { initZbrane } from "./zbrane.js";
+import { initBojKlik } from "./boj-klik.js";
+import { Figurky, initFigurky } from "./figurky.js";
+import { Zapisnik, initZapisnik } from "./zapisnik.js";
+import { Mstitel, initMstitel } from "./mstitel.js";
+import { Karavany, initKaravany } from "./karavany.js";
+import { Zakazky, Dluhy, initZakazky } from "./zakazky.js";
+import { Drazba, initDrazba } from "./drazba.js";
+import { initVeci } from "./veci.js";
+import { initScena } from "./scena.js";
+import { initRezie } from "./rezie.js";
+import { initDruzinaHod } from "./druzina-hod.js";
+import { registrujFunkce, zapnuto, prepni } from "./funkce.js";
+import { html as mistaHtml, spustAkci, prijmi, doKarty } from "./mista.js";
 
 const MOD = "rise-upira-pj";
 const W = "world";
@@ -430,10 +445,11 @@ const Crafting = {
   async render(j) {
     j ??= findJournal("recipes");
     if (!j) return;
-    const cats = [...new Set(this.recipes().map((r) => r.cat))];
+    const videt = this.recipes().filter(viditelny); // hráči deník čtou, proto jen to, co smí vidět
+    const cats = [...new Set(videt.map((r) => r.cat))];
     const html = cats
       .map((c) => {
-        const rows = this.recipes()
+        const rows = videt
           .filter((r) => r.cat === c)
           .map((r) => {
             const parts = (r.parts ?? []).map((p) => `${p.qty}× ${esc(p.name)}`).join(", ");
@@ -561,7 +577,7 @@ ${html}`
       ui.notifications.warn("Výrobu dokončí PJ – teď není připojený. Hod je v chatu.");
       return;
     }
-    game.socket.emit(SOCKET, { type: "craft", actorId: actor.id, recipeId: r.id, total, userId: game.user.id, spellId: opts.spellId ?? null });
+    game.socket.emit(SOCKET, { type: "craft", actorId: actor.id, recipeId: r.id, total, userId: game.user.id, spellId: opts.spellId ?? null, kusu: r.kusu ?? 1 });
     return "odeslano";
   },
   /** Výsledky se zpracují po jednom: dva hody za sebou nesmí vzít tytéž suroviny dvakrát. */
@@ -689,7 +705,7 @@ const Harvest = {
     const dc = this.dc(cr);
     let rolls;
     try {
-      rolls = await actor.rollSkill({ skill: h.skill });
+      rolls = await actor.rollSkill({ skill: h.skill }, h.bezOkna ? { configure: false } : {});
     } catch (e) {
       console.error(MOD, e);
     }
@@ -849,14 +865,16 @@ const Session = {
       })
     });
     const prep = findJournal("prep");
-    if (prep)
+    const navic = await doKarty("zacatek", s.no);
+    if (prep || navic.html || navic.buttons.length)
       await ChatMessage.create({
         whisper: ChatMessage.getWhisperRecipients("GM"),
         content: card({
           kind: "auto",
           icon: "fa-scroll",
           title: "Pro PJ: příprava",
-          body: `<p>@UUID[${prep.uuid}]{${esc(prep.name)}}</p>${frontWarnings()}`
+          body: `${prep ? `<p>@UUID[${prep.uuid}]{${esc(prep.name)}}</p>` : ""}${frontWarnings()}${navic.html}`,
+          buttons: navic.buttons
         })
       });
     await Svet.zacatek(s.no).catch((x) => console.error(MOD, x));
@@ -880,6 +898,7 @@ const Session = {
     const table = Stul.summary();
     const list = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
     const tableHtml = `${table.nezaznelo?.length ? `<h4>Tajemství, která nezazněla (${table.nezaznelo.length})</h4><p>Nabídnou se příště.</p>` : ""}${table.doresit.length ? `<h4>Dořešit</h4>${list(table.doresit)}` : ""}`;
+    const navic = await doKarty("konec", s.no);
     await ChatMessage.create({
       whisper: ChatMessage.getWhisperRecipients("GM"),
       content: card({
@@ -887,8 +906,8 @@ const Session = {
         icon: "fa-flag-checkered",
         title: `Konec sezení ${s.no || ""}`,
         sub: gameDate(),
-        body: `${tableHtml}${frakceNaKonci()}<h4>Reputace</h4>${rnHtml}<h4>Pokladna</h4><p>Příjmy ${num(inc)} zl, výdaje ${num(exp)} zl (${lg.length} záznamů).</p><h4>Co se blíží ve světě</h4><p>${Fronts.list().map((c) => `${esc(c.name)} ${c.value}/${c.max}`).join(" · ") || "–"}</p><p><em>Zápis a aktualizaci všeho udělá Claude z nahrávky. Události, kterým družina nezabránila, můžeš posunout tady:</em></p>`,
-        buttons: [{ label: "Co se blíží ve světě", icon: "fa-clock", action: "panel", arg: "fronts" }]
+        body: `${navic.html}${tableHtml}${frakceNaKonci()}<h4>Reputace</h4>${rnHtml}<h4>Pokladna</h4><p>Příjmy ${num(inc)} zl, výdaje ${num(exp)} zl (${lg.length} záznamů).</p><h4>Co se blíží ve světě</h4><p>${Fronts.list().map((c) => `${esc(c.name)} ${c.value}/${c.max}`).join(" · ") || "–"}</p><p><em>Zápis a aktualizaci všeho udělá Claude z nahrávky. Události, kterým družina nezabránila, můžeš posunout tady:</em></p>`,
+        buttons: [...navic.buttons, { label: "Co se blíží ve světě", icon: "fa-clock", action: "panel", arg: "fronts" }]
       })
     });
   }
@@ -1105,11 +1124,43 @@ const OPENINGS = [
 ];
 const randomOpening = () => OPENINGS[Math.floor(Math.random() * OPENINGS.length)];
 
+/** Co je jídlo a voda na den. Stejný seznam začátků názvů má makro Konec dne, musí zůstat shodný. */
+const JIDLO = ["ishaedhový chléb", "zásoby", "datle", "vydatné jídlo"];
+const VODA = ["voda (1 den)"];
 function suppliesOf(actor) {
-  return {
-    food: itemQty(actor, "Zásoby (1 den)") + itemQty(actor, "Ishaedhový chléb"),
-    water: itemQty(actor, "Voda (1 den)")
-  };
+  const dni = (zacatky) => actor.items.reduce((s, i) => s + (zacatky.some((z) => i.name.toLocaleLowerCase("cs").startsWith(z)) ? kusu(i) : 0), 0);
+  return { food: dni(JIDLO), water: dni(VODA) };
+}
+
+/** Soustředění a stavy postavy, jak se jmenují ve hře. Únava má vlastní štítek. */
+function stavy(a) {
+  const jmena = new Set();
+  for (const id of a.statuses ?? []) {
+    if (["exhaustion", "concentrating"].includes(id)) continue;
+    const s = CONFIG.statusEffects?.find?.((x) => x.id === id);
+    if (s?.name) jmena.add(game.i18n.localize(s.name));
+  }
+  const kouzla = [...(a.concentration?.items ?? [])].map((i) => i.name);
+  return { soustredeni: a.statuses?.has?.("concentrating") || kouzla.length ? kouzla.join(", ") || "ano" : "", stavy: [...jmena] };
+}
+/** Jedna věta, za co postava dostává inspiraci: vlastní text na kartě (vlajka world.rupInspirace), jinak ideál, pouto nebo zázemí. */
+function zaCo(a) {
+  const d = a.system.details ?? {};
+  const text = (h) => (new DOMParser().parseFromString(String(h ?? ""), "text/html").body.textContent ?? "").replace(/\s+/g, " ").trim();
+  const zazemi = typeof d.background === "string" ? d.background : (d.background?.name ?? "");
+  const v = text(a.getFlag(W, "rupInspirace")) || text(d.ideal) || text(d.bond) || (zazemi ? `Čin, který sedí k zázemí ${zazemi}.` : "Dobrý nápad nebo silná scéna.");
+  return v.length > 140 ? `${v.slice(0, 139)}…` : v;
+}
+/** Hvězdička: dá inspiraci, nebo ji vezme zpátky. Zprávu vidí hráč postavy a PJ. */
+async function prepniInspiraci(actor) {
+  if (!actor) return;
+  const ma = !!actor.system.attributes.inspiration;
+  await actor.update({ "system.attributes.inspiration": !ma });
+  if (ma) return;
+  await ChatMessage.create({
+    whisper: game.users.filter((u) => u.isGM || actor.testUserPermission(u, "OWNER")).map((u) => u.id),
+    content: card({ kind: "info", icon: "fa-star", title: "Heroická inspirace", sub: esc(actor.name), body: "<p>Za dobrý nápad nebo silnou scénu. Můžeš ji utratit a jednu kostku hodit znovu.</p>" })
+  });
 }
 
 function weatherText() {
@@ -1147,7 +1198,7 @@ const TABS = [
 
 const MORE = [
   ["Při hře", [
-    ["fight", "Síla boje", "fa-skull-crossbones", "Zvládne to družina?"],
+    ["fight", "Boj", "fa-skull-crossbones", "Začít, skončit a jak bude těžký"],
     ["time", "Čas a počasí", "fa-cloud-sun", "Posunout čas, vylosovat počasí"],
     ["craft", "Výroba", "fa-hammer", "Běžné věci, velká díla, suroviny"],
     ["ledger", "Pokladna", "fa-coins", "Kdo má kolik, příjmy a výdaje"]
@@ -1199,6 +1250,11 @@ class PJPanel extends ApplicationV2 {
       rule: PJPanel.guard((panel, t) => Pravidla.action(panel, t)),
       boj: PJPanel.guard((panel, t) => Boj.action(panel, t)),
       check: PJPanel.guard((panel, t) => Kontrola.action(panel, t)),
+      inspirace: PJPanel.guard(async (panel, t) => {
+        await prepniInspiraci(game.actors.get(t.dataset.id));
+        await panel.render();
+      }),
+      misto: PJPanel.guard((panel, t) => spustAkci(panel, t)),
       sessionStart: PJPanel.#onSessionStart,
       sessionEnd: PJPanel.#onSessionEnd,
       sceneView: PJPanel.#onSceneView,
@@ -1284,21 +1340,20 @@ class PJPanel extends ApplicationV2 {
     return PJPanel.guard((panel, t) => fn.call(panel, null, t));
   }
 
-  static open() {
+  static open(tab = null, page = null) {
     if (!game.user?.isGM) {
       ui.notifications.warn("Tenhle panel je jen pro PJ.");
       return null;
     }
     this.instance ??= new PJPanel();
-    this.instance.render({ force: true });
+    if (tab) this.instance.show(tab, page);
+    else this.instance.render({ force: true });
     return this.instance;
   }
 
   /** Otevře panel rovnou na záložce, u Frakcí i na stránce (stul, frakce, svet, panstvi, kronika). */
   static openTab(tab, page = null) {
-    const p = this.open();
-    if (p && tab) p.show(tab, page);
-    return p;
+    return this.open(tab, page);
   }
   show(tab, page = null) {
     if (frakceApi() && VE_FRAKCICH[tab]) [tab, page] = ["frakce", VE_FRAKCICH[tab]];
@@ -1306,7 +1361,7 @@ class PJPanel extends ApplicationV2 {
     if (tab === "frakce" && page) this.frakce().page = page;
     if (tab !== this.tab || page) this.scrollTo = "top";
     this.tab = tab;
-    return this.render();
+    return this.render({ force: true });
   }
   /** Obsah záložky Frakce. Stará se o něj modul Panství, panel mu jen půjčuje místo. */
   frakce() {
@@ -1410,7 +1465,7 @@ class PJPanel extends ApplicationV2 {
     return Pravidla.render(this);
   }
   async _tab_fight() {
-    return Boj.render(this);
+    return (await mistaHtml("boj", this)) + (await Boj.render(this));
   }
   async _tab_check() {
     return Kontrola.render(this);
@@ -1419,7 +1474,7 @@ class PJPanel extends ApplicationV2 {
   async _tab_frakce() {
     const v = this.frakce();
     this._frakceMisto = `${v.page}/${v.sub}`;
-    return v.html({ svet: v.page === "svet" ? `<h2>Hlavní události</h2>${await this._tab_fronts()}` : "" });
+    return v.html({ svet: v.page === "svet" ? `<h2>Hlavní události</h2>${await this._tab_fronts()}${await mistaHtml("svet", this)}` : "" });
   }
 
   async _tab_more() {
@@ -1434,7 +1489,7 @@ class PJPanel extends ApplicationV2 {
     const phone = document.body.classList.contains("rup-phone")
       ? `<h3>Telefon</h3><div class="rup-buttons"><button type="button" data-action="phoneZoom" data-d="-1"><i class="fa-solid fa-magnifying-glass-minus"></i> Menší písmo</button><button type="button" data-action="phoneZoom" data-d="1"><i class="fa-solid fa-magnifying-glass-plus"></i> Větší písmo</button><button type="button" data-action="refresh"><i class="fa-solid fa-rotate"></i> Načíst panel znovu</button></div>`
       : "";
-    return `${groups}${extra ? `<h3>Jiná okna</h3><div class="rup-buttons">${extra}</div>` : ""}${phone}`;
+    return `${groups}${await mistaHtml("nastroje", this)}${extra ? `<h3>Jiná okna</h3><div class="rup-buttons">${extra}</div>` : ""}${phone}`;
   }
 
   async _tab_notes() {
@@ -1463,22 +1518,27 @@ class PJPanel extends ApplicationV2 {
   }
 
   async _tab_overview() {
-    const party = partyActors()
-      .map((a) => {
+    const karticky = await Promise.all(partyActors()
+      .map(async (a) => {
         const hp = a.system.attributes.hp;
         const pct = hp.max ? Math.max(0, Math.min(100, Math.round((hp.value / hp.max) * 100))) : 0;
         const exh = a.system.attributes.exhaustion ?? 0;
         const con = Number(a.getFlag(W, "contam") ?? 0);
         const sup = suppliesOf(a);
         const state = [exh ? `<b class="exh">Únava ${exh}</b>` : "", con ? `<b class="con">Kontaminace ${con}</b>` : ""].filter(Boolean).join(" ") || `<span class="rup-ok">bez únavy i kontaminace</span>`;
+        const st = zapnuto("stavyDruziny") ? stavy(a) : { soustredeni: "", stavy: [] };
+        const dalsi = `${st.soustredeni ? `<b class="con">Soustředění: ${esc(st.soustredeni)}</b>` : ""}${st.stavy.map((x) => `<b class="exh">${esc(x)}</b>`).join("")}`;
+        const insp = !!a.system.attributes.inspiration;
+        const hvezda = zapnuto("hvezdicka") ? `<button type="button" class="rup-hvezda ${insp ? "on" : ""}" aria-pressed="${insp}" data-action="inspirace" data-id="${a.id}" aria-label="${insp ? "Má inspiraci, vzít zpátky" : "Dát inspiraci"}: ${esc(a.name)}" data-tooltip="${insp ? "Má inspiraci. Klik ji vezme zpátky." : "Dát heroickou inspiraci"}"><i class="fa-${insp ? "solid" : "regular"} fa-star"></i></button>` : "";
         return `<div class="rup-pc">
-<a class="rup-pc-name" data-action="openSheet" data-uuid="${a.uuid}"><img src="${esc(a.img)}" alt=""> ${esc(a.name)}</a>
+<div class="rup-pc-hlava"><a class="rup-pc-name" data-action="openSheet" data-uuid="${a.uuid}"><img src="${esc(a.img)}" alt=""> ${esc(a.name)}</a>${hvezda}</div>
+${hvezda && !insp ? `<small class="rup-pc-zaco">Inspirace: ${esc(zaCo(a))}</small>` : ""}
 <div class="rup-hp ${pct <= 25 ? "low" : ""}"><span style="width:${pct}%"></span><em>${hp.value}/${hp.max}</em></div>
-<div class="rup-pc-row rup-pc-state">${state}</div>
+<div class="rup-pc-row rup-pc-state">${state}</div>${dalsi ? `<div class="rup-pc-row rup-pc-state">${dalsi}</div>` : ""}
 <div class="rup-pc-row rup-pc-stats"><span>${num(purseGp(a))} zl</span><span class="${sup.food < 2 ? "rup-warn" : ""}">jídlo: ${dny(sup.food)}</span><span class="${sup.water < 2 ? "rup-warn" : ""}">voda: ${dny(sup.water)}</span></div>
-</div>`;
-      })
-      .join("");
+${await mistaHtml("postava", a)}</div>`;
+      }));
+    const party = karticky.join("");
     const alerts = this.alerts().filter((a) => a.lvl !== "info");
     const fronts = Fronts.list()
       .sort((a, b) => b.value / b.max - a.value / a.max)
@@ -1499,6 +1559,7 @@ ${tile("macro", "fa-biohazard", "Opar: kontaminace postav", 'data-name="Kontamin
 </div>
 ${alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lvl}"><i class="fa-solid ${a.icon}"></i> ${a.text}</li>`).join("")}</ul>` : ""}
 <div class="rup-party">${party || "<p>Žádná hráčská postava.</p>"}</div>
+${await mistaHtml("druzina", this)}
 <h3>Když jdou spát</h3><ol class="rup-night">
 <li><button type="button" data-action="macro" data-name="Konec dne – přežití"><i class="fa-solid fa-bowl-food"></i> ${konecDne().label}</button></li>
 ${konecDne().nove ? "" : `<li><span>Hráči si na své kartě dají Dlouhý odpočinek</span></li>`}
@@ -2008,7 +2069,7 @@ hlidejVyrobu(() => [CraftApp.instance, PJPanel.instance?.tab === "craft" ? PJPan
 // Odškrtnutí na telefonu se hned ukáže i na počítači (a naopak).
 let redraw = null;
 Hooks.on("updateJournalEntry", (j) => {
-  if (!["stul", "prep"].includes(j.getFlag(W, "rupRole"))) return;
+  if (!["stul", "prep", "svet-pj"].includes(j.getFlag(W, "rupRole"))) return;
   clearTimeout(redraw);
   redraw = setTimeout(() => {
     const p = PJPanel.instance;
@@ -2016,13 +2077,30 @@ Hooks.on("updateJournalEntry", (j) => {
   }, 250);
 });
 
-initSvet({ partyActors, findJournal, ensureJournal, setPage, nexusFactions, Renown, Session });
-initAutomation({
-  Stul, PJPanel, Renown, Ledger, Session, Fronts, changeMoney, findJournal, ensureJournal, setPage, partyActors, gameDate,
+/** Stejné závislosti dostane každý soubor. Popis je v ZÁVISLOSTI.md u stavby 1.16. */
+const D = {
+  Stul, PJPanel, Renown, Ledger, Session, Fronts, Weather, Crafting, Boj, Svet, Vyroba, Notes, Nahled, Obrazky,
+  changeMoney, findJournal, ensureJournal, setPage, partyActors, gameDate, partOfDay, advance, around, runMacro,
   esc, num, level, purseGp, deleriumOf, suppliesOf, currentKraj, nexusFactions, secondsPerDay, MOD, W
-});
+};
+initSvet(D);
+initAutomation(D);
+initVrstvy();
+initZbrane();
+initBojKlik(D);
+initFigurky(D);
+initZapisnik(D);
+initMstitel(D);
+initKaravany(D);
+initZakazky(D);
+initDrazba(D);
+initVeci();
+initScena(D);
+initRezie(D);
+initDruzinaHod(D);
 
 Hooks.once("init", () => {
+  registrujFunkce();
   registerShopSettings();
   initOpar();
   game.settings.register(MOD, "session", {
@@ -2142,6 +2220,7 @@ Hooks.once("ready", async () => {
     Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate, currentKraj,
     // Pro Clauda: celý stav kampaně jedním voláním a balíček změn po sezení (jde vrátit).
     Svet, Notes, Phone, Nahled, Stul, Pravidla, Boj, Kontrola, Obrazky,
+    Figurky, Zapisnik, Mstitel, Karavany, Zakazky, Dluhy, Drazba, zapnuto, prepni,
     snapshot, Bundle, applyBundle: (b, o) => Bundle.apply(b, o), undoBundle: (o) => Bundle.undo(o)
   };
   initShop();
@@ -2161,10 +2240,11 @@ Hooks.once("ready", async () => {
       else if (!msg.ok) ui.notifications.warn("Na výrobu už chybí suroviny, nic se nezměnilo.");
       return o.rendered && o.render();
     }
+    await prijmi(msg, odesilatel);
     if (!game.users.activeGM?.isSelf) return;
     if (msg?.type === "craft") {
       const actor = game.actors.get(msg.actorId);
-      const r = Crafting.recipes().find((x) => x.id === msg.recipeId);
+      const r = nasob(Crafting.recipes().find((x) => x.id === msg.recipeId), msg.kusu);
       const user = game.users.get(kdo);
       if (!actor || !r || !user || !actor.testUserPermission(user, "OWNER")) return;
       let ok = false;

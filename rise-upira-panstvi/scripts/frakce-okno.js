@@ -213,7 +213,7 @@ function cekaNaPJ(D) {
   const splnene = D.f.filter((f) => f.plan && f.plan.hodnota >= f.plan.dilku);
   const rozhodni = D.karty.filter((k) => k.stav !== "stul");
   const html = [
-    ...splnene.map((f) => `<article class="rise-karta problem"><header><h3>${esc(f.jmeno)}: ${esc(f.plan.nazev)}</h3><span class="rise-stitek">Plán je hotový</span></header><p>${esc(f.plan.splneno)}</p>${f.plan.zprava ? `<p class="rise-hacek">Hráči uslyší: „${esc(f.plan.zprava)}“</p>` : ""}<div class="rise-tl">${tl("stalose", { id: f.id }, "fa-check", "Stalo se")}${tl("odlozit", { id: f.id }, "fa-hourglass-half", "Odložit")}</div></article>`),
+    ...splnene.map((f) => `<article class="rise-karta problem"><header><h3>${esc(f.jmeno)}: ${esc(f.plan.nazev)}</h3><span class="rise-stitek">Plán je hotový</span></header><p>${esc(f.plan.splneno)}</p>${f.plan.zprava ? `<p class="rise-hacek">Hráči uslyší: „${esc(f.plan.zprava)}“</p>` : ""}<div class="rise-tl">${tl("stalose", { id: f.id }, "fa-check", "Stalo se")}${tl("odlozit", { id: f.id }, "fa-hourglass-half", "Odložit o 4 týdny")}</div></article>`),
     ...zadosti(D).map(({ f, a, h }) => `<article class="rise-karta slyseni"><header><h3>${esc(a.name)} žádá: ${esc(f.hodnosti[h].nazev)}</h3><span class="rise-stitek">Cech</span></header><p>${esc(f.jmeno)} · zásluhy ${f.zasluhy?.[a.id] ?? 0} · pověst ${f.povest}${f.hodnosti[h].podminka ? ` · ${esc(f.hodnosti[h].podminka)}` : ""}</p><div class="rise-tl"><button type="button" data-action="frkHodnost" data-id="${f.id}" data-actor="${a.id}" data-h="${h}"><i class="fa-solid fa-check"></i> Přijmout${f.hodnosti[h].prispevek ? ` (−${num(f.hodnosti[h].prispevek)} zl)` : ""}</button><button type="button" data-action="frkOdmitnout" data-id="${f.id}" data-actor="${a.id}">Ještě ne</button></div></article>`),
     ...rozhodni.map((k) => karta(k, D, true))
   ].join("");
@@ -255,7 +255,7 @@ ${pozdeji.length ? `<details class="rise-vic" data-keep="rise-pozdeji"><summary>
 export function svet(D, ui, vPanelu = false) {
   const fr = vPanelu ? [] : fronty(D);
   const plany = D.f.filter((f) => f.plan && f.plan.hodnota < f.plan.dilku).sort((a, b) => b.plan.hodnota / b.plan.dilku - a.plan.hodnota / a.plan.dilku);
-  const tabulka = `<table class="rup-table"><tbody>${plany.map((f) => `<tr><td>${ikona(f, "maly")} ${esc(f.jmeno)}<br><small>${esc(f.plan.nazev)}</small></td><td>${dilky(f.plan)}</td><td class="rise-kroky">${tl("plan", { id: f.id, o: -1 }, "fa-minus", "", "rise-krok")}${tl("plan", { id: f.id, o: 1 }, "fa-plus", "", "rise-krok")}</td></tr>`).join("")}</tbody></table>`;
+  const tabulka = `<table class="rup-table"><tbody>${plany.map((f) => `<tr><td>${ikona(f, "maly")} ${esc(f.jmeno)}<br><small>${esc(f.plan.nazev)}${f.odlozeno ? ` · odloženo do ${gameDate(f.odlozeno)}` : ""}</small></td><td>${dilky(f.plan)}</td><td class="rise-kroky">${tl("plan", { id: f.id, o: -1 }, "fa-minus", "", "rise-krok")}${tl("plan", { id: f.id, o: 1 }, "fa-plus", "", "rise-krok")}</td></tr>`).join("")}</tbody></table>`;
   return `<h2>${vPanelu ? "Co chystají frakce" : "Co se děje ve světě"}</h2>
 ${fr.length ? `<div class="rise-fronty">${fr.map((c) => `<div><strong>${esc(c.name)}</strong>${dilky({ hodnota: c.value, dilku: c.max })}</div>`).join("")}</div><p class="rise-mala">Hlavní události posouváš jen ty v PJ panelu.</p>` : ""}
 ${vPanelu ? tabulka : `<details class="rise-vic" ${ui.plany ? "open" : ""} data-ui="plany"><summary>Plány frakcí (${plany.length})</summary>${tabulka}</details>`}

@@ -3,6 +3,8 @@
 
 import { card } from "./ui.js";
 import { Svet } from "./svet.js";
+import { doKarty } from "./mista.js";
+import { zapnuto } from "./funkce.js";
 
 let D; // závislosti z main.js
 const panstvi = () => {
@@ -408,6 +410,16 @@ export const konecDne = () => {
   return { nove, label: nove ? "Konec dne: jídlo, spánek a posun do rána" : "Konec dne: odečíst jídlo a vodu" };
 };
 
+/** Mluví zápis v kalendáři o téže události jako plná fronta? Pak stačí říct to jednou. Poznává se podle začátků dlouhých slov v názvu fronty. */
+export function stejnaUdalost(fronta, udalosti) {
+  const slova = (t) => String(t ?? "").toLocaleLowerCase("cs").match(/\p{L}{5,}/gu) ?? [];
+  const nazev = slova(fronta.name);
+  return nazev.length > 0 && udalosti.some((u) => {
+    const text = slova(u.co);
+    return nazev.every((n) => text.some((t) => t.slice(0, 5) === n.slice(0, 5)));
+  });
+}
+
 async function onWorldTime(worldTime, delta) {
   if (!game.user.isGM || !game.users.activeGM?.isSelf || !delta || delta < 0) return;
   const spd = D.secondsPerDay();
@@ -415,13 +427,17 @@ async function onWorldTime(worldTime, delta) {
   if (days <= 0) return;
   const moved = game.settings.get(D.MOD, "frontsAuto") ? await D.Fronts.tickDays(days) : [];
   const udalosti = Svet.mezi(worldTime - delta, worldTime);
-  if (!game.settings.get(D.MOD, "dayCard") && !moved.length && !udalosti.length) return;
+  const navic = await doKarty("novyDen", { od: worldTime - delta, po: worldTime, dny: days });
+  const neco = moved.length || udalosti.length || navic.html || navic.buttons.length;
+  if (!game.settings.get(D.MOD, "dayCard") && !neco) return;
   // Více posunů rychle za sebou = jedna karta.
-  if (Date.now() - lastDayCard < 1500 && !moved.length && !udalosti.length) return;
+  if (Date.now() - lastDayCard < 1500 && !neco) return;
   lastDayCard = Date.now();
   const { esc } = D;
-  const frontHtml = moved.length
-    ? `<h4>Ve světě se něco pohnulo</h4><ul>${moved.map((m) => `<li${m.full ? ' class="rup-err"' : ""}>${esc(m.name)}: +${m.n} → ${m.value}/${m.max}${m.full ? " – <strong>nastává její událost!</strong>" : ""}</li>`).join("")}</ul>`
+  // Plná fronta, o které ten den mluví i kalendář, se nehlásí podruhé.
+  const hlasit = zapnuto("jednaZprava") ? moved.filter((m) => !(m.full && stejnaUdalost(m, udalosti))) : moved;
+  const frontHtml = hlasit.length
+    ? `<h4>Ve světě se něco pohnulo</h4><ul>${hlasit.map((m) => `<li${m.full ? ' class="rup-err"' : ""}>${esc(m.name)}: +${m.n} → ${m.value}/${m.max}${m.full ? " – <strong>nastává její událost!</strong>" : ""}</li>`).join("")}</ul>`
     : "";
   const low = D.partyActors().filter((a) => {
     const s = D.suppliesOf(a);
@@ -437,9 +453,10 @@ async function onWorldTime(worldTime, delta) {
       icon: "fa-sun",
       title: days > 4 ? `Uplynulo ${days} dní` : days > 1 ? `Uplynuly ${days} dny` : "Nový den",
       sub: D.gameDate(),
-      body: `${frontHtml}${Svet.html(udalosti)}${low.length ? `<p class="rup-warn">Bez jídla nebo vody: ${low.map((a) => esc(a.name)).join(", ")}</p>` : ""}${hotovo ? "" : "<p>Jídlo a voda za včerejšek: ťukni, jen jestli jsi to neudělal už večer.</p>"}`,
+      body: `${frontHtml}${Svet.html(udalosti)}${navic.html}${low.length ? `<p class="rup-warn">Bez jídla nebo vody: ${low.map((a) => esc(a.name)).join(", ")}</p>` : ""}${hotovo ? "" : "<p>Jídlo a voda za včerejšek: ťukni, jen jestli jsi to neudělal už večer.</p>"}`,
       buttons: [
         ...(hotovo ? [] : [{ label: days > 1 ? "Konec dne: jídlo a voda" : "Konec dne: odečíst jídlo a vodu", icon: "fa-bowl-food", action: "macro", arg: KONEC_DNE }]),
+        ...navic.buttons,
         { label: "Otevřít Družinu", icon: "fa-users", action: "panel", arg: "overview" }
       ]
     })

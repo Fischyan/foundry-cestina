@@ -1,7 +1,9 @@
-// Říše upíra – běh světa: kalendář událostí, paměť postav a frakcí (ozvěny) s hláškou pro hráče, pověst v obchodech a co na to soupeři.
+// Říše upíra – běh světa: kalendář událostí, paměť postav a frakcí (ozvěny) s hláškou pro hráče, otázka u ohně, pověst v obchodech a co na to soupeři.
 // Modul sám žádný příběh neobsahuje. Obsah leží jen v deníku PJ (role „svet-pj“), který hráči nevidí.
 
 import { card, CARD_ACTIONS } from "./ui.js";
+import { zapnuto } from "./funkce.js";
+import { pridej, naAkci } from "./mista.js";
 
 const MOD = "rise-upira-pj";
 const W = "world";
@@ -11,7 +13,7 @@ const VYHASNE_PO = 4;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 let D; // závislosti z main.js
 
-const prazdny = () => ({ kalendar: [], ozveny: [], obchody: {}, vyrizeno: [] });
+const prazdny = () => ({ kalendar: [], ozveny: [], obchody: {}, vyrizeno: [], otazky: [] });
 /** „2. 11. 682“ na číslo, které jde porovnávat. */
 export const cisloDne = (text) => {
   const m = String(text ?? "").match(/(\d+)\.\s*(\d+)\.\s*(\d+)/);
@@ -65,6 +67,7 @@ export const Svet = {
     const podle = new Map();
     for (const o of d.ozveny) for (const jm of String(o.pamatuje || "svět").split(",").map((x) => x.trim()).filter(Boolean)) podle.set(jm, [...(podle.get(jm) ?? []), o]);
     await D.setPage(j, "Kdo si co pamatuje", `<h1>Kdo si co pamatuje</h1>${[...podle].sort(([a], [b]) => a.localeCompare(b, "cs")).map(([jm, l]) => `<h2>${esc(jm)}</h2><ul>${l.map((o) => `<li>${this.radek(o)}</li>`).join("")}</ul>`).join("") || "<p>Zatím nikdo nic.</p>"}`);
+    if (d.otazky.length) await D.setPage(j, "Otázky u ohně", `<h1>Otázky u ohně</h1><p>Když jde družina spát, panel nabídne jednu. Žádná se neopakuje.</p>${tab(["Pro koho", "Otázka", "Kdo ji dostal"], d.otazky.map((o) => radek([o.komu || "kdokoli", o.text, o.dostal ?? ""])))}`);
   },
 
   radek(o) {
@@ -96,6 +99,10 @@ export const Svet = {
     for (const o of l) if (!vyber.some((x) => x.kdo === o.kdo)) vyber.push(o);
     for (const o of l) if (!vyber.includes(o)) vyber.push(o);
     return vyber.slice(0, NEJVYS_OZVEN);
+  },
+  /** Ozvěny, které v přípravě patří právě k tomuhle sezení. */
+  dnesni(no) {
+    return this.denik() ? this.naDnes(no).filter((o) => o.jak && new RegExp(`\\bS${no}\\b`).test(o.kdy ?? "")) : [];
   },
   async pridejOzveny(nove) {
     const d = this.data();
@@ -229,6 +236,45 @@ ${o && !o.zname ? (o.frakce ? `<p class="rup-hint">Tuhle frakci hráči ještě 
     });
   },
 
+  /* --- Otázka u ohně --- */
+  /** Vybere postavu, která dostala otázek nejmíň, a k ní otázku. Osobní se střídají s těmi pro kohokoli. */
+  otazka({ krome = [], d = this.data() } = {}) {
+    const pocet = (a) => d.otazky.filter((o) => o.dostal === a.name).length;
+    const naposled = (a) => d.otazky.reduce((m, o) => (o.dostal === a.name ? Math.max(m, Number(o.poradi) || 0) : m), 0);
+    const lide = D.partyActors().filter((a) => hraciPostavy(a).length).sort((a, b) => pocet(a) - pocet(b) || naposled(a) - naposled(b) || a.name.localeCompare(b.name, "cs"));
+    for (const a of lide) {
+      const volne = d.otazky.filter((o) => !o.dostal && !krome.includes(o.id) && (!o.komu || a.name.startsWith(o.komu)));
+      const osobni = volne.filter((o) => o.komu);
+      const spolecne = volne.filter((o) => !o.komu);
+      const o = (pocet(a) % 2 ? spolecne[0] ?? osobni[0] : osobni[0] ?? spolecne[0]);
+      if (o) return { a, o };
+    }
+    return null;
+  },
+  kartaOhne({ a, o }, krome = []) {
+    return card({
+      kind: "auto",
+      icon: "fa-fire",
+      title: "Otázka u ohně",
+      sub: `Pro postavu ${esc(a.name)}`,
+      body: `<p>${esc(o.text)}</p><p>Pošle se jen tomuhle hráči. Odpovědět může nahlas, hned, nebo vůbec.</p>`,
+      buttons: [
+        { label: `Poslat: ${a.name}`, icon: "fa-paper-plane", action: "ohenPoslat", arg: `${o.id}|${a.id}` },
+        { label: "Jiná otázka", icon: "fa-rotate", action: "ohenJina", arg: [...krome, o.id].join("|") }
+      ]
+    });
+  },
+  /** Nabídne PJ jednu otázku. Podruhé tutéž noc mlčí, pokud o ni PJ sám neřekne. */
+  async nabidniOtazku({ vynutit = false } = {}) {
+    if (!game.user.isGM || !zapnuto("ohen") || !this.denik()) return false;
+    const d = this.data();
+    if (!vynutit && d.ohenCas !== undefined && Math.abs(game.time.worldTime - d.ohenCas) < 12 * 3600) return false;
+    const x = this.otazka({ d });
+    if (!x) return vynutit ? (ui.notifications.info("Všechny otázky už zazněly, nebo žádný hráč nemá postavu."), false) : false;
+    await ChatMessage.create({ whisper: ChatMessage.getWhisperRecipients("GM"), content: this.kartaOhne(x) });
+    return true;
+  },
+
   /* --- Obchody --- */
   obchod(shopId) {
     const fid = this.data().obchody[shopId];
@@ -283,6 +329,36 @@ CARD_ACTIONS.pamatuje = async (id) => {
   await Svet.uloz(d);
   await Svet.ukaz(o.hlaska);
 };
+/** Hráči, kterým postava patří. */
+function hraciPostavy(a) {
+  return game.users.filter((u) => !u.isGM && a.testUserPermission(u, "OWNER"));
+}
+CARD_ACTIONS.ohenPoslat = async (arg) => {
+  const [id, komu] = String(arg).split("|");
+  const d = Svet.data();
+  const o = d.otazky.find((x) => x.id === id);
+  const a = game.actors.get(komu);
+  if (!o || !a) return ui.notifications.warn("Tahle otázka už v seznamu není.");
+  if (o.dostal) return ui.notifications.info(`Tuhle otázku už dostal hráč postavy ${o.dostal}.`);
+  const lide = hraciPostavy(a);
+  if (!lide.length) return ui.notifications.warn(`${a.name} nemá žádného hráče.`);
+  Object.assign(o, { dostal: a.name, poradi: d.otazky.filter((x) => x.dostal).length + 1 });
+  d.ohenCas = game.time.worldTime;
+  await Svet.uloz(d);
+  await ChatMessage.create({
+    whisper: lide.map((u) => u.id),
+    content: card({ kind: "auto", icon: "fa-fire", title: "U ohně", sub: esc(a.name), body: `<p>${esc(o.text)}</p><p><em>Odpověz nahlas, jestli chceš. Nemusíš.</em></p>` })
+  });
+  ui.notifications.info(`Otázku vidí jen ${lide.map((u) => u.name).join(", ")}.`);
+};
+CARD_ACTIONS.ohenJina = async (arg, message) => {
+  const krome = String(arg).split("|");
+  const x = Svet.otazka({ krome });
+  if (!x) return ui.notifications.info("Jiná otázka už nezbývá.");
+  const content = Svet.kartaOhne(x, krome);
+  if (message?.update) await message.update({ content });
+  else await ChatMessage.create({ whisper: ChatMessage.getWhisperRecipients("GM"), content });
+};
 CARD_ACTIONS.ozvena = async (id) => {
   const d = Svet.data();
   const o = d.ozveny.find((x) => x.id === id);
@@ -314,6 +390,10 @@ function hlaska(text) {
 
 export function initSvet(deps) {
   D = deps;
+  // Volá makro Konec dne, když jde družina spát mimo Opar.
+  Hooks.on("riseUpira.noc", () => void Svet.nabidniOtazku().catch((x) => console.error(MOD, x)));
+  naAkci("svetOhen", () => Svet.nabidniOtazku({ vynutit: true }).then(() => false));
+  pridej("druzina", "ohen", () => (Svet.data().otazky.some((o) => !o.dostal) ? `<div class="rup-buttons"><button type="button" data-action="misto" data-do="svetOhen"><i class="fa-solid fa-fire"></i> Otázka u ohně</button></div>` : ""), 80);
   Hooks.on("createChatMessage", (m) => {
     const text = m.flags?.[MOD]?.pamatuje;
     // Větu smí poslat jen PJ a na jeho obrazovce by jen překážela.

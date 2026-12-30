@@ -2,7 +2,7 @@
 // Okno se záložkami Stůl, Frakce, Panství, Kronika a PJ. Vzhled inspirovaný modulem Ultimate Kingdom Manager (MIT).
 // Společná základna družiny: stavby, příkazy, týdenní tahy, události, pokladna a sklad.
 // Data: world setting "rise-upira-panstvi.state". Změny dělá jen aktivní PJ; hráči posílají žádosti přes socket.
-import { RANKS, SIDLA, FACILITIES, EVENTS, MORALE } from "./data.js";
+import { RANKS, SIDLA, FACILITIES, EVENTS, MORALE, JEDNOU } from "./data.js";
 import { MOD, SOCKET, Who, warn, esc, num, daySeconds, period, gameDate, partyActors, roll, purseCp, changeMoney, kraje, GMNotes, napovedaSveta } from "./util.js";
 import { Realm, RealmViews } from "./realm.js";
 import { Frakce } from "./frakce.js";
@@ -15,6 +15,9 @@ import { ukazka } from "./ukazka.js";
 const { ApplicationV2 } = foundry.applications.api;
 
 const FAC = Object.fromEntries(FACILITIES.map((f) => [f.id, f]));
+const jednou = (o) => JEDNOU.includes(o?.out.kind);
+/** Co dělá nová stavba, než jí někdo dá příkaz. Stráže se samy nenabírají, protože stojí peníze. */
+const prvniPrikaz = (type) => FAC[type]?.orders.find((o) => !jednou(o))?.id ?? null;
 
 /* ------------------------------------------------------------------ */
 /* Základna – stav a pravidla                                           */
@@ -134,7 +137,7 @@ const Base = {
 
   stavba(type, status, readyAt = game.time.worldTime) {
     const f = FAC[type];
-    return { id: foundry.utils.randomID(), type, name: f.name, status, readyAt, order: status === "hotovo" ? (f.orders[0]?.id ?? null) : null, repeat: true, damaged: 0 };
+    return { id: foundry.utils.randomID(), type, name: f.name, status, readyAt, order: status === "hotovo" ? prvniPrikaz(type) : null, repeat: true, damaged: 0 };
   },
 
   async build({ type, userName }) {
@@ -169,7 +172,10 @@ const Base = {
     const f = st.facilities?.find((x) => x.id === id);
     if (!f) return;
     const o = FAC[f.type]?.orders.find((x) => x.id === order);
-    if (order !== undefined) f.order = o ? o.id : null;
+    if (order !== undefined) {
+      f.order = o ? o.id : null;
+      delete f.receno;
+    }
     if (repeat !== undefined) f.repeat = !!repeat;
     await this.save(st);
   },
@@ -264,7 +270,8 @@ const Base = {
     for (const f of st.facilities) {
       if (f.status === "stavba" && f.readyAt <= now) {
         f.status = "hotovo";
-        f.order ??= FAC[f.type]?.orders[0]?.id ?? null;
+        f.order ??= prvniPrikaz(f.type);
+        if (FAC[f.type]?.pj) gm.push(`${esc(f.name)}: ${esc(FAC[f.type].pj)}`);
         pub.push(`Dokončena stavba: <strong>${esc(f.name)}</strong>.`);
       }
     }
@@ -324,8 +331,12 @@ const Base = {
             break;
           }
           case "defenders": {
-            const n = await roll(out.formula);
             const before = b.defenders;
+            if (before >= this.defenderCap(st)) {
+              pub.push(`${esc(f.name)} – ${esc(o.name)}: na další obránce už není místo.`);
+              break;
+            }
+            const n = await roll(out.formula);
             b.defenders = Math.min(this.defenderCap(st), b.defenders + n);
             pub.push(`${esc(f.name)} – ${esc(o.name)}: obránců ${before} → ${b.defenders}.`);
             break;
@@ -343,11 +354,14 @@ const Base = {
             gm.push(`Zvěsti z ${esc(f.name)}: řekni hráčům jednu pravdivou zvěst. ${this.frontHint()}`);
             break;
           case "note":
-            pub.push(`${esc(f.name)} – ${esc(o.name)}: hotovo.`);
+            // Stejná připomínka nechodí každý týden, jen po zadání příkazu.
+            if (f.receno === o.id) break;
+            f.receno = o.id;
+            pub.push(`${esc(f.name)} – ${esc(o.name)}: práce běží, co přináší, ví PJ.`);
             gm.push(`${esc(f.name)}: ${esc(out.text)}`);
             break;
         }
-        if (!f.repeat) f.order = null;
+        if (!f.repeat || jednou(o)) f.order = null;
       }
     }
     if (gold) b.treasury = Math.round((b.treasury + gold) * 100) / 100;
@@ -522,7 +536,7 @@ const Base = {
       case "udalost": return this.udalost(data);
       case "turn": return this.runTurn({ manual: true });
       case "realmFound": return Realm.found(data);
-      case "claim": return Realm.claim(data);
+      case "claim": return Realm.claim({ ...data, free: false, settlement: null }); // zdarma jen při vyhlášení
       case "unclaim": return Realm.unclaim(data);
       case "improve": return Realm.improve(data);
       case "terrain": return Realm.setTerrain(data);
@@ -585,7 +599,7 @@ const Views = {
         const def = FAC[f.type];
         const o = def?.orders.find((x) => x.id === f.order);
         const state = f.status === "stavba" ? `staví se, hotovo s tahem po ${gameDate(f.readyAt)}` : f.damaged ? "poškozená" : "v provozu";
-        return `<tr><td><i class="fa-solid ${def?.icon ?? "fa-house"}"></i> ${esc(f.name)}</td><td>${state}</td><td>${o ? esc(o.name) + (f.repeat ? " (opakovat)" : "") : "–"}</td></tr>`;
+        return `<tr><td><i class="fa-solid ${def?.icon ?? "fa-house"}"></i> ${esc(f.name)}</td><td>${state}</td><td>${o ? esc(o.name) + (f.repeat && !jednou(o) ? " (opakovat)" : "") : "–"}</td></tr>`;
       })
       .join("");
     return `<h2>${esc(b.name)}</h2>
@@ -874,7 +888,7 @@ ${game.user.isGM && !this.ocimaHracu ? `<button type="button" class="rise-oko" d
 ${this.pj ? `<button type="button" data-action="demolish" data-id="${f.id}" style="width:auto" data-tooltip="Zrušit stavbu"><i class="fa-solid fa-trash"></i></button>` : ""}</div>
 <p class="rup-hint">${esc(def?.text)}</p>
 ${def?.orders.length ? `<div class="rup-form"><label>Co dělá <select name="order" data-change="order" data-fac="${f.id}">${opts}</select></label>
-<label><input type="checkbox" name="repeat" data-change="order" data-fac="${f.id}" ${f.repeat ? "checked" : ""}> opakovat každý týden</label></div>` : ""}</div>`;
+${jednou(def.orders.find((o) => o.id === f.order)) ? `<span class="rup-hint">provede se jednou, příští týden</span>` : `<label><input type="checkbox" name="repeat" data-change="order" data-fac="${f.id}" ${f.repeat ? "checked" : ""}> opakovat každý týden</label>`}</div>` : ""}</div>`;
       })
       .join("");
     const free = rank.slots - (st.facilities ?? []).length;
@@ -1199,7 +1213,7 @@ class Vlozene extends ZakladnaApp {
   /** Kolik věcí čeká na PJ, kolik leží na stole. */
   pocty() {
     const D = Frakce.pohled(true);
-    return { ceka: Okno.ceka(D) + (Base.state().base?.ceka?.length ?? 0), stul: D.karty.filter((k) => k.stav === "stul").length };
+    return { ceka: Okno.ceka(D) + (Base.state().base?.ceka?.length ?? 0), stul: D.karty.filter((k) => k.stav === "stul").length, cech: Cech.pocet(D) };
   }
   /** svet = obsah, který panel dá na začátek stránky Svět (hlavní události). */
   async html({ svet = "" } = {}) {
