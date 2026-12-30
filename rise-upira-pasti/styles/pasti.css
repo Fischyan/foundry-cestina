@@ -1,0 +1,16 @@
+.rupast-karta header { display: flex; align-items: center; gap: 8px; }
+.rupast-karta header img { width: 32px; height: 32px; border: 0; border-radius: 4px; object-fit: cover; }
+.rupast-karta h4 { margin: 0; font-weight: 700; }
+.rupast-tlacitka { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.rupast-tlacitka button { height: auto; min-height: 32px; padding: 4px 8px; line-height: 1.25; white-space: normal; }
+.rupast-tlacitka small { opacity: .75; margin-left: 4px; }
+.rupast-okno .window-content { overflow-y: auto; }
+.rupast-mrizka { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.rupast-mrizka button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; height: auto; padding: 6px 4px; white-space: normal; line-height: 1.2; }
+.rupast-mrizka img { width: 48px; height: 48px; border: 0; }
+.rupast-mrizka button.aktivni { outline: 2px solid #c9593f; }
+.rupast-radek { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-top: 1px solid rgb(128 128 128 / .35); }
+.rupast-radek small { display: block; opacity: .8; }
+.rupast-radek > div:last-child { display: flex; flex-wrap: wrap; gap: 4px; }
+.rupast-radek button { flex: 0 1 auto; width: auto; height: 28px; padding: 0 8px; }
+body.rupast-klade #board { cursor: crosshair; }
