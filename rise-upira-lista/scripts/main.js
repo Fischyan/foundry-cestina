@@ -4,6 +4,8 @@ import { SpolecneAkce } from "./akce.js";
 import { registrujNastaveniAkci, registrujZasahy } from "./zasahy.js";
 import { registrujNastaveniSchopnosti, registrujSchopnosti } from "./schopnosti.js";
 import { upravVyberCile } from "./cile.js";
+import { upravPanel } from "./panel.js";
+import { sVysvetlenim } from "./dovednosti.js";
 import { umisti, umistiBrzy } from "./umisteni.js";
 import { naplnit, naplnitKdyzPrazdna } from "./naplneni.js";
 
@@ -11,8 +13,8 @@ export const ID = "rise-upira-lista";
 const JADRO = "bg3-hud-core";
 const DND = "bg3-hud-dnd5e";
 
-/** Zvýšit, když se mají výchozí hodnoty znovu zapsat každému do prohlížeče. */
-const VERZE_NASTAVENI = 1;
+/** Každé zvýšení potřebuje vlastní krok ve vychoziNastaveni, aby nepřepsalo, co si hráč nastavil sám. */
+const VERZE_NASTAVENI = 2;
 
 const VZHLED = {
   "--bg3-border-color": "#6b5636",
@@ -59,7 +61,7 @@ function schovejStare() {
 
 /**
  * Při pomalém načtení jádro na část pro D&D nečeká déle než dvě vteřiny a postaví lištu bez ní,
- * takže portrét nemá životy, obranu ani rychlost. Jakmile je část pro D&D hotová, lišta se postaví znovu.
+ * takže portrét nemá životy. Jakmile je část pro D&D hotová, lišta se postaví znovu.
  */
 let dostaveni = null;
 let pokusu = 0;
@@ -79,12 +81,16 @@ function dostavListu() {
 }
 
 async function vychoziNastaveni() {
-  if (game.settings.get(ID, "verzeNastaveni") >= VERZE_NASTAVENI) return;
+  const mam = game.settings.get(ID, "verzeNastaveni");
+  if (mam >= VERZE_NASTAVENI) return;
   const zapis = async (modul, klic, hodnota) => {
     if (!game.settings.settings.has(`${modul}.${klic}`)) return;
     try { await game.settings.set(modul, klic, hodnota); }
     catch (chyba) { console.warn(`${ID} | nastavení ${modul}.${klic}`, chyba); }
   };
+  // Verze 2: obrana a rychlost u portrétu pryč, hráči je tam nechtějí.
+  await zapis(JADRO, "showPortraitData", false);
+  if (mam >= 1) return void await game.settings.set(ID, "verzeNastaveni", VERZE_NASTAVENI);
   await zapis(JADRO, "uiEnabled", !game.user.isGM);
   await zapis(JADRO, "collapseMacrobar", "whenHudVisible");
   await zapis(JADRO, "themeGeneral", VZHLED);
@@ -94,7 +100,6 @@ async function vychoziNastaveni() {
   await zapis(JADRO, "autoScale", false);
   await zapis(JADRO, "uiScale", Math.round(Math.clamp(velikost, 70, 120) / 5) * 5);
   await zapis(JADRO, "borderPortraitPreferences", "simple");
-  await zapis(JADRO, "showPortraitData", true);
   await zapis(JADRO, "showFilters", true);
   await zapis(JADRO, "lockSettings", { deselect: true, opacity: false, dragDrop: false });
   await zapis(JADRO, "masterLockEnabled", !game.user.isGM);
@@ -145,9 +150,12 @@ Hooks.on("bg3HudRegistrationComplete", () => {
   api.ruListaHotova = true;
   const Filtr = api.getNamedHudPart("filter");
   if (Filtr) api.registerNamedHudParts({ filter: filtrSAkcemi(Filtr) });
+  const Okno = api.getNamedHudPart("characterInfo");
+  if (Okno) api.registerNamedHudParts({ characterInfo: sVysvetlenim(Okno) });
   api.registerContainer("ruSpolecneAkce", SpolecneAkce, { region: "left", order: 5 });
   prelozVykreslovacPopisku(api);
   upravVyberCile();
+  upravPanel();
   dostavListu();
 });
 
@@ -161,6 +169,7 @@ Hooks.once("ready", async () => {
   registrujSchopnosti();
   sledujTexty(() => {
     upravVyberCile();
+    upravPanel();
     schovejStare();
     umistiBrzy();
     setTimeout(vyberMojiFigurku, 300);

@@ -15,7 +15,7 @@ function kouzloJdeSeslat(kouzlo) {
   return Number(kouzlo.system.prepared ?? 0) !== 0;
 }
 
-/** Rozdělí věci postavy do tří částí lišty a do sad zbraní. */
+/** Rozdělí věci postavy do tří částí lišty. */
 export function roztridit(predmety) {
   const kouzelna = p => Number(!!p.system.properties?.has?.("mgc"));
   const zbrane = predmety.filter(p => p.type === "weapon")
@@ -29,14 +29,7 @@ export function roztridit(predmety) {
     .sort((a, b) => poradi.indexOf(druh(a)) - poradi.indexOf(druh(b)) || podleJmena(a, b));
   const vybava = predmety.filter(p => p.type === "equipment" && aktivity(p)).sort(podleJmena);
 
-  const naDalku = p => ["simpleR", "martialR"].includes(druh(p));
-  const vRuce = zbrane.filter(p => p.system.equipped);
-  const zblizka = vRuce.filter(p => !naDalku(p));
-  const strelne = vRuce.filter(naDalku);
-  return {
-    casti: [[...zbrane, ...schopnosti], kouzla, [...spotrebni, ...vybava]],
-    sady: [zblizka.slice(0, 1), strelne.slice(0, 1), zblizka.slice(1, 2)]
-  };
+  return [[...zbrane, ...schopnosti], kouzla, [...spotrebni, ...vybava]];
 }
 
 /**
@@ -55,7 +48,7 @@ export async function naplnit(postava, { znovu = false } = {}) {
     if (znovu) stav = sprava._getDefaultState();
     else if (sprava.isAutoPopulateComplete(stav)) return false;
 
-    const { casti, sady } = roztridit(Array.from(postava.items));
+    const casti = roztridit(Array.from(postava.items));
     if (!casti.some(c => c.length)) return false;
     for (let i = 0; i < casti.length; i++) {
       const sloupcu = Math.min(12, Math.max(i ? 2 : 4, Math.ceil(casti[i].length / RADKY)));
@@ -65,9 +58,6 @@ export async function naplnit(postava, { znovu = false } = {}) {
       for (let n = 0; n < vejdeSe.length; n++) {
         mrizka.items[`${n % sloupcu}-${Math.floor(n / sloupcu)}`] = await prevod.transformItemToCellData(vejdeSe[n]);
       }
-    }
-    for (let i = 0; i < sady.length; i++) {
-      if (sady[i][0]) stav.weaponSets.sets[i].items = { "0-0": await prevod.transformItemToCellData(sady[i][0]) };
     }
     for (const pohled of stav.views?.list ?? []) if (pohled.name === "Default") pohled.name = "Základní";
     sprava.markAutoPopulateComplete(stav);

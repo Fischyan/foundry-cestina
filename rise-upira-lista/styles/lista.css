@@ -55,3 +55,13 @@ body.ru-lista-bg3 #token-action-hud-app { display: none !important; }
 
 .ru-karta-tlacitka { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .ru-karta-tlacitka button { flex: 1 1 auto; width: auto; min-height: 28px; }
+
+/* Výběr sad zbraní je pryč, malý panel místo něj sahá stejně vysoko jako hlavní lišta. Jádro ale sady dál potřebuje mít postavené. */
+#bg3-hotbar-container .bg3-weapon-container { display: none; }
+#bg3-hotbar-container .bg3-quick-access-grid { grid-template-rows: repeat(var(--grid-rows, 4), calc(var(--bg3-hotbar-cell-size) * .75 - 2px)); }
+#bg3-hotbar-container .bg3-quick-access-grid .bg3-grid-cell { height: calc(var(--bg3-hotbar-cell-size) * .75 - 2px); }
+
+/* Kostka s vlastnostmi, dovednostmi a záchranami je u portrétu vidět pořád. */
+#bg3-hotbar-container .bg3-info-button { opacity: 1; }
+/* Vysvětlení dovednosti musí být nad oknem, ne pod ním. */
+body > .bg3-info-panel { z-index: calc(var(--z-index-tooltip, 9999) - 1); }
