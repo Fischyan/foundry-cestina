@@ -170,7 +170,7 @@ export const Zapisnik = {
     const tady = await this.naMape();
     const radek = (d) => {
       const k = this.dalsi(d, odk);
-      return `<li><span><strong>${esc(d.nazev)}</strong>${k ? `<small>${NAZEV[k]}: ${esc(d.radky[k].text)}</small>` : "<small>Hráči už vědí všechno.</small>"}</span>${k ? tl("zapOdkryt", d.id, "fa-eye", "Odkrýt další řádek") : ""}</li>`;
+      return `<li><span><strong>${esc(d.nazev)}</strong> ${k ? `<small>${NAZEV[k]}: ${esc(d.radky[k].text)}</small>` : "<small>Hráči už vědí všechno.</small>"}</span>${k ? tl("zapOdkryt", d.id, "fa-eye", "Odkrýt další řádek") : ""}</li>`;
     };
     const v = druhy.find((d) => d.id === vybrany);
     const volba = v

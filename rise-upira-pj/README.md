@@ -2,7 +2,9 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
-## Novinky 1.16.0
+## Novinky 1.16.1 a 1.16.0
+
+1.16.1: kruhy pro hráče se v boji posunou pod pořadí bojovníků, mezera v loveckém zápisníku.
 
 Nasazuje se spolu s Panstvím 0.7.0 a lištou 0.2.0. Každá novinka jde vypnout zvlášť: `game.modules.get("rise-upira-pj").api.prepni("id", false)`.
 

@@ -5,6 +5,10 @@ import { ZBOZI } from "./zbozi.js";
 // Uživatelský obsah (editory, vstupní pole, texty deníků) nechává být.
 
 const EXACT = {
+  "Incoming": "Přibude",
+  "INCOMING": "PŘIBUDE",
+  "Outgoing": "Odejde",
+  "OUTGOING": "ODEJDE",
   // Obchod
   "Trading Inventory": "Obchodní inventář",
   "Characters": "Postavy",
@@ -985,6 +989,27 @@ function translate(value) {
   return fixCurrency(result);
 }
 
+// Krátké hlášky mimo okna Nexusu: potvrzení nákupu a dosah z Midi QOL.
+const HLASKY = [
+  [/^(.+) paid (\d[\d\s.,]*(?:gp|sp|cp|pp|ep|zl|st|md|pl|el)(?:[\s,]+\d[\d\s.,]*(?:gp|sp|cp|pp|ep|zl|st|md|pl|el))*)\.?$/, (m, kdo, kolik) => `${kdo}: zaplaceno ${fixCurrency(kolik)}.`],
+  [/^(.+) received (\d[\d\s.,]*(?:gp|sp|cp|pp|ep|zl|st|md|pl|el)(?:[\s,]+\d[\d\s.,]*(?:gp|sp|cp|pp|ep|zl|st|md|pl|el))*)\.?$/, (m, kdo, kolik) => `${kdo}: přijato ${fixCurrency(kolik)}.`],
+  [/^(.+)'s target is ([\d.,]+) away and your range is only ([\d.,]+)$/, (m, kdo, dal, dosah) => `${kdo}: cíl je ${dal.replace(".", ",")} m daleko, dosah je jen ${dosah.replace(".", ",")} m`]
+];
+const MISTA_HLASEK = "#notifications .notification, .chat-message";
+function translateHlasky(node) {
+  if (node.nodeType !== Node.ELEMENT_NODE) return;
+  const kde = node.closest(MISTA_HLASEK) ? [node] : node.querySelectorAll(MISTA_HLASEK);
+  for (const el of kde) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) {
+      const t = n.nodeValue.trim();
+      const pravidlo = t && HLASKY.find(([re]) => re.test(t));
+      if (pravidlo) n.nodeValue = n.nodeValue.replace(t, () => pravidlo[1](...t.match(pravidlo[0])));
+    }
+  }
+}
+
 const ROOT = ".augur-nexus, .augur-fantasy";
 const SKIP = "input, textarea, select, [contenteditable], .ProseMirror, .editor-content, .journal-page-content, .prosemirror";
 const ATTRS = ["title", "placeholder", "aria-label", "data-tooltip"];
@@ -1037,7 +1062,7 @@ function start() {
   translateNode(document.body);
   const observer = new MutationObserver(records => {
     for (const r of records) {
-      if (r.type === "childList") r.addedNodes.forEach(translateNode);
+      if (r.type === "childList") r.addedNodes.forEach(n => { translateNode(n); translateHlasky(n); });
       else if (r.type === "characterData") translateNode(r.target);
       else if (r.type === "attributes" && r.target.closest?.(ROOT)) translateAttrs(r.target);
     }

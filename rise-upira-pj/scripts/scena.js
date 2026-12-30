@@ -141,6 +141,19 @@ export function kruh(h) {
   };
   return `<svg viewBox="0 0 40 40" aria-hidden="true">${Array.from({ length: h.dilku }, (_, i) => dil(i)).join("")}</svg>`;
 }
+let hlida = null;
+/** Kruhy visí nahoře. Když je tam pořadí bojovníků, posunou se těsně pod portréty. */
+export function posunHodiny() {
+  const el = document.getElementById("rup-hodiny");
+  if (!el) {
+    clearInterval(hlida);
+    hlida = null;
+    return;
+  }
+  const spodky = [...document.querySelectorAll("#combat-dock .combatant-portrait")].map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.height && r.top < window.innerHeight * 0.25).map((r) => r.bottom);
+  const top = `${Math.round(Math.min(window.innerHeight * 0.5, Math.max(10, ...spodky.map((y) => y + 10))))}px`;
+  if (el.style.top !== top) el.style.top = top;
+}
 export function kresliHodiny() {
   let el = document.getElementById("rup-hodiny");
   const l = hodiny();
@@ -151,6 +164,8 @@ export function kresliHodiny() {
     document.body.append(el);
   }
   el.innerHTML = l.map((h) => `<div class="rup-hodiny-kus${h.zle ? " zle" : ""}${h.plno >= h.dilku ? " plne" : ""}" role="img" aria-label="${esc(h.nazev)}: ${h.plno} z ${h.dilku}">${kruh(h)}<span>${esc(h.nazev)}</span></div>`).join("");
+  posunHodiny();
+  hlida ??= setInterval(posunHodiny, 1000);
 }
 
 const PREDVOLBY = {

@@ -944,3 +944,4 @@ body.rup-phone .rup-phone-ok > .rup-phone-back {
 .rup-offer-hlida { margin: .4rem 0; padding-left: 1.1rem; font-size: .92em; }
 .rup-panel .rup-side-foot > details.rup-more { margin: 0 0 4px; }
 .rup-panel .rup-side-foot > details.rup-more > summary { padding: 4px 0; }
+.rup-panel .rup-alerts li > span > small { display: block; }

@@ -95,8 +95,9 @@ export const okno = moznosti => foundry.applications.api.DialogV2.wait({ rejectC
 export const moznosti = (seznam, vybrano) => seznam.map(([hodnota, popis]) =>
   `<option value="${bezpecne(hodnota)}"${hodnota === vybrano ? " selected" : ""}>${bezpecne(popis)}</option>`).join("");
 
-export const viditelne = figurka => [...figurka.parent.tokens].filter(t =>
-  t.id !== figurka.id && t.actor && !["group", "vehicle", "encounter"].includes(t.actor.type) && !t.hidden && t.object?.isVisible !== false && !t.actor.statuses?.has("dead"));
+const pritomne = figurka => [...figurka.parent.tokens].filter(t =>
+  t.id !== figurka.id && t.actor && !["group", "vehicle", "encounter"].includes(t.actor.type) && !t.hidden && !t.actor.statuses?.has("dead"));
+export const viditelne = figurka => pritomne(figurka).filter(t => t.object?.isVisible !== false);
 export const spojenec = (a, b) => (b.actor?.hasPlayerOwner && a.actor?.hasPlayerOwner) || (a.disposition === b.disposition && b.disposition !== 0);
 
 async function odpoutani(figurka) {
@@ -116,7 +117,8 @@ async function pomoc(figurka) {
   const postava = figurka.actor;
   const okolo = viditelne(figurka);
   const blizko = poli(figurka.parent, 9);
-  const pratele = okolo.filter(t => spojenec(figurka, t) && mezera(figurka, t) < blizko);
+  // Družinu nabídnout i ve tmě: hráč o kamarádovi vedle sebe ví. Ostatní jen když je vidí, jinak by výběr prozradil skryté.
+  const pratele = pritomne(figurka).filter(t => (t.actor.hasPlayerOwner || okolo.includes(t)) && spojenec(figurka, t) && mezera(figurka, t) < blizko);
   if (!pratele.length) return void ui.notifications.info("Do 9 metrů od tebe není žádný spojenec.");
   const nepratele = souboj(figurka) ? okolo.filter(t => !spojenec(figurka, t) && uSebe(figurka, t)) : [];
   const dovednosti = Object.entries(postava.system.skills ?? {}).filter(([, d]) => d.value > 0)
@@ -285,14 +287,42 @@ export function lepsiZachrana(postava) {
 
 const imunni = (postava, stav) => !!postava.system.traits?.ci?.value?.has?.(stav);
 
+/**
+ * Hod se spočítá hned, ale zpráva může čekat na dokutálení 3D kostek a v okně na pozadí by nedoběhla.
+ * Po třech vteřinách se proto vezme už známý výsledek a kostky ať dojedou samy.
+ */
+const rozhozene = new Map();
+let nasloucha = false;
+export async function hodBezCekani(hod, nejdele = 3000) {
+  if (!nasloucha) {
+    nasloucha = true;
+    Hooks.on("dnd5e.postRollConfiguration", (hody, nastaveni) => { if (rozhozene.has(nastaveni?.ruHod)) rozhozene.set(nastaveni.ruHod, hody); });
+  }
+  const ruHod = foundry.utils.randomID();
+  rozhozene.set(ruHod, null);
+  const cely = Promise.resolve(hod({ ruHod }));
+  cely.catch(() => {});
+  let casovac;
+  const zaChvili = new Promise(hotovo => {
+    const zkus = () => {
+      const hody = rozhozene.get(ruHod);
+      if (hody?.length && hody.every(h => h._evaluated)) hotovo(hody);
+      else casovac = setTimeout(zkus, 500);
+    };
+    casovac = setTimeout(zkus, nejdele);
+  });
+  try { return await Promise.race([cely, zaChvili]); }
+  finally { clearTimeout(casovac); rozhozene.delete(ruHod); }
+}
+
 async function provedStrceni(kdo, cil, jak) {
   const so = soStrceni(kdo.actor), jmeno = bezpecne(jmenoProHrace(cil)), postava = cil.actor;
   const hrac = bezpecne(kdo.name);
   let odolal = false;
   // Bezvládný cíl v záchranách na Sílu a Obratnost propadá sám.
   if (!["unconscious", "paralyzed", "petrified", "stunned"].some(s => postava.statuses?.has(s))) {
-    const hody = await postava.rollSavingThrow({ ability: lepsiZachrana(postava), target: so }, { configure: false },
-      postava.hasPlayerOwner ? {} : { rollMode: "gm" });
+    const hody = await hodBezCekani(znacka => postava.rollSavingThrow({ ability: lepsiZachrana(postava), target: so, ...znacka }, { configure: false },
+      postava.hasPlayerOwner ? {} : { rollMode: "gm" }));
     const hod = Array.isArray(hody) ? hody[0] : hody;
     if (!hod) return void zprava(kdo, karta("fa-hand-fist", "Strčit nebo chytit", `<p>Záchrana se nehodila, dořešte ji rukou (SO ${so}).</p>`), { whisper: proPJ() });
     odolal = hod.options?.success ?? hod.isSuccess ?? hod.total >= so;
