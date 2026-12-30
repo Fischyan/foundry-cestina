@@ -2,13 +2,14 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
-## Novinky 1.14.0
+## Novinky 1.14.1 a 1.14.0
 
 Nasazuje se spolu s Panstvím 0.6.3. Obsah (události a ozvěny) leží jen v deníku PJ s rolí `svet-pj`, modul sám žádný příběh neobsahuje.
 
 - **Kalendář světa:** když posun času přejde den z kalendáře, karta nového dne ukáže, co se ve světě stalo.
 - **Ozvěny:** na začátku sezení dostane PJ kartu s nejvýš třemi činy družiny, které si svět pamatuje. Po čtyřech sezeních vyhasnou.
 - **Ceny podle pověsti:** v okně ceny jde vybrat, ke komu obchod patří. Cena se podle pověsti upraví a volba se pamatuje.
+- **Telefon** (1.14.1): dialogy jsou uprostřed a nepřečnívají přes okraj.
 - **Soupeři:** po velkém zisku pověsti dostane PJ návrh, komu to vadí. Samo se nic nezmění.
 
 ## Novinky 1.13.1 a 1.13.0

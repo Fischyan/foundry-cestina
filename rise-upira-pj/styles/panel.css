@@ -873,7 +873,7 @@ body.rup-phone .rup-phone-ok:not(dialog):not(.dialog) {
 body.rup-phone .rup-phone-ok .window-header { padding-top: max(6px, env(safe-area-inset-top)); min-height: 44px; }
 body.rup-phone .rup-phone-ok .window-header [data-action="close"] { font-size: 22px; min-width: 44px; }
 body.rup-phone dialog.application,
-body.rup-phone .dialog { zoom: var(--rup-phone-zoom, 1); max-width: calc(96vw / var(--rup-phone-zoom, 1)) !important; }
+body.rup-phone .dialog { zoom: var(--rup-phone-zoom, 1); max-width: calc(96vw / var(--rup-phone-zoom, 1)) !important; left: 0 !important; right: 0 !important; margin-inline: auto !important; }
 body.rup-phone #rup-pj-panel { z-index: 30 !important; }
 body.rup-phone #notifications { zoom: var(--rup-phone-zoom, 1); }
 /* Na telefonu se okno panelu nedá posunout ani zmenšit dvojklikem na hlavičku. */
