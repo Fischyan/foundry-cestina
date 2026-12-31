@@ -32,6 +32,9 @@ import { Zakazky, Dluhy, initZakazky } from "./zakazky.js";
 import { Drazba, initDrazba } from "./drazba.js";
 import { initVeci } from "./veci.js";
 import { initScena } from "./scena.js";
+import { initCas } from "./cas.js";
+import { Efekty, initEfekty } from "./efekty.js";
+import { initNovinky } from "./novinky.js";
 import { initRezie } from "./rezie.js";
 import { initDruzinaHod } from "./druzina-hod.js";
 import { registrujFunkce, zapnuto, prepni } from "./funkce.js";
@@ -1194,6 +1197,7 @@ function around() {
 /** Co je při hře pořád po ruce. Zbytek je pod „Nástroje“. */
 const TABS = [
   ["stul", "Sezení", "fa-scroll"],
+  ["efekty", "Efekty", "fa-masks-theater"],
   ["overview", "Družina", "fa-users"],
   ["frakce", "Frakce", "fa-flag"],
   ["rules", "Pravidla", "fa-scale-balanced"],
@@ -1465,6 +1469,9 @@ class PJPanel extends ApplicationV2 {
 
   async _tab_stul() {
     return Stul.render(this);
+  }
+  async _tab_efekty() {
+    return Efekty.zalozka();
   }
   async _tab_rules() {
     return Pravidla.render(this);
@@ -2101,6 +2108,9 @@ initZakazky(D);
 initDrazba(D);
 initVeci();
 initScena(D);
+initCas(D);
+initEfekty(D);
+initNovinky(D);
 initRezie(D);
 initDruzinaHod(D);
 initVesnice(D);

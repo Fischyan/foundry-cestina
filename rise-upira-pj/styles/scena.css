@@ -30,3 +30,21 @@
 .rup-panel .rup-rezie-ted { padding: 6px 0; border-top: 1px solid var(--rup-line); }
 .rup-panel .rup-rezie-ted p { margin: 0 0 4px; }
 .rup-panel .rup-rezie-rekni { font-style: italic; color: var(--rup-parchment); }
+
+/* 1.18: krátké efekty přes celou obrazovku. Nikdy nebrání klikání. */
+.rup-ef-obraz { position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: 0; }
+.rup-ef-blesk { background: #eef3ff; animation: rup-ef-blesk 1.6s linear both; }
+@keyframes rup-ef-blesk { 0% { opacity: 0; } 4% { opacity: 0.85; } 12% { opacity: 0.1; } 30% { opacity: 0.12; } 34% { opacity: 0.6; } 100% { opacity: 0; } }
+.rup-ef-blesk.klid { animation-name: rup-ef-klid; background: rgb(210 222 255 / 40%); }
+@keyframes rup-ef-klid { 0%, 100% { opacity: 0; } 40% { opacity: 0.7; } }
+.rup-ef-krev { background: radial-gradient(ellipse at center, transparent 45%, rgb(110 6 10 / 55%) 78%, rgb(70 0 4 / 90%)); animation: rup-ef-klid 3.5s ease both; }
+.rup-ef-tep { background: radial-gradient(ellipse at center, transparent 35%, rgb(40 0 4 / 65%) 75%, rgb(10 0 2 / 95%)); animation: rup-ef-tep 1.2s ease-in-out 5 both; }
+@keyframes rup-ef-tep { 0%, 100% { opacity: 0.15; } 18% { opacity: 0.95; } 34% { opacity: 0.4; } 50% { opacity: 0.8; } }
+.rup-ef-tep.klid { animation: rup-ef-klid 6s ease both; }
+.rup-ef-mraz { background: radial-gradient(ellipse at center, transparent 50%, rgb(196 224 255 / 45%) 80%, rgb(232 244 255 / 85%)); box-shadow: inset 0 0 90px 30px rgb(220 238 255 / 70%); animation: rup-ef-mraz 7s ease both; }
+@keyframes rup-ef-mraz { 0%, 100% { opacity: 0; } 35%, 75% { opacity: 1; } }
+.rup-ef-magie { background: radial-gradient(circle at center, rgb(190 140 255 / 75%), rgb(120 70 220 / 35%) 35%, transparent 70%); animation: rup-ef-magie 2.6s ease-out both; }
+@keyframes rup-ef-magie { 0% { opacity: 0; transform: scale(0.2); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.8); } }
+.rup-ef-hejno { opacity: 1; overflow: hidden; }
+.rup-ef-hejno img { position: absolute; left: 0; top: 0; border: 0; filter: drop-shadow(0 14px 8px rgb(0 0 0 / 45%)); }
+.rup-ef-stin { background: rgb(0 0 0 / 45%); animation: rup-ef-klid 4s ease both; }

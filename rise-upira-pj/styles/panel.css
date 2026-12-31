@@ -951,3 +951,54 @@ body.rup-phone .rup-phone-ok > .rup-phone-back {
 .rup-panel .rup-more > ul { margin: 0; padding-left: 1.2em; }
 .rup-panel .rup-more > ul > li { margin-bottom: 8px; }
 .rup-panel .rup-radek { display: flex; flex-wrap: wrap; }
+
+/* 1.18: pruh nahoře v Sezení (novinky, efekty), hlídání času a tabulky v Pravidlech. */
+.rup-panel .rup-lista { display: grid; gap: 8px; margin: 0 0 10px; }
+.rup-panel .rup-novinky { padding: 8px 12px; border: 1px solid var(--rup-gold); border-radius: 6px; background: var(--rup-bg-karta); }
+.rup-panel .rup-novinky header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.rup-panel .rup-novinky header strong { font: 400 1.25em/1.3 var(--rup-title-font); color: var(--rup-gold); }
+.rup-panel .rup-novinky header button { width: auto; min-height: 32px; margin: 0 0 0 auto; padding: 2px 14px; }
+.rup-panel .rup-novinky-l { list-style: none; margin: 4px 0; padding: 0; }
+.rup-panel .rup-novinky-l li { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 4px 0; border-top: 1px solid var(--rup-line); line-height: 1.35; }
+.rup-panel .rup-novinky-l li > span { flex: 1; min-width: 0; }
+.rup-panel .rup-novinky-l li strong { color: var(--rup-parchment); }
+.rup-panel .rup-novinky-l li button.rup-inline { flex: none; min-height: 30px; margin: 0; padding: 2px 12px; }
+
+.rup-panel .rup-ef-pruh { padding: 6px 10px 8px; border: 1px solid var(--rup-line-2); border-radius: 6px; background: var(--rup-bg-karta); }
+.rup-panel .rup-ef-nadpis { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-bottom: 6px; }
+.rup-panel .rup-ef-nadpis strong { color: var(--rup-gold); font-weight: normal; }
+.rup-panel .rup-ef-nadpis small { color: var(--rup-text-dim); }
+.rup-panel .rup-ef-rada { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
+.rup-panel .rup-ef-mriz { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; margin: 0 0 10px; }
+.rup-panel button.rup-ef { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: auto; min-height: 54px; margin: 0; padding: 6px 4px; white-space: normal; line-height: 1.15; text-align: center; }
+.rup-panel .rup-ef-mriz button.rup-ef { min-height: 72px; }
+.rup-panel button.rup-ef > i { font-size: 1.25em; margin: 0; color: var(--rup-gold); }
+.rup-panel .rup-ef-mriz button.rup-ef > i { font-size: 1.6em; }
+.rup-panel button.rup-ef.on { background: var(--rup-hlavni); border-color: var(--rup-gold); color: #fff; }
+.rup-panel button.rup-ef.on > i { color: #fff; }
+
+.rup-panel .rup-cas { margin: 0 0 8px; }
+.rup-panel .rup-cas-radek { display: flex; flex-wrap: wrap; gap: 4px; }
+.rup-panel .rup-cas-radek button { flex: 1 1 auto; width: auto; height: auto; min-height: 30px; margin: 0; padding: 2px 8px; white-space: nowrap; }
+.rup-panel .rup-cas-radek button.on { border-color: var(--rup-gold); color: var(--rup-parchment); }
+.rup-panel .rup-cas > small { display: block; margin-top: 3px; color: var(--rup-text-dim); line-height: 1.35; }
+.rup-panel .rup-cas > small b { color: var(--rup-gold); font-weight: normal; }
+.rup-panel .rup-cas > small a { text-decoration: underline; }
+.rup-panel .rup-cas-nabidka { margin: 0 0 6px; padding: 6px 10px; border-left: 3px solid var(--rup-gold); border-radius: 4px; background: var(--rup-bg-karta); }
+.rup-panel .rup-cas-nabidka strong { display: block; margin-bottom: 4px; font-weight: normal; }
+.rup-panel .rup-cas-nabidka .rup-buttons { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+.rup-panel .rup-cas-nabidka button { flex: 1 1 auto; width: auto; min-height: 30px; margin: 0; padding: 2px 8px; }
+
+.rup-panel .rup-prav-skoky { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--rup-gold); background: var(--rup-bg-karta); }
+.rup-panel .rup-prav-skoky > strong { flex: 1 0 100%; font-weight: normal; color: var(--rup-gold); }
+.rup-panel .rup-prav-skup h4 { margin: 6px 0 3px; border: none; font-size: 0.95em; font-weight: normal; color: var(--rup-gold); }
+.rup-panel .rup-prav-tab { scroll-margin-top: 8px; }
+.rup-panel .rup-prav-tab td { vertical-align: top; }
+.rup-panel .rup-prav-tab td:first-child { min-width: 28%; }
+.rup-panel .rup-prav-rychle { margin: 0 0 10px; padding-left: 1.2em; }
+.rup-panel .rup-prav-rychle small { color: var(--rup-text-dim); }
+.rup-panel a.rup-kostka { white-space: nowrap; color: var(--rup-parchment); }
+body.rup-phone .rup-panel :is(.rup-cas-radek, .rup-cas-nabidka) button { min-height: 44px; }
+body.rup-phone .rup-panel .rup-novinky :is(header button, button.rup-inline) { min-height: 44px; }
+body.rup-phone .rup-panel .rup-ef-rada { grid-template-columns: repeat(3, 1fr); }
+body.rup-phone .rup-panel .rup-ef-mriz { grid-template-columns: repeat(3, 1fr); }

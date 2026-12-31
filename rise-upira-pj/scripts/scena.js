@@ -17,7 +17,7 @@ const cti = (k, jinak) => {
     return jinak;
   }
 };
-const klidnyObraz = () => !cti("otres", true) || !!globalThis.canvas?.photosensitiveMode || !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+export const klidnyObraz = () => !cti("otres", true) || !!globalThis.canvas?.photosensitiveMode || !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /* --- Otřes --- */
 /** Zatřese obrazem jen na tomhle počítači. Kdo si otřesy vypnul nebo nemá mapu, neuvidí nic. */
@@ -197,11 +197,11 @@ const tl = (co, icon, text, trida = "", arg = "", popis = "") => `<button type="
 function panelOkamzik() {
   const tma = !!zhasnuto(game.scenes.active);
   const bez = ztiseno().length > 0;
-  return `<div class="rup-buttons rup-okamzik">${tl("scOtres", "fa-burst", "Otřes")}${tl("scTma", tma ? "fa-lightbulb" : "fa-moon", tma ? "Rozsvítit" : "Zhasnout", tma ? "rup-primary" : "")}${tl("scNapis", "fa-heading", "Nápis")}${tl("scTicho", bez ? "fa-music" : "fa-volume-xmark", bez ? "Vrátit hudbu" : "Ticho", bez ? "rup-primary" : "")}</div>`;
+  return `<h3>Světlo, slova a ticho</h3><div class="rup-buttons rup-okamzik">${tl("scTma", tma ? "fa-lightbulb" : "fa-moon", tma ? "Rozsvítit" : "Zhasnout", tma ? "rup-primary" : "")}${tl("scNapis", "fa-heading", "Nápis")}${tl("scTicho", bez ? "fa-music" : "fa-volume-xmark", bez ? "Vrátit hudbu" : "Ticho", bez ? "rup-primary" : "")}<button type="button" data-action="obrazek"><i class="fa-solid fa-image"></i> Obrázek</button></div>`;
 }
 function panelHodiny() {
   const l = hodiny();
-  if (!l.length) return `<div class="rup-buttons">${tl("hodNove", "fa-chart-pie", "Hodiny pro hráče")}</div>`;
+  if (!l.length) return `<h3>Hodiny pro hráče</h3><p class="rup-hint">Kruhy nahoře na obrazovce pro honičku, plížení nebo cokoli na čas.</p><div class="rup-buttons">${tl("hodNove", "fa-chart-pie", "Založit hodiny")}</div>`;
   return `<div class="rup-hodiny-pj">${l.map((h) => `<div class="rup-hodiny-radek${h.zle ? " zle" : ""}">${kruh(h)}<span><b>${esc(h.nazev)}</b><small>${h.plno} z ${h.dilku}${h.plno >= h.dilku ? " · plné!" : ""}</small></span>${tl("hodUber", "fa-minus", "", "", h.id, `Ubrat dílek: ${h.nazev}`)}${tl("hodPridej", "fa-plus", "", "rup-primary", h.id, `Přidat dílek: ${h.nazev}`)}</div>`).join("")}<div class="rup-buttons">${tl("hodPryc", "fa-xmark", "Sundat hodiny")}</div></div>`;
 }
 async function posun(id, o) {
@@ -217,8 +217,11 @@ const jenPJ = (fn) => (panel, el) => (game.user.isGM ? fn(el) : false);
 
 export function initScena(deps) {
   D = deps;
-  pridej("sezeni", "okamzik", panelOkamzik, 60);
-  pridej("sezeni", "hodiny", panelHodiny, 61);
+  pridej("efekty", "okamzik", panelOkamzik, 10);
+  pridej("efekty", "hodiny", panelHodiny, 20);
+  // Kruhy, které běží, i zhasnuté světlo nebo ticho musí být vidět rovnou v Sezení.
+  pridej("lista", "hodiny", () => (hodiny().length ? panelHodiny() : ""), 30);
+  pridej("lista", "okamzik", () => (zhasnuto(game.scenes.active) || ztiseno().length ? panelOkamzik().replace(/<h3>.*?<\/h3>/, "") : ""), 31);
   naAkci("scOtres", jenPJ(() => (otres(), false)));
   naAkci("scTma", jenPJ(() => zhasni()));
   naAkci("scTicho", jenPJ(() => ticho()));

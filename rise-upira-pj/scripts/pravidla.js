@@ -3,6 +3,7 @@
 
 import { Notes } from "./notes.js";
 import { Stul } from "./stul.js";
+import { SKUPINY, TABULKY, tabulka, hledej } from "./pravidla-tabulky.js";
 
 const MOD = "rise-upira-pj";
 const W = "world";
@@ -52,11 +53,12 @@ const ALIASES = {
   "Dočasné životy": "docasne hp",
   "Skok do dálky": "skocit preskocit",
   "Skok do výšky": "vyskocit",
+  "Boj pod vodou": "voda",
+  "Ovlivnění": "presvedcit premluvit ukecat",
   "Rozbíjení předmětů": "rozbit dvere vyrazit",
-  "Ztížený terén": "bahno snih suť pomaly pohyb",
+  "Těžký terén": "ztizeny bahno snih suť pomaly pohyb",
   "Oblast účinku": "kuzel koule plocha"
 };
-const QUICK = ["Kryt", "Skrývání", "Uchvácení", "Ležící", "Příležitostné útoky", "Soustředění", "Záchranný hod proti smrti", "Pád", "Tma", "Únava", "Kontaminace", "Smlouvání", "Odpočinek"];
 const DCS = [
   [5, "Velmi lehké", "ani neházej"],
   [10, "Lehké", "zvládne to většina lidí"],
@@ -131,8 +133,10 @@ export const Pravidla = {
   /** Naše pravidla se čtou vždy čerstvá, aby platila i hned po úpravě deníku. */
   own() {
     const out = [];
-    for (const j of game.journal.filter((x) => x.getFlag(W, "rupRole") === "pravidla"))
-      for (const p of [...j.pages.contents].sort((a, b) => a.sort - b.sort)) if (p.type === "text") out.push(this.entry({ name: p.name, html: p.text?.content, page: p, own: true }));
+    const pridej = (p) => p.type === "text" && !out.some((x) => x.id === p.uuid) && out.push(this.entry({ name: p.name, html: p.text?.content, page: p, own: true }));
+    for (const j of game.journal.filter((x) => x.getFlag(W, "rupRole") === "pravidla")) for (const p of [...j.pages.contents].sort((a, b) => a.sort - b.sort)) pridej(p);
+    // Stránka odjinud (třeba ceník) se přidá vlajkou world.rupPravidlo.
+    for (const j of game.journal) for (const p of j.pages) if (p.getFlag(W, "rupPravidlo")) pridej(p);
     return out;
   },
 
@@ -171,18 +175,32 @@ export const Pravidla = {
     return `${from ? "…" : ""}${t.slice(from, from + 110)}${t.length > from + 110 ? "…" : ""}`;
   },
 
+  /** Úvodní stránka: tlačítka podle situace a tabulky, všechno rozbalené. */
+  async uvod() {
+    const zna = new Set((await this.load()).map((r) => r.k));
+    const tl = (x, id = "") => `<button type="button" class="rup-step" data-action="rule" data-do="${id ? "open" : "ask"}" data-q="${esc(x)}"${id ? ` data-id="${esc(id)}"` : ""}>${esc(x)}</button>`;
+    const skupina = (nazev, l) => (l.length ? `<div class="rup-prav-skup"><h4>${esc(nazev)}</h4><div class="rup-steps">${l.join("")}</div></div>` : "");
+    const tezke = `<section class="rup-prav-tab" data-prav="so"><h3>Jak těžké to je?</h3>
+<table class="rup-table rup-dcs"><thead><tr><th>SO</th><th>Úkol</th><th data-tooltip="Postava bez výcviku, bonus 0">Laik</th><th data-tooltip="Vycvičená postava, bonus +6">Umí to</th></tr></thead><tbody>${DCS.map(
+      ([dc, name, hint]) => `<tr class="${dc === 15 ? "rup-now" : ""}"><td><b>${dc}</b></td><td>${name}<small>${hint}</small></td><td>${chance(dc, 0)} %</td><td>${chance(dc, 6)} %</td></tr>`
+    ).join("")}</tbody></table>
+<p class="rup-hint">Házej jen tehdy, když se může něco zajímavého pokazit. Pro dobrý nápad dej výhodu.</p></section>`;
+    return `<div class="rup-prav-skoky"><strong>Tabulky</strong>${[["so", "Jak těžké to je"], ...TABULKY.map((t) => [t.id, t.nazev])].map(([id, n]) => `<button type="button" class="rup-step" data-action="rule" data-do="skoc" data-q="${id}">${esc(n)}</button>`).join("")}</div>
+${skupina("Naše pravidla", this.own().map((r) => tl(r.name, r.id)))}
+${SKUPINY.map(([n, l]) => skupina(n, l.filter((x) => !zna.size || zna.has(norm(x))).map((x) => tl(x)))).join("")}
+${tezke}${TABULKY.map(tabulka).join("")}`;
+  },
+
   async resultsHtml(q) {
     if (norm(q).length < 2)
-      return `<div class="rup-steps">${QUICK.map((x) => `<button type="button" class="rup-step" data-action="rule" data-do="ask" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
-<h3>Jak těžké to je?</h3>
-<table class="rup-table rup-dcs"><thead><tr><th>SO</th><th>Úkol</th><th data-tooltip="Postava bez výcviku, bonus 0">Laik</th><th data-tooltip="Vycvičená postava, bonus +6">Umí to</th></tr></thead><tbody>${DCS.map(
-        ([dc, name, hint]) => `<tr class="${dc === 15 ? "rup-now" : ""}"><td><b>${dc}</b></td><td>${name}<small>${hint}</small></td><td>${chance(dc, 0)} %</td><td>${chance(dc, 6)} %</td></tr>`
-      ).join("")}</tbody></table>
-<p class="rup-hint">Házej jen tehdy, když se může něco zajímavého pokazit. Pro dobrý nápad dej výhodu.</p>`;
+      return this.uvod();
     const res = await this.search(q);
     const later = `<button type="button" data-action="rule" data-do="later"><i class="fa-solid fa-hourglass-half"></i> Rozhodnu teď sám, dořešit po sezení</button>`;
+    const radky = hledej(q, norm);
+    const tab = radky.length ? `<h3>Rychlá odpověď</h3><ul class="rup-prav-rychle">${radky.join("")}</ul>` : "";
+    if (!res.length && tab) return `${tab}<div class="rup-buttons">${later}</div>`;
     if (!res.length) return `<p class="rup-hint">Tohle v pravidlech nemám. Zkus jiné slovo, nebo rozhodni a pokračuj.</p><div class="rup-buttons">${later}</div>`;
-    return `<div class="rup-note-list">${res
+    return `${tab}<div class="rup-note-list">${res
       .map((r) => `<a class="rup-note-item ${r.own ? "pin own" : ""}" data-action="rule" data-do="open" data-id="${esc(r.id)}"><span><b>${esc(r.name)}</b>${r.own ? ` <small>naše pravidlo</small>` : ""}<em>${esc(this.snippet(r, q))}</em></span></a>`)
       .join("")}</div><div class="rup-buttons">${later}</div>`;
   },
@@ -205,6 +223,7 @@ ${open.own ? `<p class="rup-hint">Naše domácí pravidlo, má přednost před k
     const input = el.querySelector('input[name="ruleQ"]');
     input?.addEventListener("input", () => {
       panel.rule.q = input.value;
+      panel.rule.zUvodu = false;
       clearTimeout(this.timer);
       this.timer = setTimeout(async () => {
         if (panel.rule.id || norm(input.value).length < 2) {
@@ -243,15 +262,21 @@ ${open.own ? `<p class="rup-hint">Naše domácí pravidlo, má přednost před k
   async action(panel, target) {
     const v = panel.rule;
     const { do: what } = target.dataset;
+    if (what === "skoc") return void panel.element.querySelector(`[data-prav="${target.dataset.q}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (what === "hod") return void (await new Roll(target.dataset.q).toMessage({ flavor: "Zranění od oka" }, { messageMode: "gm", rollMode: "gmroll" }));
     if (what === "ask") {
       v.q = target.dataset.q;
       v.id = null;
+      v.zUvodu = true;
       const [first] = await this.search(v.q);
       if (first && (norm(first.name) === norm(v.q) || first.own)) v.id = first.id;
-    } else if (what === "open") v.id = target.dataset.id;
+    } else if (what === "open") {
+      v.id = target.dataset.id;
+      v.zUvodu = norm(v.q).length < 2;
+    }
     else if (what === "back") {
       v.id = null;
-      if (QUICK.includes(v.q)) v.q = "";
+      if (v.zUvodu) v.q = "";
     } else if (what === "later") {
       if (await Stul.addTodo(v.q)) ui.notifications.info("Zapsáno. Vrátíme se k tomu po sezení.");
       v.q = "";

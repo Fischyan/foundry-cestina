@@ -5,6 +5,7 @@ import { Notes } from "./notes.js";
 import { Svet } from "./svet.js";
 import { sesbirej, html as mistaHtml, htmlOdDo } from "./mista.js";
 import { zapnuto } from "./funkce.js";
+import { Cas } from "./cas.js";
 import { layout, headings, headingItems } from "./rozvrzeni.js";
 
 const MOD = "rise-upira-pj";
@@ -158,7 +159,12 @@ export const Stul = {
     await this.save(st);
     await shown();
     // Panel zůstane chvíli zamčený, aby dvojklik nepřeskočil rovnou o dvě scény.
-    await Promise.all([this.stage(this.setup(page)), new Promise((done) => setTimeout(done, this.musicDelay))]);
+    await Cas.predScenou();
+    try {
+      await Promise.all([this.stage(this.setup(page)), new Promise((done) => setTimeout(done, this.musicDelay))]);
+    } finally {
+      await Cas.poScene(page).catch((e) => console.error(MOD, e));
+    }
   },
 
   /** Odhalení uprostřed scény: vlajka world.rupScena.pozdeji {scene, playlist, sound, text}. */
@@ -324,13 +330,14 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}
     const s = D.session();
     const prep = this.prep();
     const st = this.state();
-    const hlava = (navic) => `<div class="rup-when"><span class="rup-hero-kicker">Sezení ${(s.no || 0) + (s.active ? 0 : 1)}${s.active ? "" : " · ještě nezačalo"}</span><strong>${D.gameDate()}</strong><small>${esc(D.around())}</small>${navic}</div>`;
+    const pod = await mistaHtml("hlava", panel);
+    const hlava = (navic) => `<div class="rup-when"><span class="rup-hero-kicker">Sezení ${(s.no || 0) + (s.active ? 0 : 1)}${s.active ? "" : " · ještě nezačalo"}</span><strong>${D.gameDate()}</strong><small>${esc(D.around())}</small>${navic}</div>${pod}`;
     const nahore = (await this.ceka(panel)) + (await htmlOdDo("sezeni", 0, 50, panel));
-    // Efekty a kruhy pro hráče jsou sbalené, aby nahoře zbylo místo na scény. Když kruhy běží, jsou vidět hned.
-    const efekty = await htmlOdDo("sezeni", 50, Infinity, panel);
-    const efektyHtml = efekty ? `<details class="rup-more" data-keep="efekty"${/rup-hodiny-pj|rup-primary/.test(efekty) ? " open" : ""}><summary><i class="fa-solid fa-masks-theater"></i> Efekty pro hráče</summary>${efekty}</details>` : "";
-    const todo = `${efektyHtml}${await mistaHtml("sezeniDole", panel)}${s.active ? Svet.formular() : ""}${this.todoBox(st)}`;
-    if (!prep) return `${hlava("")}<p class="rup-hint">Příprava sezení zatím není. Napiš Claudovi „připrav další sezení“.</p>${nahore}${todo}`;
+    // Novinky a efekty pro hráče mají místo přes celou šířku nad vším ostatním, aby je PJ nepřehlédl.
+    const listaHtml = await mistaHtml("lista", panel);
+    const lista = listaHtml ? `<div class="rup-lista">${listaHtml}</div>` : "";
+    const todo = `${await mistaHtml("sezeniDole", panel)}${s.active ? Svet.formular() : ""}${this.todoBox(st)}`;
+    if (!prep) return `${lista}${hlava("")}<p class="rup-hint">Příprava sezení zatím není. Napiš Claudovi „připrav další sezení“.</p>${nahore}${todo}`;
 
     const { scenes, g, now, next, left } = this.progress(prep, st);
     const head = hlava(this.tempo(s, scenes, g, now));
@@ -349,7 +356,8 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}
     } else if (next >= 0) {
       const { scene, playlist, sound, quiet } = this.setup(scenes[next].page);
       const music = quiet ? "ticho" : playlist ? `hudba ${sound?.name ?? playlist.name}` : scene?.playlist ? "hudba k mapě" : "";
-      const does = scene || music ? `Přepne hráčům: ${[scene ? `mapa ${scene.navName || scene.name}` : "", music].filter(Boolean).join(" · ")}` : "Otevře text, mapa hráčům zůstane";
+      const cas = Cas.popisSceny(scenes[next].page);
+      const does = [scene || music ? `Přepne hráčům: ${[scene ? `mapa ${scene.navName || scene.name}` : "", music].filter(Boolean).join(" · ")}` : "Otevře text, mapa hráčům zůstane", cas].filter(Boolean).join(" · ");
       const go = (cls) => `<button type="button" class="rup-primary ${cls}" data-action="stul" data-do="go" data-id="${scenes[next].page.id}"><i class="fa-solid fa-forward-step"></i><span>${now < 0 ? "První scéna" : "Další scéna"}: ${esc(short(scenes[next]))}<small>${esc(does)}</small></span></button>`;
       main = go("rup-big");
       // Na telefonu je hlavní tlačítko po dočtení scény daleko nahoře, proto ještě jednou pod textem.
@@ -418,7 +426,7 @@ ${items ? `<ul class="rup-checks">${items}</ul>` : ""}
     const here = view === "ozveny" ? "Ozvěny na dnes" : view ? "Tajemství" : shown === sheet ? "Přehled večera" : (shown?.name ?? "").replace(/\s*\(\d+\s*min\)\s*$/i, "");
     const alerts = panel.alerts().filter((a) => a.lvl === "bad");
     const alertHtml = alerts.length ? `<ul class="rup-alerts">${alerts.map((a) => `<li class="${a.lvl}"><i class="fa-solid ${a.icon}"></i> <span>${a.text}</span></li>`).join("")}</ul>` : "";
-    return layout({ top: head + main + nahore + alertHtml, toc, label: `Obsah večera<small>${esc(here)}</small>`, foot: todo, read: body });
+    return lista + layout({ top: head + main + nahore + alertHtml, toc, label: `Obsah večera<small>${esc(here)}</small>`, foot: todo, read: body });
   },
 
   /** Po vykreslení: zvýraznit v tabulce listu řádek scény, která se hraje. */
