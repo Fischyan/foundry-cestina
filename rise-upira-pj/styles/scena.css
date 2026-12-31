@@ -32,7 +32,7 @@
 .rup-panel .rup-rezie-rekni { font-style: italic; color: var(--rup-parchment); }
 
 /* 1.18: krátké efekty přes celou obrazovku. Nikdy nebrání klikání. */
-.rup-ef-obraz { position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: 0; }
+.rup-ef-obraz { position: fixed; inset: 0; z-index: 9000; pointer-events: none; opacity: 0; }
 .rup-ef-blesk { background: #eef3ff; animation: rup-ef-blesk 1.6s linear both; }
 @keyframes rup-ef-blesk { 0% { opacity: 0; } 4% { opacity: 0.85; } 12% { opacity: 0.1; } 30% { opacity: 0.12; } 34% { opacity: 0.6; } 100% { opacity: 0; } }
 .rup-ef-blesk.klid { animation-name: rup-ef-klid; background: rgb(210 222 255 / 40%); }

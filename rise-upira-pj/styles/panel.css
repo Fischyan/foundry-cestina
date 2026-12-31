@@ -991,7 +991,7 @@ body.rup-phone .rup-phone-ok > .rup-phone-back {
 
 .rup-panel .rup-prav-skoky { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--rup-gold); background: var(--rup-bg-karta); }
 .rup-panel .rup-prav-skoky > strong { flex: 1 0 100%; font-weight: normal; color: var(--rup-gold); }
-.rup-panel .rup-prav-skup h4 { margin: 6px 0 3px; border: none; font-size: 0.95em; font-weight: normal; color: var(--rup-gold); }
+.rup-panel .rup-prav-skup h4 { font-family: inherit; font-variant: normal; text-transform: none; margin: 6px 0 3px; padding: 0; border: none; font-size: 0.95em; font-weight: normal; color: var(--rup-gold); }
 .rup-panel .rup-prav-tab { scroll-margin-top: 8px; }
 .rup-panel .rup-prav-tab td { vertical-align: top; }
 .rup-panel .rup-prav-tab td:first-child { min-width: 28%; }
