@@ -24,7 +24,9 @@ export function kroky(body, pole) {
   }
   return r;
 }
-export const odesel = (vzdalenosti, dosah) => vzdalenosti.some((v, i) => i && v > dosah && vzdalenosti[i - 1] <= dosah);
+/** Kolikátým krokem odešel z dosahu (poslední místo v dosahu), nebo -1. */
+export const kdeOdesel = (vzdalenosti, dosah) => vzdalenosti.findIndex((v, i) => v <= dosah && vzdalenosti[i + 1] > dosah);
+export const odesel = (vzdalenosti, dosah) => kdeOdesel(vzdalenosti, dosah) >= 0;
 
 /** Zbraně na blízko, které má v ruce, i s dosahem v polích. */
 function zbrane(actor) {
@@ -41,7 +43,19 @@ function zbrane(actor) {
   return r.sort((x, y) => pest(x) - pest(y));
 }
 const bezReakci = a => MidiQOL.hasUsedReaction(a) || a.statuses?.has("noReactions") || pole(a.appliedEffects).some(e => /šokující sevření|bez reakc/i.test(e.name));
-const vidi = (kdo, koho) => { try { return MidiQOL.canSee(kdo.object, koho.object) !== false; } catch { return true; } };
+/** Vidí ho ve chvíli, kdy odchází z dosahu? Figurka už stojí v cíli (třeba za rohem), proto se zkoušejí body z místa odchodu. */
+export function vidi(kdo, koho, misto) {
+  if (kdo.parent?.tokenVision === false) return true;
+  const puvodni = Object.getOwnPropertyDescriptor(koho, "getVisibilityTestPoints");
+  try {
+    const dx = misto.x - koho.x, dy = misto.y - koho.y, g = koho.parent.grid.size, w = koho.width * g, h = koho.height * g;
+    const body = [[0.5, 0.5], [0.15, 0.15], [0.85, 0.15], [0.15, 0.85], [0.85, 0.85]].map(([a, b]) => ({ x: koho.x + dx + w * a, y: koho.y + dy + h * b, elevation: misto.elevation ?? koho.elevation ?? 0 }));
+    Object.defineProperty(koho, "getVisibilityTestPoints", { value: () => body, configurable: true, writable: true });
+    return MidiQOL.canSee(kdo.object, koho.object) !== false;
+  } catch { return true; } finally {
+    if (puvodni) Object.defineProperty(koho, "getVisibilityTestPoints", puvodni); else delete koho.getVisibilityTestPoints;
+  }
+}
 
 async function pohyb(token, movement) {
   if (!jsemPJ() || !zapnuto("prilezitost") || !["dragging", "keyboard"].includes(movement?.method)) return;
@@ -55,8 +69,8 @@ async function pohyb(token, movement) {
     const t = c.token, klic = `${tah(boj)}.${c.id}`;
     if (!t?.actor || t.parent !== token.parent || t.disposition * token.disposition >= 0 || t.hidden || nabidnuto.has(klic)) continue;
     if (!(zivoty(t.actor) > 0) || bezvladny(t.actor) || bezReakci(t.actor)) continue;
-    const jeho = obdelnik(t, t), v = mista.map(b => poliMezi(obdelnik(b, token), jeho, g)), z = zbrane(t.actor).filter(x => odesel(v, x.dosah));
-    if (!z.length || !vidi(t, token)) continue;
+    const jeho = obdelnik(t, t), v = mista.map(b => poliMezi(obdelnik(b, token), jeho, g)), z = zbrane(t.actor).filter(x => { const k = kdeOdesel(v, x.dosah); return k >= 0 && vidi(t, token, mista[k]); });
+    if (!z.length) continue;
     nabidnuto.add(klic);
     utoci.push({ t, z });
   }
