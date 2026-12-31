@@ -111,3 +111,36 @@ Hooks.once("setup", () => {
     console.error("rise-upira-pj | Karty pro easy-loot se neoznačily", e);
   }
 });
+
+/** Záznamy easy-loot o kořisti, jejíž hromádka už na žádné mapě není: vrátí opravenou kopii, nebo null, když není co měnit. */
+export function bezZmizelychHromadek(zaznamy, sceny) {
+  const mapy = new Map((sceny ?? []).map((s) => [s._id, s.tokens]));
+  let zmena = false;
+  const out = Object.fromEntries(Object.entries(zaznamy ?? {}).map(([k, z]) => {
+    const [, scena, token] = /^Scene\.([^.]+)\.Token\.([^.]+)$/.exec(z?.pileUuid ?? "") ?? [];
+    if (!token || z.status !== "complete") return [k, z];
+    const figurky = mapy.get(scena);
+    // Mapa bez seznamu figurek = nevíme, raději nechat být. Smazaná mapa = hromádka je pryč.
+    if (mapy.has(scena) && (!Array.isArray(figurky) || figurky.some((t) => t._id === token))) return [k, z];
+    zmena = true;
+    return [k, { ...z, pileUuid: null }];
+  }));
+  return zmena ? out : null;
+}
+// easy-loot při každém přihlášení PJ znovu vyrobí hromádku, kterou hráči vybrali nebo ji PJ smazal. Než záznamy projde, odkaz na zmizelou hromádku zrušíme.
+// Mění se jen kopie v paměti, hned a bez čekání na server. Na disk se dostane, až easy-loot příště zapíše svoje záznamy.
+Hooks.once("setup", () => {
+  try {
+    if (!game.user?.isGM || !game.modules.get(EL)?.active || !zapnuto("koristZnovu") || !Array.isArray(game.data?.scenes) || !game.data.scenes.length) return;
+    const nove = bezZmizelychHromadek(game.settings.get(EL, "receipts"), game.data.scenes);
+    if (!nove) return;
+    const doc = game.settings.storage.get("world")?.find((s) => s.key === `${EL}.receipts`);
+    doc?.updateSource({ value: JSON.stringify(nove) });
+    if (bezZmizelychHromadek(game.settings.get(EL, "receipts"), game.data.scenes)) {
+      console.warn("rise-upira-pj | Kopie v paměti se nezměnila, záznamy o kořisti opravuji zápisem na server");
+      void game.settings.set(EL, "receipts", nove);
+    }
+  } catch (e) {
+    console.error("rise-upira-pj | Záznamy o kořisti se neopravily", e);
+  }
+});

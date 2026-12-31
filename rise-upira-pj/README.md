@@ -2,7 +2,9 @@
 
 Modul pro Foundry VTT v14 a D&D 5e 6.x. Přidá na levou lištu (skupina Tokeny) tlačítko s věží, které otevře český panel pro vypravěče. Panel vidí jen GM.
 
-## Novinky 1.17.2 až 1.17.0
+## Novinky 1.17.3 až 1.17.0
+
+1.17.3: kořist, kterou hráči vybrali nebo ji PJ smazal, se po přihlášení neobjeví znovu (vypínač `koristZnovu`).
 
 1.17.1: tlačítka v rozbalených seznamech se na telefonu vejdou vedle sebe, start hry nezastaví karta, kterou easy-loot neumí upravit (vypínač `easyLootKarty`).
 
