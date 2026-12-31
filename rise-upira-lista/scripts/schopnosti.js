@@ -175,7 +175,9 @@ async function prokletyPrizrak(prubeh) {
   if (!mrtvi.length || !await otazka("Prokletý přízrak", "Zabil jsi humanoida. Připoutat jeho duši jako přízrak? Jde to jednou za dlouhý odpočinek.", "Připoutat")) return;
   const figurka = figurkaPostavy(postava);
   if (!figurka) return;
-  const o = await pozadej("prizrak", { kdo: figurka.uuid, mrtvy: mrtvi[0].tokenUuid });
+  // Midi značí figurku cíle jako targetUuid.
+  const telo = mrtvi[0].targetUuid ?? [...(figurka.parent?.tokens ?? [])].find(t => t.actor?.uuid === mrtvi[0].actorUuid)?.uuid;
+  const o = await pozadej("prizrak", { kdo: figurka.uuid, mrtvy: telo });
   if (!o.ok) return void ui.notifications.warn(o.text);
   await uberPouziti(predmet);
 }
@@ -222,7 +224,11 @@ dalsiZadosti.prizrak = async (z, uzivatel) => {
   Object.assign(d.prototypeToken, { name: d.name, actorLink: false, disposition: 1, displayName: 50 });
   for (const i of d.items) {
     const preklad = CESKY[i.system.identifier];
-    if (preklad) { i.name = preklad[0]; i.system.description.value = preklad[1]; }
+    if (preklad) {
+      i.name = preklad[0];
+      i.system.description.value = preklad[1];
+      for (const c of Object.values(i.system.activities ?? {})) (c.description ??= {}).value = ""; // jinak zpráva ukáže anglický popis
+    }
     const utoky = Object.values(i.system.activities ?? {}).filter(c => c.type === "attack");
     // Vzdálenost u zbraně na blízko patří do dosahu, jinak ji hra má i za střelbu a před hodem se ptá.
     if (utoky.length && i.type === "weapon") i.system.range = { value: null, long: null, reach: 1.5, units: "m" };
