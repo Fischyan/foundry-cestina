@@ -7,6 +7,11 @@ on:
 permissions:
   contents: write
 
+# Vydání běží po jednom a čekající starší se přeskočí, aby nepřepsalo novější.
+concurrency:
+  group: vydani-latest
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -25,6 +30,26 @@ jobs:
       - name: Zabalit pasti
         run: cd rise-upira-pasti && zip -r ../rise-upira-pasti.zip module.json LICENSE README.md scripts styles obr
       - name: Zveřejnit jako vydání "latest"
+        id: vydani
+        continue-on-error: true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Nejnovější verze
+          make_latest: true
+          files: |
+            module.zip
+            module.json
+            rise-upira-pj.zip
+            rise-upira-panstvi.zip
+            rise-upira-lista.zip
+            rise-upira-boj.zip
+            rise-upira-pasti.zip
+      - name: Počkat před druhým pokusem
+        if: steps.vydani.outcome == 'failure'
+        run: sleep 20
+      - name: Zveřejnit znovu, když to napoprvé selhalo
+        if: steps.vydani.outcome == 'failure'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
