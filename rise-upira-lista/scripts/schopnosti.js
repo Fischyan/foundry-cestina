@@ -223,7 +223,13 @@ dalsiZadosti.prizrak = async (z, uzivatel) => {
   for (const i of d.items) {
     const preklad = CESKY[i.system.identifier];
     if (preklad) { i.name = preklad[0]; i.system.description.value = preklad[1]; }
-    for (const c of Object.values(i.system.activities ?? {})) if (c.type === "attack") c.attack.bonus = String(cha);
+    const utoky = Object.values(i.system.activities ?? {}).filter(c => c.type === "attack");
+    // Vzdálenost u zbraně na blízko patří do dosahu, jinak ji hra má i za střelbu a před hodem se ptá.
+    if (utoky.length && i.type === "weapon") i.system.range = { value: null, long: null, reach: 1.5, units: "m" };
+    for (const c of utoky) {
+      Object.assign(c.attack, { bonus: String(cha), type: { value: "melee", classification: "weapon" } });
+      (c.midiProperties ??= {}).forceRollDialog = "never";
+    }
   }
   const prizrak = await Actor.implementation.create(d);
   const t = await prizrak.getTokenDocument({ x: telo.x, y: telo.y, elevation: telo.elevation ?? 0, hidden: false, sort: (telo.sort ?? 0) + 1 });
