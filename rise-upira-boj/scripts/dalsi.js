@@ -153,7 +153,9 @@ async function vzdor(w) {
     const a = doc(t).actor, item = sVlajkou(a, "vzdor")[0], boj = game.combat?.id ?? "";
     if (!item || !(jeKouzlo(w) || item.getFlag(ID, "legendarni"))) continue;
     const f = item.getFlag(ID, "vzdorPouzito"), pouzito = f?.boj === boj ? f.n : 0;
-    if (pouzito >= item.getFlag(ID, "vzdor")) continue;
+    // Legendární odolnost má počítadlo i na kartě: když ho PJ odškrtá ručně, platí to taky.
+    const karta = item.getFlag(ID, "legendarni") ? a.system.resources?.legres : null;
+    if (pouzito >= item.getFlag(ID, "vzdor") || (karta?.max > 0 && !(karta.value > 0))) continue;
     w.failedSaves.delete(t);
     w.saves.add(t);
     pozadej("vzdor", { cil: doc(t).uuid, utocnik: w.actor.uuid, boj, n: pouzito + 1 });
@@ -163,6 +165,8 @@ naPraci("vzdor", async ({ cil, utocnik, boj, n }, user) => {
   const a = doc(najdi(cil))?.actor, item = sVlajkou(a, "vzdor")[0];
   if (!item || !smiZa(user, najdi(utocnik))) return;
   await item.update({ [`flags.${ID}.vzdorPouzito`]: { boj, n: Number(n) || 1 } });
+  const karta = item.getFlag(ID, "legendarni") ? a.system.resources?.legres : null;
+  if (karta?.max > 0) await a.update({ "system.resources.legres.spent": (Number(karta.spent) || 0) + 1 });
   await zprava(a, "Vzdor", "Kouzlo mělo uspět, ale nepřítel mu vzdoroval. Záchrana se počítá jako úspěšná.");
 });
 /** Azyl a dvojníci: rozhodne se dřív, než se počítá zranění. */

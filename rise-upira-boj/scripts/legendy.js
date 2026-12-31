@@ -18,6 +18,7 @@ const CIM = {
 const NEBOJOVA = ["counterspell", "scrying", "detect-thoughts", "polymorph", "shield"];
 const SPOJENEC = ["command"]; // útočí spojenec, zranění navíc se jen hodí
 const ZDARMA = ["guiding-light", "holy-bolt"];
+const hole = j => String(j ?? "").replace(/\s*\(legendární\)/i, "").replace(/^(Zranění|Útok|Záchrana):\s*/i, "");
 /** Nabídka pro jednu nestvůru: každá možnost je jedna řádka. */
 export function nabidka(actor, typ, zbyva = Infinity) {
   const r = [];
@@ -25,11 +26,11 @@ export function nabidka(actor, typ, zbyva = Infinity) {
     const cena = typ === "legendary" ? Number(a.activation.value) || 1 : 0, id = i.system.identifier;
     if (cena > zbyva) continue;
     const f = a.type === "utility" && CIM[id], cim = f ? pole(actor.items).filter(x => x !== i && f(x) && !NEBOJOVA.includes(x.system.identifier) && bojova(x)).sort((x, y) => (y.system.level ?? 0) - (x.system.level ?? 0)).slice(0, 10) : [];
-    if (!cim.length) r.push({ jm: i.name, cena, a, terc: ["attack", "save", "damage"].includes(a.type) && !SPOJENEC.includes(id) });
+    if (!cim.length) r.push({ jm: hole(i.name), cena, a, terc: ["attack", "save", "damage"].includes(a.type) && !SPOJENEC.includes(id) });
     for (const x of cim) {
       // Věc s víc druhy výboje dá na výběr každý zvlášť.
       const vse = x.type === "feat" ? pole(x.system.activities.values()).filter(q => ["attack", "save", "damage"].includes(q.type) && !q.midiProperties?.automationOnly) : [bojova(x)];
-      for (const b of vse.length > 1 && x.system.identifier === "lantern-blast" ? vse : [vse[0]]) r.push({ jm: `${i.name}: ${x.name}${b.name && vse.length > 1 && x.system.identifier === "lantern-blast" ? `, ${b.name}` : ""}`, cena, a, pak: b, zdarma: ZDARMA.includes(id), terc: true });
+      for (const b of vse.length > 1 && x.system.identifier === "lantern-blast" ? vse : [vse[0]]) r.push({ jm: `${hole(i.name)}${hole(i.name) === x.name ? "" : `: ${x.name}`}${b.name && vse.length > 1 && x.system.identifier === "lantern-blast" ? `, ${hole(b.name)}` : ""}`, cena, a, pak: b, zdarma: ZDARMA.includes(id), terc: true });
     }
   }
   return r;

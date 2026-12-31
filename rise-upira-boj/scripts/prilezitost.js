@@ -36,7 +36,9 @@ function zbrane(actor) {
     const { reach, units } = i.system.range ?? {}, krok = units === "ft" ? 5 : 1.5;
     r.push({ i, a, dosah: Math.max(1, Math.round((Number(reach) || (i.system.properties?.has?.("rch") ? 2 * krok : krok)) / krok)) });
   }
-  return r;
+  // Pěst až nakonec, první je zbraň, kterou má opravdu v ruce.
+  const pest = x => /unarmed|beze zbraně/i.test(`${x.i.system.identifier} ${x.i.name}`);
+  return r.sort((x, y) => pest(x) - pest(y));
 }
 const bezReakci = a => MidiQOL.hasUsedReaction(a) || a.statuses?.has("noReactions") || pole(a.appliedEffects).some(e => /šokující sevření|bez reakc/i.test(e.name));
 const vidi = (kdo, koho) => { try { return MidiQOL.canSee(kdo.object, koho.object) !== false; } catch { return true; } };
