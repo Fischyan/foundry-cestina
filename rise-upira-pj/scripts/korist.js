@@ -103,8 +103,10 @@ Hooks.once("setup", () => {
   try {
     if (!game.modules.get(EL)?.active || !zapnuto("easyLootKarty")) return;
     const znacka = Symbol.for("EasyLootNpcSheetPatched");
-    for (const { cls } of Object.values(CONFIG.Actor?.sheetClasses?.npc ?? {}))
-      if (cls && !cls[znacka] && Object.isExtensible(cls) && !jdeUpravit(cls)) Object.defineProperty(cls, znacka, { value: true, configurable: true });
+    // Foundry zapíše karty do sheetClasses až po setup, karty z Tidy proto bereme i přímo od něj.
+    const tidy = Object.entries(CONFIG.TIDY5E?.applications?.actor ?? {}).filter(([n]) => /npc/i.test(n)).map(([, c]) => c);
+    for (const cls of new Set([...Object.values(CONFIG.Actor?.sheetClasses?.npc ?? {}).map((x) => x.cls), ...tidy]))
+      if (typeof cls === "function" && !cls[znacka] && Object.isExtensible(cls) && !jdeUpravit(cls)) Object.defineProperty(cls, znacka, { value: true, configurable: true });
   } catch (e) {
     console.error("rise-upira-pj | Karty pro easy-loot se neoznačily", e);
   }
