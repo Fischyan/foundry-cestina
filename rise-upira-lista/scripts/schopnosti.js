@@ -3,7 +3,7 @@
  * Nikdy nepřičítají zranění ani nehází za hru: jen připomenou, odečtou použití nebo spustí to, co na kartě už je.
  */
 import { pouzito, stavPostavy, vBoji, ulozStav } from "./boj.js";
-import { pozadej, jmenoProHrace, viditelne, spojenec, popisky, okno, moznosti, bezpecne, figurkaZ, bezvladny, karta, zprava, proPJ, dalsiZadosti } from "./zasahy.js";
+import { pozadej, jmenoProHrace, viditelne, spojenec, popisky, okno, moznosti, bezpecne, figurkaZ, bezvladny, karta, zprava, dalsiZadosti } from "./zasahy.js";
 
 const ID = "rise-upira-lista";
 export const SCHOPNOSTI = {
@@ -12,7 +12,7 @@ export const SCHOPNOSTI = {
   presunMarky: ["Lovcova marka: přesun na další cíl", "Když označený cíl padne, hra nabídne přesun marky."],
   vcasnyUstup: ["Včasný ústup (Upírova hračka)", "Sprint a Odpoutání nabídne za bonusovou akci a odečte použití."],
   kletbaLeceni: ["Kletba prokleté čepele: životy po smrti cíle", "Když prokletý cíl zemře, hra nabídne životy."],
-  prokletyPrizrak: ["Prokletý přízrak: připomenutí", "Po zabití člověka nabídne připoutat jeho duši a dá vědět PJ."]
+  prokletyPrizrak: ["Prokletý přízrak", "Po zabití humanoida nabídne připoutat jeho duši. Přízrak se postaví na mapu, zařadí do boje a po dlouhém odpočinku zmizí."]
 };
 const zapnuta = id => { try { return game.settings.get(ID, `schopnost.${id}`) === true; } catch { return false; } };
 
@@ -106,6 +106,8 @@ async function nabidniMarku(postava) {
   if (vBoji(postava) && (!naRade(postava) || stavPostavy(postava).bonus)) return; // počká na můj tah
   cekaMarka.delete(postava.uuid);
   if (game.time.worldTime - ceka.kdy > 3600 || ![...postava.effects].some(u => u.statuses?.has("concentrating"))) return;
+  // Po znovunačtení hry leží stará marka pořád na mrtvole; když už ji má někdo živý, není co přesouvat.
+  if ([...(canvas.scene?.tokens ?? [])].some(t => zivoty(t.actor) > 0 && [...(t.actor?.effects ?? [])].some(u => mojeMarka(u, postava)))) return;
   const cile = viditelne(figurka).filter(t => !spojenec(figurka, t) && zivoty(t.actor) > 0);
   if (!cile.length) return;
   const popis = popisky(figurka, cile);
@@ -169,15 +171,77 @@ async function prokletyPrizrak(prubeh) {
   const predmet = vec(postava, "accursed-specter", /^prokletý přízrak/i);
   // Bez počítadla použití by se hra ptala po každém zabití.
   if (!predmet || !(Number(predmet.system.uses?.max) > 0) || !maPouziti(predmet)) return;
-  const mrtvi = zabiti(prubeh).filter(a => a.system.details?.type?.value === "humanoid" || a.system.details?.race);
+  const mrtvi = (prubeh.damageList ?? []).filter(z => z.oldHP > 0 && z.newHP <= 0 && humanoid(fromUuidSync(z.actorUuid)));
   if (!mrtvi.length || !await otazka("Prokletý přízrak", "Zabil jsi humanoida. Připoutat jeho duši jako přízrak? Jde to jednou za dlouhý odpočinek.", "Připoutat")) return;
-  await uberPouziti(predmet);
   const figurka = figurkaPostavy(postava);
   if (!figurka) return;
-  const uroven = Number(postava.classes?.warlock?.system?.levels ?? postava.system.details?.level) || 1;
-  await zprava(figurka, karta("fa-ghost", "Prokletý přízrak", `<p>${bezpecne(postava.name)} poutá duši mrtvého. Z těla vstává přízrak a poslouchá ho.</p>`));
-  await zprava(figurka, karta("fa-ghost", "Přízrak: dej ho na mapu", `<p>Dočasné životy ${Math.floor(uroven / 2)}, útok +${Math.max(0, postava.system.abilities?.cha?.mod ?? 0)} navíc, vlastní pořadí v boji. Zmizí na konci dalšího dlouhého odpočinku.</p>`), { whisper: [...proPJ(), game.user.id] });
+  const o = await pozadej("prizrak", { kdo: figurka.uuid, mrtvy: mrtvi[0].tokenUuid });
+  if (!o.ok) return void ui.notifications.warn(o.text);
+  await uberPouziti(predmet);
 }
+const humanoid = a => a?.system.details?.type?.value === "humanoid" || !!a?.system.details?.race;
+
+const PREDLOHY = ["Compendium.world.drakkenheim-bytosti-en.Actor.2PIZcCxEArpmvDXf", "Compendium.dnd5e.actors24.Actor.mmSpecter0000000"];
+const CESKY = {
+  "life-drain": ["Vysátí života", "<p>Útok na blízko, dosah 1,5 m, zranění 2k6 nekrotické. Bytosti se o utržené zranění sníží i nejvyšší počet životů.</p>"],
+  "incorporeal-movement": ["Nehmotný pohyb", "<p>Projde skrz bytosti i předměty jako těžkým terénem. Když v předmětu skončí tah, utrží 1k10 silového zranění.</p>"],
+  "sunlight-sensitivity": ["Citlivost na slunce", "<p>Na slunci má nevýhodu na útoky a ověření vlastností.</p>"]
+};
+const mojePrizraky = postava => [...game.actors].filter(a => a.getFlag?.(ID, "prizrak") === postava.uuid);
+
+/** Přízrak slouží do konce dalšího dlouhého odpočinku. Dělá PJ. */
+async function propustPrizrak(postava) {
+  for (const a of mojePrizraky(postava)) {
+    for (const mapa of game.scenes) {
+      const ids = [...mapa.tokens].filter(t => t.actorId === a.id).map(t => t.id);
+      if (ids.length) await mapa.deleteEmbeddedDocuments("Token", ids);
+    }
+    await a.delete();
+  }
+}
+
+dalsiZadosti.prizrak = async (z, uzivatel) => {
+  const figurka = figurkaZ(z.kdo), telo = figurkaZ(z.mrtvy), postava = figurka?.actor;
+  const ne = text => ({ ok: false, text });
+  if (!zapnuta("prokletyPrizrak") || !postava?.testUserPermission(uzivatel, "OWNER") || telo?.parent !== figurka.parent) return ne("Přízrak teď připoutat nejde.");
+  const predmet = vec(postava, "accursed-specter", /^prokletý přízrak/i);
+  if (!predmet || !maPouziti(predmet) || !(zivoty(telo.actor) <= 0) || !humanoid(telo.actor)) return ne("Přízrak teď připoutat nejde.");
+  let predloha = null;
+  for (const u of PREDLOHY) if ((predloha = await fromUuid(u).catch(() => null))) break;
+  if (!predloha) return ne("Předloha přízraku chybí, řekni to PJ.");
+  await propustPrizrak(postava);
+  const uroven = Number(postava.classes?.warlock?.system?.levels ?? postava.system.details?.level) || 1;
+  const cha = Math.max(0, postava.system.abilities?.cha?.mod ?? 0), docasne = Math.floor(uroven / 2);
+  const d = predloha.toObject();
+  delete d._id; delete d.folder;
+  d.name = "Připoutaný přízrak";
+  d.ownership = { default: 0 };
+  for (const u of game.users.filter(u => !u.isGM && postava.testUserPermission(u, "OWNER"))) d.ownership[u.id] = 3;
+  d.system.attributes.hp.temp = docasne;
+  d.flags = { ...d.flags, [ID]: { prizrak: postava.uuid } };
+  Object.assign(d.prototypeToken, { name: d.name, actorLink: false, disposition: 1, displayName: 50 });
+  for (const i of d.items) {
+    const preklad = CESKY[i.system.identifier];
+    if (preklad) { i.name = preklad[0]; i.system.description.value = preklad[1]; }
+    for (const c of Object.values(i.system.activities ?? {})) if (c.type === "attack") c.attack.bonus = String(cha);
+  }
+  const prizrak = await Actor.implementation.create(d);
+  const t = await prizrak.getTokenDocument({ x: telo.x, y: telo.y, elevation: telo.elevation ?? 0, hidden: false, sort: (telo.sort ?? 0) + 1 });
+  const [novy] = await figurka.parent.createEmbeddedDocuments("Token", [t.toObject()]);
+  const boj = [...game.combats].find(b => b.started && [...b.combatants].some(c => c.tokenId === figurka.id));
+  if (boj) {
+    const [c] = await boj.createEmbeddedDocuments("Combatant", [{ tokenId: novy.id, sceneId: figurka.parent.id, actorId: prizrak.id, hidden: false }]);
+    await boj.rollInitiative([c.id], { updateTurn: false });
+  }
+  await zprava(figurka, karta("fa-ghost", "Prokletý přízrak", `<p>${bezpecne(postava.name)} poutá duši mrtvého. Z těla vstává přízrak a poslouchá ho. Má ${docasne} dočasné životy a k útokům +${cha}.</p>`));
+  return { ok: true };
+};
+dalsiZadosti.prizrakPryc = async (z, uzivatel) => {
+  const postava = fromUuidSync(z.postava, { strict: false });
+  if (!postava?.testUserPermission(uzivatel, "OWNER")) return { ok: false, text: "" };
+  await propustPrizrak(postava);
+  return { ok: true };
+};
 
 /* ------------------------------ napojení ------------------------------ */
 
@@ -222,6 +286,9 @@ export function registrujSchopnosti() {
     proverSmrti();
   });
   for (const h of ["updateActor", "updateToken", "updateActorDelta"]) Hooks.on(h, proverSmrti);
+  Hooks.on("dnd5e.restCompleted", (postava, vysledek) => {
+    if (vysledek?.longRest && mojePrizraky(postava).length) pozadej("prizrakPryc", { postava: postava.uuid }).catch(ohlas);
+  });
   let zacate = null;
   Hooks.on("updateCombat", (boj, zmena) => {
     if (boj !== game.combat || !boj.started || !("turn" in zmena || "round" in zmena)) return;

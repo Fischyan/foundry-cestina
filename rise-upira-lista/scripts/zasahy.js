@@ -2,7 +2,7 @@
  * Společné akce, které opravdu něco udělají: Odpoutání, Pomoc, Strčit nebo chytit, Skrývání.
  * Hráč mění jen svou postavu. Všechno na cizích figurkách dělá hlavní PJ, který si žádost napřed sám ověří.
  */
-import { mezera, uSebe, poli, vetsiO, volnaCesta, stred, kamOdstrcit } from "./zemepis.js";
+import { mrizka, mezera, uSebe, poli, vetsiO, volnaCesta, stred, kamOdstrcit } from "./zemepis.js";
 
 const ID = "rise-upira-lista";
 const SOKET = `module.${ID}`;
@@ -27,10 +27,17 @@ function kdeStoji(od, figurka) {
   const a = stred(od), b = stred(figurka);
   return SMERY[(Math.round(Math.atan2(b.y - a.y, b.x - a.x) / (Math.PI / 4)) + 8) % 8];
 }
-/** Popisky do výběru. Dvě stejná jména rozliší směr. */
+/** Popisky do výběru. Stejná jména rozliší směr, stejný směr vzdálenost a pak pořadí. */
 export function popisky(od, figurky) {
-  const jmena = figurky.map(jmenoProHrace);
-  return figurky.map((f, i) => (jmena.filter(j => j === jmena[i]).length > 1 ? `${jmena[i]} (${kdeStoji(od, f)})` : jmena[i]));
+  const jmena = figurky.map(jmenoProHrace), kolik = (pole, x) => pole.filter(y => y === x).length;
+  const smery = figurky.map((f, i) => (kolik(jmena, jmena[i]) > 1 ? `${jmena[i]} (${kdeStoji(od, f)}` : jmena[i]));
+  const daleko = figurky.map((f, i) => {
+    if (smery[i] === jmena[i]) return jmena[i];
+    if (kolik(smery, smery[i]) < 2) return `${smery[i]})`;
+    const { krok, stopy } = mrizka(od.parent), m = (Math.floor(mezera(od, f)) + 1) * krok * (stopy ? 0.3 : 1);
+    return `${smery[i]}, ${String(Math.round(m * 10) / 10).replace(".", ",")} m)`;
+  });
+  return daleko.map((d, i) => (kolik(daleko, d) > 1 ? `${d.slice(0, -1)}, ${daleko.slice(0, i + 1).filter(y => y === d).length}.)` : d));
 }
 
 const souboj = figurka => {
