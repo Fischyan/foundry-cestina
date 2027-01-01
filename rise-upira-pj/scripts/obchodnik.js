@@ -135,7 +135,7 @@ export function nexus() {
     const base = new URL(main, `${window.location.origin}${foundry.utils.getRoute("/")}`).href.replace(/[^/]+$/, "");
     const svc = (f) => import(`${base}features/shops/services/${f}.js`);
     const [q, t, a, p, s] = await Promise.all(["ShopQuoteService", "ShopTransactionService", "ShopSystemAdapterRegistry", "ShopProductProviderRegistry", "ShopStore"].map(svc));
-    const n = { Quote: q.ShopQuoteService, Trade: t.ShopTransactionService, Adapters: a.ShopSystemAdapterRegistry, Products: p.ShopProductProviderRegistry, Store: s.ShopStore };
+    const n = { Quote: q.ShopQuoteService, Trade: t.ShopTransactionService, Adapters: a.ShopSystemAdapterRegistry, Products: p.ShopProductProviderRegistry, Store: s.ShopStore, okno: async () => (await import(`${base}features/shops/applications/ShopApplication.js`)).ShopApplication };
     const ok =
       typeof n.Quote?.quoteCustomerPurchase === "function" &&
       typeof n.Quote?.quoteCustomerSale === "function" &&

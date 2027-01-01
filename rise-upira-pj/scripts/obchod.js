@@ -96,7 +96,30 @@ function playerSide(n) {
   };
 }
 
-const idObchodu = (app) => app?.shopId ?? app?.shop?.id ?? app?.options?.shopId ?? "";
+const idckaObchodu = new WeakMap();
+const idObchodu = (app) => idckaObchodu.get(app) ?? "";
+/** Okno Nexusu svůj obchod neprozradí. Při přípravě okna se ale na něj jako první zeptá skladu, tam se id zachytí. */
+async function sledujOkna(n) {
+  const App = await n.okno();
+  const puvodni = App?.prototype?._prepareContext;
+  if (typeof puvodni !== "function") throw new Error("okno obchodu Nexusu má jinou podobu, než modul čeká");
+  let ptaSe = null;
+  const getShop = n.Store.getShop;
+  n.Store.getShop = function (id, ...dalsi) {
+    if (ptaSe) idckaObchodu.set(ptaSe, id);
+    ptaSe = null;
+    return getShop.call(this, id, ...dalsi);
+  };
+  App.prototype._prepareContext = function (...args) {
+    ptaSe = this;
+    try {
+      return puvodni.apply(this, args);
+    } finally {
+      ptaSe = null;
+    }
+  };
+  Hooks.on("renderShopApplication", (app) => listaSlevy(app));
+}
 /** Když PJ změní slevu, otevřený obchod se hned překreslí. */
 function sledujSlevy() {
   let okno = null;
@@ -210,7 +233,7 @@ function pockejNaPJ(n) {
 /* ----------------------------- PJ ----------------------------- */
 
 function gmSide(n) {
-  Hooks.on("renderShopApplication", (app) => listaSlevy(app));
+  sledujOkna(n).catch((e) => console.error(MOD, "Lišta se slevou v okně obchodu se nezapnula:", e));
   let incoming = null; // žádost hráče, kterou Nexus právě začíná zpracovávat
   let deal = null; // ceny potvrzené PJ pro právě probíhající obchod
   game.socket.prependAny((event, msg) => {
