@@ -1,9 +1,9 @@
-// Říše upíra – obchody bez cen: hráč nabídne zboží, cenu řekne PJ. Navazuje na obchody Augur Nexus.
+// Říše upíra – obchody bez cen: hráč nabídne zboží, cenu řekne PJ. Ceny u zboží jdou hráčům zapnout přes prepni("ceny-videt", true). Navazuje na obchody Augur Nexus.
 // Když se obchody v Nexusu změní, modul nic nepřepíše, jen to napíše do konzole a obchody zůstanou, jak byly.
 
 import { Svet } from "./svet.js";
 import { zapnuto } from "./funkce.js";
-import { nexus as loadNexus, Data, trhPro, jeJidlo, jeDelerium, cenaNakup, cenaVykup } from "./obchodnik.js";
+import { nexus as loadNexus, Data, trhPro, jeJidlo, jeDelerium, cenaNakup, cenaVykup, poSleve, procenta, ROLE } from "./obchodnik.js";
 
 const MOD = "rise-upira-pj";
 const NEXUS = "augur-nexus";
@@ -11,6 +11,15 @@ const HIDDEN = "cena ?";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const key = (l) => `${l?.providerId || ""}::${l?.productId || ""}`;
 const zl = (copper) => Math.round(Number(copper) || 0) / 100;
+
+/** Ceny hráčům u zboží: ve výchozím stavu vypnuté (Yancho 1. 1. 2027), zapne se jen výslovně. */
+const cenyVidet = () => {
+  try {
+    return game.settings.get(MOD, "funkce")?.["ceny-videt"] === true;
+  } catch {
+    return false;
+  }
+};
 
 export function registerShopSettings() {
   game.settings.register(MOD, "secretPrices", {
@@ -40,8 +49,13 @@ export async function initShop() {
 /* ---------------------------- Hráč ---------------------------- */
 
 function playerSide(n) {
-  Hooks.on("renderShopApplication", (app) => tidyWindow(app.element));
+  const videt = cenyVidet();
+  Hooks.on("renderShopApplication", (app) => tidyWindow(app.element, videt));
   if (zapnuto("okno-ceny")) pockejNaPJ(n);
+  if (videt) {
+    sledujSlevy();
+    return cenyProHrace(n);
+  }
   const noPrice = (q) => ({
     ...q,
     reason: q.allowed ? "" : q.reason,
@@ -82,21 +96,99 @@ function playerSide(n) {
   };
 }
 
+const idObchodu = (app) => app?.shopId ?? app?.shop?.id ?? app?.options?.shopId ?? "";
+/** Když PJ změní slevu, otevřený obchod se hned překreslí. */
+function sledujSlevy() {
+  let okno = null;
+  Hooks.on("renderShopApplication", (app) => (okno = app));
+  Hooks.on("updateJournalEntry", (j, zmena) => {
+    if (j.getFlag?.("world", "rupRole") === ROLE && foundry.utils.hasProperty(zmena, "flags.world.obchod") && okno?.rendered) okno.render();
+  });
+}
+/** Lišta jen pro PJ v okně obchodu: vlastní sleva a návrat na původní cenu. */
+function listaSlevy(app) {
+  const id = idObchodu(app);
+  const el = app.element;
+  if (!id || !el || !zapnuto("sleva-pj")) return;
+  el.querySelector(".rup-sleva")?.remove();
+  const ted = procenta(Data.cti().slevy[id]);
+  const d = document.createElement("div");
+  d.className = "rup-sleva";
+  d.innerHTML = `<label>Sleva v tomhle obchodě <input type="number" min="0" max="100" step="1" value="${ted || ""}" placeholder="0" inputmode="decimal" aria-label="Sleva pro hráče v procentech"> %</label>
+<button type="button" data-sleva="nastav">Nastavit slevu</button><button type="button" data-sleva="zpet"${ted ? "" : " disabled"}>Původní cena</button>
+<span>${ted ? `Při nákupu se ti předvyplní cena o ${ted} % nižší.` : "Platí původní ceny."}</span>`;
+  const uloz = async (v) => {
+    await Data.uprav((x) => void (x.slevy[id] = procenta(v)));
+    listaSlevy(app);
+  };
+  const pole = d.querySelector("input");
+  d.querySelector('[data-sleva="nastav"]').addEventListener("click", () => uloz(pole.value));
+  d.querySelector('[data-sleva="zpet"]').addEventListener("click", () => uloz(0));
+  pole.addEventListener("keydown", (ev) => {
+    ev.stopPropagation();
+    if (ev.key !== "Enter") return;
+    ev.preventDefault();
+    uloz(pole.value);
+  });
+  (el.querySelector(".window-content") ?? el).prepend(d);
+}
+
+/** Stejná částka, jakou PJ uvidí předvyplněnou ve svém okně: ceník, dění ve světě a pověst družiny. */
+function cenyProHrace(n) {
+  const { quoteCustomerPurchase: buy, quoteCustomerSale: sell } = n.Quote;
+  const cena = (q, amount) => ({ ...q, listedAmount: amount, basisAmount: amount, amount, priceClass: "is-price-standard" });
+  n.Quote.quoteCustomerPurchase = async (o, adapter) => {
+    const q = await buy.call(n.Quote, o, adapter);
+    // Zboží bez ceny Nexus neprodá. Tady ho prodat jde, cenu řekne PJ.
+    if (!q.allowed && o?.product?.requiresPrice && o?.shop?.configuration?.buyingEnabled !== false && !adapter?.getPurchaseRestriction?.(o.product)) return { ...cena(q, 0), allowed: true, reason: "" };
+    return q.allowed ? cena(q, cenaProHrace(o.shop, o.product, q.amount)) : q;
+  };
+  n.Quote.quoteCustomerSale = async (o, adapter) => {
+    const q = await sell.call(n.Quote, o, adapter);
+    return q.allowed ? cena(q, vykupProHrace(o, q.amount)) : q;
+  };
+  const adapter = n.Adapters.getActive();
+  if (!adapter) return;
+  const { formatPrice, getActorView } = adapter;
+  adapter.formatPrice = function (amount) {
+    return Number(amount) > 0 ? formatPrice.call(this, amount) : HIDDEN;
+  };
+  adapter.getActorView = async function (actor) {
+    const view = await getActorView.call(this, actor);
+    if (view) view.wallet = formatPrice.call(this, view.walletValue);
+    return view;
+  };
+}
+export function cenaProHrace(shop, product, cenik) {
+  const trh = zapnuto("trh") ? trhPro({ name: product?.name, type: product?.sourceData?.type ?? "", shop: shop?.id }) : {};
+  return poSleve(cenaNakup(cenik, { k: Svet.obchod(shop?.id).k, trh }), Data.cti().slevy[shop?.id]);
+}
+export function vykupProHrace({ shop, item, adapterQuote }, nabidka) {
+  const k = Svet.obchod(shop?.id).k;
+  if (!zapnuto("okno-ceny")) return Math.round(nabidka * (k < 1 ? 2 - k : 1));
+  return cenaVykup({
+    zaklad: Number(adapterQuote?.baseAmount) || 0, nabidka, k,
+    delerium: jeDelerium(item?.name) ? (Data.cti().delerium[shop?.id] ?? 0.5) : null,
+    sleva: !!item?.getFlag?.("world", "rupSleva"),
+    zaplaceno: Number(item?.flags?.[NEXUS]?.shopProduct?.acquisitionPrice) || 0
+  });
+}
+
 /** V okně obchodu schová přirážku, pokladnu a součty, které by cenu prozradily nebo by bez cen mátly. */
-function tidyWindow(el) {
+function tidyWindow(el, videt = false) {
   if (!el) return;
   for (const small of el.querySelectorAll("small")) if (/\d\s*%/.test(small.textContent)) {
     const till = small.previousElementSibling;
     if (till) till.textContent = till.textContent.split(" · ").slice(0, -1).join(" · ");
     small.remove();
   }
-  for (const sum of el.querySelectorAll(".nexus-shop-ledger strong")) sum.textContent = sum.textContent.replace(` · ${HIDDEN}`, "×");
+  if (!videt) for (const sum of el.querySelectorAll(".nexus-shop-ledger strong")) sum.textContent = sum.textContent.replace(` · ${HIDDEN}`, "×");
   const net = el.querySelector(".nexus-shop-net");
-  if (net) net.textContent = "Cenu řekne obchodník";
+  if (net && !videt) net.textContent = "Cenu řekne obchodník";
   const button = el.querySelector('[data-action="completeTrade"]');
   const note = button?.parentElement?.querySelector("small");
   if (button) button.innerHTML = '<i class="fas fa-scale-balanced"></i> Poslat nabídku';
-  if (note && button && !button.disabled) note.textContent = "Nabídka půjde k PJ. Cenu si domluvíte u stolu.";
+  if (note && button && !button.disabled) note.textContent = videt ? "Nabídka půjde k PJ. Platí cena u zboží, pokud si u stolu nedomluvíte jinou." : "Nabídka půjde k PJ. Cenu si domluvíte u stolu.";
   else if (note && /Click an item/i.test(note.textContent)) note.textContent = "Klikni na zboží, které chceš. Shift+klik vezme celý balík.";
 }
 
@@ -118,6 +210,7 @@ function pockejNaPJ(n) {
 /* ----------------------------- PJ ----------------------------- */
 
 function gmSide(n) {
+  Hooks.on("renderShopApplication", (app) => listaSlevy(app));
   let incoming = null; // žádost hráče, kterou Nexus právě začíná zpracovávat
   let deal = null; // ceny potvrzené PJ pro právě probíhající obchod
   game.socket.prependAny((event, msg) => {
@@ -270,8 +363,10 @@ async function askGM(o) {
     l.delerium = hlida && l.dir === "sell" && jeDelerium(l.name) ? (data.delerium[o.shopId] ?? 0.5) : null;
   }
   // Sleva pomáhá hráči: při nákupu platí míň, při prodeji dostane víc. Slevy ani přirážky se nesčítají, vždy se počítá z ceníku.
+  // Vlastní sleva PJ se počítá z původní ceny a platí jen pro nákup.
+  let vlastni = zapnuto("sleva-pj") ? procenta(data.slevy[o.shopId]) : 0;
   const cena = (l, k, rezim = "") => {
-    if (l.dir === "buy") return zl(cenaNakup(l.amount, { k, trh: l.trh, jidlo: l.jidlo, rezim }));
+    if (l.dir === "buy") return zl(poSleve(cenaNakup(l.amount, { k, trh: l.trh, jidlo: l.jidlo, rezim }), rezim === "cenik" ? 0 : vlastni));
     if (!hlida) return zl(l.amount * (k < 1 ? 2 - k : 1));
     return zl(cenaVykup({ zaklad: l.zaklad, nabidka: l.amount, k, delerium: l.delerium, sleva: l.sleva, zaplaceno: l.zaplaceno, rezim }));
   };
@@ -291,9 +386,9 @@ async function askGM(o) {
     content: `<p><strong>${esc(o.who)}</strong> · ${esc(o.shop)}${o.purse === null ? "" : ` · v měšci ${cs(o.purse)} zl`}</p>
 <table class="rup-offer-table"><thead><tr><th></th><th>Zboží</th><th>Kusů</th><th>Cena za kus (zl)</th></tr></thead><tbody>${rows}</tbody></table>
 ${poznamky.length ? `<ul class="rup-offer-hlida">${poznamky.map((p) => `<li>${p}</li>`).join("")}</ul>` : ""}
-<div class="rup-offer-rychle">${[["cenik", "Ceník"], ["0.9", "Sleva 10 %"], ["0.8", "Sleva 20 %"], ...(!hlida || o.lines.some((l) => l.jidlo) ? [["nouze", hlida ? "Nouze: jídlo +50 %" : "Nouze +50 %"]] : [])].map(([k, t]) => `<button type="button" data-kolik="${k}">${t}</button>`).join("")}</div>
+<div class="rup-offer-rychle"><label>Vlastní sleva <input type="number" name="vlastni" min="0" max="100" step="1" value="${vlastni || ""}" placeholder="0" inputmode="decimal"> %</label>${[["sleva", "Použít slevu"], ["puvodni", "Původní cena"], ["cenik", "Čistý ceník"], ...(!hlida || o.lines.some((l) => l.jidlo) ? [["nouze", hlida ? "Nouze: jídlo +50 %" : "Nouze +50 %"]] : [])].map(([k, t]) => `<button type="button" data-kolik="${k}">${t}</button>`).join("")}</div>
 <p class="rup-offer-povest"><label>Obchod patří k: <select name="frakce"><option value="">nikomu</option>${Svet.frakce().map((f) => `<option value="${esc(f.id)}"${f.id === vztah.fid ? " selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label> <span class="rup-offer-vztah">${esc(vztah.text)}</span></p>
-<p class="rup-offer-total"></p><p class="hint">Cena je z ceníku, už i s pověstí družiny a děním ve světě. Přepiš ji, na čem jste se dohodli. Hráč ceník nevidí.</p>`,
+<p class="rup-offer-total"></p><p class="hint">Cena je z ceníku, už i s pověstí družiny a děním ve světě. Přepiš ji, na čem jste se dohodli. ${cenyVidet() ? "Hráč u zboží vidí tuhle cenu." : "Hráč ceník nevidí."}</p>`,
     render: (_ev, dialog) => {
       const form = dialog.element.querySelector("form") ?? dialog.form;
       const out = dialog.element.querySelector(".rup-offer-total");
@@ -305,10 +400,17 @@ ${poznamky.length ? `<ul class="rup-offer-hlida">${poznamky.map((p) => `<li>${p}
       form.addEventListener("input", update);
       for (const b of form.querySelectorAll("[data-kolik]"))
         b.addEventListener("click", () => {
-          const k = Number(b.dataset.kolik);
-          if (k) vypln(k);
-          else vypln(b.dataset.kolik === "cenik" || !hlida ? 1 : vztah.k, b.dataset.kolik);
+          const co = b.dataset.kolik;
+          vlastni = co === "sleva" ? procenta(form.elements.vlastni.value) : 0;
+          form.elements.vlastni.value = vlastni || "";
+          if (co === "sleva" || co === "puvodni") vypln(vztah.k);
+          else vypln(co === "cenik" || !hlida ? 1 : vztah.k, co);
         });
+      form.elements.vlastni.addEventListener("keydown", (ev) => {
+        if (ev.key !== "Enter") return;
+        ev.preventDefault();
+        form.querySelector('[data-kolik="sleva"]').click();
+      });
       form.elements.frakce?.addEventListener("change", async (ev) => {
         vztah = await Svet.priradObchod(o.shopId, ev.target.value);
         dialog.element.querySelector(".rup-offer-vztah").textContent = vztah.text;

@@ -12,6 +12,7 @@ export const dep = () => D;
 const prazdno = () => ({
   delerium: {}, // id obchodu -> díl z hodnoty, který dá za delerium
   trh: [], // { id, nazev, od, do, k, vzor, typy, krome, veta, zakaz, jidlo }
+  slevy: {}, // id obchodu -> vlastní sleva PJ v procentech, 0 = původní cena
   mistni: [], // jména věcí, které se nenásobí krajem
   koupit: [], // suroviny, které řemeslník sežene sám
   doplnit: {}, // id obchodu -> [{ providerId, productId, nazev, max, od, priceOverride }]
@@ -101,6 +102,9 @@ export function cenaNakup(cenik, { k = 1, trh = {}, jidlo = false, rezim = "" } 
   const dolu = Math.min(1, k, trh.dolu?.k ?? 1);
   return Math.round(cenik * nahoru * Math.max(0.8, dolu));
 }
+/** Vlastní sleva PJ v procentech. Počítá se z ceny, kterou by hráč viděl bez ní. */
+export const procenta = (v) => Math.min(100, Math.max(0, Number(String(v ?? "").replace(",", ".")) || 0));
+export const poSleve = (cena, sleva) => Math.round(cena * (1 - procenta(sleva) / 100));
 /** Cena za kus při výkupu. zaklad = plná hodnota věci, nabidka = co dá obchod běžně. */
 export function cenaVykup({ zaklad, nabidka, k = 1, delerium = null, sleva = false, zaplaceno = 0, rezim = "" }) {
   if (delerium != null) return Math.round(zaklad * delerium);

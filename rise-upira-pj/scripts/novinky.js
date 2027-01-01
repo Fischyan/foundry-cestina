@@ -20,6 +20,9 @@ function dalsiZmena() {
 }
 /** kam: [záložka, stránka ve Frakcích, data-keep sbalené části] */
 export const NOVINKY = [
+  { verze: "1.19", l: [
+    { t: "Vlastní sleva v obchodě", p: "Nahoře v okně obchodu nastavíš slevu v procentech a cena se ti při nákupu předvyplní nižší. Tlačítko Původní cena ji zruší. Totéž jde u jednoho nákupu v okně s nabídkou. Hráči nic z toho nevidí.", kam: null }
+  ] },
   { verze: "1.18", l: [
     { t: "Efekty pro hráče", p: "Vlastní záložka: sníh, mlha, opar, jiskry, blesk, tlukot srdce, hejno vran a další. Pár nejvhodnějších je rovnou nahoře tady.", kam: ["efekty"] },
     { t: "Čas plyne sám", p: "Při sezení se posouvá spolu se hrou. Scéna si nastaví svou hodinu, boj a odpočinek se přičtou. Poslední posun jde vrátit.", kam: ["stul"] },

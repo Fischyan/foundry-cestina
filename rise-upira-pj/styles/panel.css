@@ -1002,3 +1002,8 @@ body.rup-phone .rup-panel :is(.rup-cas-radek, .rup-cas-nabidka) button { min-hei
 body.rup-phone .rup-panel .rup-novinky :is(header button, button.rup-inline) { min-height: 44px; }
 body.rup-phone .rup-panel .rup-ef-rada { grid-template-columns: repeat(3, 1fr); }
 body.rup-phone .rup-panel .rup-ef-mriz { grid-template-columns: repeat(3, 1fr); }
+
+/* Vlastní sleva v okně obchodu (jen PJ) */
+.rup-sleva { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px; flex: 0 0 auto; }
+.rup-sleva button { width: auto; }
+.rup-sleva input, .rup-offer-rychle input { width: 64px; }
