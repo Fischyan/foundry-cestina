@@ -52,8 +52,8 @@ export function toggleToc(panel) {
 }
 
 /** top = co je nad obsahem, toc = položky, label = popis tlačítka na telefonu, foot = pod obsahem, read = text. */
-export function layout({ top = "", toc = "", label = "Obsah", foot = "", read = "", open = false }) {
-  return `<div class="rup-split"><aside class="rup-side">${top ? `<div class="rup-side-top">${top}</div>` : ""}
+export function layout({ top = "", toc = "", label = "Obsah", foot = "", read = "", open = false, ruka = null }) {
+  return `<div class="rup-split"${ruka ? ` data-ruka="${ruka.co}"${ruka.otevreno ? " data-otevreno" : ""}` : ""}><aside class="rup-side">${top ? `<div class="rup-side-top">${top}</div>` : ""}${ruka ? ruka.html : ""}
 <div class="rup-toc ${open ? "" : "closed"}"><button type="button" class="rup-toc-toggle" data-action="tocToggle"><i class="fa-solid fa-list"></i> <span>${label}</span> <i class="fa-solid fa-chevron-down"></i></button><div class="rup-toc-list">${toc}</div></div>
 ${foot ? `<div class="rup-side-foot">${foot}</div>` : ""}</aside><main class="rup-read">${read}</main></div>`;
 }

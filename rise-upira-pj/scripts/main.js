@@ -9,6 +9,7 @@ import { registerShopSettings, initShop } from "./obchod.js";
 import { initOpar } from "./opar.js";
 import { Svet, initSvet } from "./svet.js";
 import { Stul, initStul } from "./stul.js";
+import { PoRuce, initPoRuce } from "./po-ruce.js";
 import { Pravidla } from "./pravidla.js";
 import { Boj, initBoj } from "./boj.js";
 import { Kontrola } from "./kontrola.js";
@@ -1229,7 +1230,7 @@ const frakceApi = () => {
 const VE_FRAKCICH = { fronts: "svet", renown: "frakce" };
 const MORE_TABS = new Map(MORE.flatMap(([, tabs]) => tabs.map((t) => [t[0], t])));
 
-const KLIDNE = new Set(["read", "secret", "todoAdd", "todoDone"]);
+const KLIDNE = new Set(["read", "secret", "todoAdd", "todoDone", "cast", "komu"]);
 /** Pole se stejným jménem (příkazy staveb, osady) rozliší i jejich data-*. */
 const klicPole = (x) => JSON.stringify([x.name, { ...x.dataset }]);
 
@@ -1254,6 +1255,13 @@ class PJPanel extends ApplicationV2 {
       stul: function (ev, t) {
         // Přepnutí mapy a hudby trvá. Číst, odškrtávat a zapisovat jde i mezitím.
         return (KLIDNE.has(t.dataset.do) ? PJPanel.klidne : PJPanel.guard((panel, el) => Stul.action(panel, el))).call(this, ev, t);
+      },
+      // Karty „Po ruce“ se mění vedle textu. Nic jiného se nepřekresluje, rozečtené místo zůstane stát.
+      ruka: function (ev, t) {
+        return PoRuce.klik(this, t);
+      },
+      casti: function (ev, t) {
+        PoRuce.rozbal(this, t);
       },
       obrazek: () => Obrazky.open(),
       rule: PJPanel.guard((panel, t) => Pravidla.action(panel, t)),
@@ -1425,6 +1433,14 @@ class PJPanel extends ApplicationV2 {
     const top = same ? old.scrollTop : 0;
     const sideTop = same ? (old.querySelector(".rup-side .rup-toc")?.scrollTop ?? 0) : 0;
     // Rozbalené části platí, i když si PJ mezitím odskočí na jinou stránku nebo záložku.
+    const strana = (el) => el?.querySelector(".rup-read [data-strana]")?.dataset.strana;
+    const odkud = old?.dataset.tab === "stul" ? strana(old) : null;
+    if (odkud) {
+      // Kolik z otevřené stránky už je přečtené. Po návratu se otevře na stejném místě.
+      const y = old.querySelector(".rup-read").getBoundingClientRect().top - old.getBoundingClientRect().top;
+      (this.cteni ??= new Map())[y < 0 ? "set" : "delete"](odkud, y);
+    }
+    const kartaTop = old?.querySelector(".rup-ruka-karta")?.scrollTop ?? 0;
     this.opened ??= new Set();
     for (const d of old?.querySelectorAll("details[data-keep]") ?? []) this.opened[d.open ? "add" : "delete"](d.dataset.keep);
     const stranka = (el) => el?.querySelector(".rise-vlozene")?.dataset.page;
@@ -1455,9 +1471,14 @@ class PJPanel extends ApplicationV2 {
     if (todo && typed) todo.value = typed;
     const side = body.querySelector(".rup-side .rup-toc");
     if (side) side.scrollTop = sideTop;
+    const karta = body.querySelector(".rup-ruka-karta");
+    if (karta) karta.scrollTop = kartaTop;
     const goal = this.scrollTo;
     this.scrollTo = null;
-    if (goal === "top") body.scrollTop = 0;
+    const kam = strana(body);
+    const misto = goal && this.tab === "stul" && kam !== odkud && zapnuto("mistoCteni") ? this.cteni?.get(kam) : undefined;
+    if (misto !== undefined) body.scrollTop = body.querySelector(".rup-read").getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - misto;
+    else if (goal === "top") body.scrollTop = 0;
     else if (goal) {
       body.scrollTop = top;
       const el = body.querySelector(goal);
@@ -1771,6 +1792,7 @@ ${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-act
     }
     if (this.tab === "stul") {
       Stul.bind(el);
+      PoRuce.bind(el, this);
       Svet.pripojFormular(el, () => this.render());
     }
     else if (this.tab === "notes") Notes.bind(el, this);
@@ -1837,7 +1859,10 @@ ${findJournal("prep") ? `<div class="rup-buttons"><button type="button" data-act
     const tab = target.dataset.tab;
     // Druhé ťuknutí na otevřenou záložku ji vrátí na začátek.
     if (tab === this.tab) {
-      if (tab === "stul") this.stul.page = null;
+      if (tab === "stul") {
+        this.stul.page = null;
+        this.cteni?.clear();
+      }
       if (tab === "rules") this.rule = { q: "", id: null };
       if (tab === "notes") this.note = { j: null, p: null, q: "" };
       if (tab === "frakce") this.frakce().page = "stul";
@@ -2081,7 +2106,7 @@ hlidejVyrobu(() => [CraftApp.instance, PJPanel.instance?.tab === "craft" ? PJPan
 // Odškrtnutí na telefonu se hned ukáže i na počítači (a naopak).
 let redraw = null;
 Hooks.on("updateJournalEntry", (j) => {
-  if (!["stul", "prep", "svet-pj"].includes(j.getFlag(W, "rupRole"))) return;
+  if (!["stul", "prep", "svet-pj", "hraci-pj"].includes(j.getFlag(W, "rupRole"))) return;
   clearTimeout(redraw);
   redraw = setTimeout(() => {
     const p = PJPanel.instance;
@@ -2096,6 +2121,7 @@ const D = {
   esc, num, level, purseGp, deleriumOf, suppliesOf, currentKraj, nexusFactions, secondsPerDay, MOD, W
 };
 initSvet(D);
+initPoRuce(D);
 initAutomation(D);
 initVrstvy();
 initZbrane();
@@ -2239,7 +2265,7 @@ Hooks.once("ready", async () => {
     open: () => PJPanel.open(), openTab: (tab, page) => PJPanel.openTab(tab, page), craft: () => CraftApp.open(),
     Renown, Ledger, Crafting, Harvest, Session, Weather, Fronts, changeMoney, gameDate, currentKraj,
     // Pro Clauda: celý stav kampaně jedním voláním a balíček změn po sezení (jde vrátit).
-    Svet, Notes, Phone, Nahled, Stul, Pravidla, Boj, Kontrola, Obrazky,
+    Svet, Notes, Phone, Nahled, Stul, Pravidla, Boj, Kontrola, Obrazky, PoRuce,
     Figurky, Zapisnik, Mstitel, Karavany, Zakazky, Dluhy, Drazba, Mezitim, Vesnice, Navraty, Poptavky, MstitelMapa, zapnuto, prepni,
     snapshot, Bundle, applyBundle: (b, o) => Bundle.apply(b, o), undoBundle: (o) => Bundle.undo(o)
   };

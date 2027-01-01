@@ -88,7 +88,7 @@ export const Notes = {
   /** Věci do ruky: jen u nich panel nabídne „Ukázat hráčům“, u poznámek PJ nikdy. */
   isHandout(p) {
     const j = p?.parent;
-    return !!j && (j.getFlag(W, "rupRole") === "doruky" || /do ruky/i.test(j.name)) && !["prep", "prep-draft", "prep-old"].includes(j.getFlag(W, "rupRole")) && !/\bPJ\b/.test(p.name);
+    return !!j && (j.getFlag(W, "rupRole") === "doruky" || /do ruky/i.test(j.name)) && !["prep", "prep-draft", "prep-old", "hraci-pj"].includes(j.getFlag(W, "rupRole")) && !/\bPJ\b/.test(p.name);
   },
   /** Zeptá se, komu stránku ukázat. Nikdo není zaškrtnutý předem, aby tajný dopis neviděli omylem všichni. */
   async show(uuid) {

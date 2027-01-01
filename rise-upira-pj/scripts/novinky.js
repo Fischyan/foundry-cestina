@@ -20,6 +20,13 @@ function dalsiZmena() {
 }
 /** kam: [záložka, stránka ve Frakcích, data-keep sbalené části] */
 export const NOVINKY = [
+  { verze: "1.20", l: [
+    { t: "Po ruce", p: "V Sezení je vedle textu pět přepínačů: Večer, Hráči, Lidé, Místa a Tajemství. Text, který čteš, přitom zůstane stát. Na telefonu jsou dole.", kam: ["stul"] },
+    { t: "Kdy říct které tajemství", p: "U tajemství je chvíle, kdy má přijít, a hotová věta. Nad textem scény vidíš jen ta, která do ní patří. Panel ti řekne, kdy už jich na večer bylo dost.", kam: ["stul"] },
+    { t: "Předmět napřed vidíš jen ty", p: "Když ťukneš na Dát hráčům, otevře se náhled s obrázkem a celým textem. Hráči nic neuvidí, dokud v okně sám nedáš další krok. Na počítači stačí na odkaz najet.", kam: null },
+    { t: "Hrajeme tady", p: "Scény jde hrát v jakémkoli pořadí. Hráčům se přitom nepřepne mapa, hudba ani čas, mapu jim ukážeš zvlášť.", kam: ["stul"] },
+    { t: "Panel si pamatuje místo", p: "Když odskočíš na jinou scénu nebo záložku a vrátíš se, otevře se text tam, kde byl.", kam: null }
+  ] },
   { verze: "1.19", l: [
     { t: "Vlastní sleva v obchodě", p: "Nahoře v okně obchodu nastavíš slevu v procentech a cena se ti při nákupu předvyplní nižší. Tlačítko Původní cena ji zruší. Totéž jde u jednoho nákupu v okně s nabídkou. Hráči nic z toho nevidí.", kam: null }
   ] },

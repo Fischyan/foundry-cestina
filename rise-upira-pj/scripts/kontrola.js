@@ -2,12 +2,14 @@
 
 import { Notes } from "./notes.js";
 import { Stul } from "./stul.js";
+import { PoRuce } from "./po-ruce.js";
+import { hlas, osoby } from "./rozbor.js";
 
 const W = "world";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 /** Deníky panelu a příprav, které hráči nemají vidět nikdy. */
-const SECRET_ROLES = new Set(["prep", "prep-draft", "prep-old", "hub", "fronts", "outlook", "automation", "stul", "pravidla", "frakce-pj", "panstvi-pj"]);
+const SECRET_ROLES = new Set(["prep", "prep-draft", "prep-old", "hub", "fronts", "outlook", "automation", "stul", "pravidla", "frakce-pj", "panstvi-pj", "hraci-pj"]);
 const parse = (html) => new DOMParser().parseFromString(`<body>${html ?? ""}</body>`, "text/html").body;
 
 /** Odkazy v textu: [{raw, uuid, label, embed}] */
@@ -118,6 +120,12 @@ export const Kontrola = {
     const nSecrets = sheet ? Stul.splitSheet(sheet).secrets.length : 0;
     if (!nSecrets) add(look, "Na listu není seznam tajemství k odškrtnutí.", sheet);
     else add(good, `Tajemství na listu: ${nSecrets}`);
+    const bezChvile = sheet ? Stul.splitSheet(sheet).secrets.filter((x) => !x.kdy).length : 0;
+    if (nSecrets && bezChvile) add(look, `U ${bezChvile} tajemství není napsané, kdy ho říct.`, sheet);
+    const bezHlasu = pages.flatMap((p) => osoby(p.text?.content)).filter((o) => !hlas(PoRuce.osoba(o))).map((o) => o.jmeno);
+    if (bezHlasu.length) add(look, `Bez popisu hlasu: ${[...new Set(bezHlasu)].join(", ")}.`);
+    const bezKarty = PoRuce.hraci().filter((a) => !PoRuce.stranka(a)).map((a) => a.name);
+    if (bezKarty.length) add(look, `Hráč bez poznámek „Po ruce“: ${bezKarty.join(", ")}.`);
     if (!scenes.length) add(bad, "Žádná stránka nezačíná číslem scény, tlačítko Další scéna nemá co otevřít.");
     else {
       add(good, `Scén: ${scenes.length}`);

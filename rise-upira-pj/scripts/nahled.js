@@ -2,6 +2,7 @@
 // Najetí myší = náhled, kliknutí (nebo ťuknutí na telefonu) = náhled zůstane otevřený.
 // U mapy nabídne: otevřít ji jen pro mě, nebo ji spustit pro všechny.
 import { Notes } from "./notes.js";
+import { PoRuce } from "./po-ruce.js";
 
 const LINK = "a.content-link[data-uuid]";
 const OPEN_DELAY = 300; // ať karta neproblikává, když myš přes odkaz jen přejíždí
@@ -23,6 +24,7 @@ export const Nahled = {
   handles(a) {
     if (!a?.dataset?.uuid || a.classList.contains("broken") || a.closest(".ProseMirror, .rup-rule")) return false;
     const uuid = a.dataset.uuid;
+    if (/^Macro\./.test(uuid)) return !!PoRuce.vecMakra(uuid);
     if (/(^|\.)Actor\.[^.]+$/.test(uuid)) return true;
     if (/^Scene\.[^.]+$/.test(uuid)) return !!fromUuidSync(uuid);
     return /^JournalEntry\./.test(uuid) && isJournal(fromUuidSync(uuid));
@@ -83,7 +85,8 @@ export const Nahled = {
       return this.show(this.current); // přibude tlačítko „Přejít sem v panelu“
     }
     const token = ++this.token;
-    const doc = await fromUuid(a.dataset.uuid);
+    // U „Dát hráčům“ se ukáže sám předmět, ne makro.
+    const doc = PoRuce.vecMakra(a.dataset.uuid) ?? (await fromUuid(a.dataset.uuid));
     if (token !== this.token || !doc) return;
     this.anchor = a;
     this.history = [];
@@ -183,6 +186,7 @@ export const Nahled = {
       return `<div class="rup-nahled-mapa">${img ? `<img src="${esc(img)}" alt="">` : "<p>Mapa nemá náhled.</p>"}<p>${doc.active ? "Hráči ji teď vidí." : "Hráči ji teď nevidí."}</p></div>`;
     }
     if (doc.documentName === "Actor") return this.actor(doc);
+    if (doc.documentName === "Item") return `<p class="rup-nahled-jen"><i class="fa-solid fa-eye-slash"></i> Vidíš to jen ty. Hráčům to dáš ťuknutím na odkaz.</p><div class="rup-nahled-actor"><img src="${esc(doc.img)}" alt=""></div><article class="rup-nahled-page">${await Notes.enrich(PoRuce.obsahVeci(doc), doc)}</article>`;
     if (doc.documentName === "JournalEntryPage") return `<article class="rup-nahled-page">${await Notes.pageHtml(doc)}</article>`;
     const pages = doc.pages.contents.sort((x, y) => x.sort - y.sort);
     if (!pages.length) return "<p>Deník je prázdný.</p>";
