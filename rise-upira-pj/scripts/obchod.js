@@ -106,9 +106,12 @@ async function sledujOkna(n) {
   let ptaSe = null;
   const getShop = n.Store.getShop;
   n.Store.getShop = function (id, ...dalsi) {
-    if (ptaSe) idckaObchodu.set(ptaSe, id);
+    const okno = ptaSe;
     ptaSe = null;
-    return getShop.call(this, id, ...dalsi);
+    const shop = getShop.call(this, id, ...dalsi);
+    // Okno jde otevřít i přes id deníku, nákup ale zná jen vlastní id obchodu.
+    if (okno && shop) idckaObchodu.set(okno, shop.id);
+    return shop;
   };
   App.prototype._prepareContext = function (...args) {
     ptaSe = this;
